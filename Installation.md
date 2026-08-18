@@ -26,11 +26,11 @@ HACS registers the dashboard resource for you.
 ## Option 2 — manual
 
 1. Download `decluttering-card-plus.js` from the
-   [repository](https://github.com/tempus2016/decluttering-card-plus/blob/master/dist/decluttering-card-plus.js).
+   [repository](https://github.com/tempus2016/decluttering-card-plus/blob/main/dist/decluttering-card-plus.js).
 2. Put it in `<config>/www/decluttering-card-plus.js` on your Home Assistant machine.
 
    ```bash
-   wget https://raw.githubusercontent.com/tempus2016/decluttering-card-plus/master/dist/decluttering-card-plus.js
+   wget https://raw.githubusercontent.com/tempus2016/decluttering-card-plus/main/dist/decluttering-card-plus.js
    mv decluttering-card-plus.js /config/www/
    ```
 
