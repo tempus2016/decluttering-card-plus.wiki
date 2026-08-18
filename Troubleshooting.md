@@ -49,6 +49,14 @@ Causes, in order of likelihood:
      light: light.kitchen      # ❌
    ```
 3. **No default and nothing passed.** Add it to the template's `default`.
+4. **A transform that is not one of the four.** `[[room|slug]]`, `|upper`, `|lower` and
+   `|title` are transforms; anything else after the bar is not recognised and nothing is
+   substituted. See [Variables](Variables#asking-for-a-variable-in-a-different-shape).
+
+> **Let the editor tell you.** If the template
+> [describes its variables](Describing-Variables), the card editor names the ones with no
+> value and no default, and the ones you have set that the template never reads — which
+> catches both the typo and the missing value before you go looking.
 
 > Seeing `[[light]]` with *"Unknown entity selected"* **inside the template editor** is
 > expected — that editor is looking at the raw template. See
@@ -234,6 +242,36 @@ has a table.
 
 Remember that Picture Elements positions by the top-left corner. Add
 `transform: translate(-50%, -50%)` to centre on the point.
+
+---
+
+## `for_each` renders nothing, or refuses
+
+| Symptom | Cause |
+| --- | --- |
+| Nothing renders, no error | The list is empty. That is deliberate — an empty `for_each` renders nothing rather than failing |
+| *for_each needs a template that defines a card* | The template defines a `row`, `badge` or `element`. Only cards can be stacked |
+| Every copy looks the same | The items are not overriding what you think. A value in the card's own `variables:` is shared; an item's own value wins over it |
+| The copies are stacked, not side by side | `columns` is absent or `1` |
+
+See [Repeating a Template](Repeating-a-Template).
+
+---
+
+## A variable is set but nothing uses it
+
+The card editor says *"This variable is set here but never used by the template"*.
+
+The template does not contain `[[that_name]]` anywhere that gets substituted. Usually a
+typo, or a leftover from an older version of the template. It is a warning, not an error —
+an unused value does no harm beyond the confusion.
+
+The mirror image, *"This variable is declared but never used in the template"*, appears in
+the template editor for a declaration with no matching placeholder.
+
+Note that a placeholder sitting inside the value of a variable **nothing refers to** is
+never substituted, so it does not count as used. See
+[Describing Variables](Describing-Variables#warnings).
 
 ---
 

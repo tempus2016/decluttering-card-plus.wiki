@@ -106,6 +106,11 @@ only that one changes:
 The `default` values are also what the [visual editor](Visual-Editors) uses to draw its
 preview, so giving every variable a sensible default makes templates much nicer to work on.
 
+> A template can go further and **describe** each variable — a label, a helper line and a
+> Home Assistant selector — so that cards using it get a real entity picker or dropdown
+> instead of a YAML box, and so the editors can warn about variables that are missing or
+> unused. See [Describing Variables](Describing-Variables).
+
 ## Defaults that reference other variables
 
 A default can contain placeholders of its own. Above, `label` defaults to
@@ -136,6 +141,44 @@ Check whether a variable refers to itself.
 
 Ten passes is far more than any sane template needs — chains that deep are fine, cycles
 are not.
+
+---
+
+## Asking for a variable in a different shape
+
+A placeholder can ask for its value written differently, which lets one variable serve both
+a room's name and the entity id built from it:
+
+```yaml
+decluttering_templates:
+  room_tile:
+    card:
+      type: tile
+      entity: 'light.[[room|slug]]'
+      name: '[[room|title]]'
+    default:
+      - room: Back Garden
+```
+
+`light.[[room|slug]]` becomes `light.back_garden`, and `[[room|title]]` becomes
+`Back Garden`. Pass `room: John's Shed` and you get `light.john_s_shed` without the caller
+ever mentioning the entity id.
+
+| Transform | Does | `John's Back Garden` becomes |
+| --- | --- | --- |
+| `slug` | Lower case; anything that is not a letter or digit becomes `_` | `john_s_back_garden` |
+| `upper` | Upper case | `JOHN'S BACK GARDEN` |
+| `lower` | Lower case | `john's back garden` |
+| `title` | Capitalises each word | `John's Back Garden` |
+
+The same variable can be used raw and transformed in the same template.
+
+A transform is a way of **writing a value out**, not a way of choosing it, so a transformed
+placeholder is always text — even where the value itself is a number or a mapping.
+
+> **Only those four are transforms.** A word after the bar that is not one of them is not
+> recognised, so nothing is substituted and you are left looking at `[[room|shout]]` in the
+> card. That is deliberate: a silent empty string would be far harder to spot.
 
 ---
 
@@ -250,14 +293,24 @@ That is the number one symptom of a typo in a variable name. See
 | Inside a string | `name: '[[r]] light'` with `r: Hall` | `Hall light` |
 | No such variable | `entity: '[[nope]]'` | left as `[[nope]]` |
 
+| Transform | Example | Result |
+| --- | --- | --- |
+| `slug` | `'light.[[r|slug]]'` with `r: Back Garden` | `light.back_garden` |
+| `upper` / `lower` | `'[[r|upper]]'` with `r: Hall` | `HALL` |
+| `title` | `'[[r|title]]'` with `r: back garden` | `Back Garden` |
+| Not a transform | `'[[r|shout]]'` | left as `[[r|shout]]` |
+
 | Precedence | Winner |
 | --- | --- |
-| `variables` on the instance vs `default` on the template | `variables` |
+| `variables` on the instance vs any default | `variables` |
+| `default` inside a declaration vs the `default:` list | the declaration |
 | Same key twice in one list | the first one |
 
 ---
 
 ## Next
 
+→ [Describing Variables](Describing-Variables) to give them labels, pickers and warnings
+→ [Repeating a Template](Repeating-a-Template) to render one template once per item
 → [Cards](Cards) · [Badges](Badges) · [Rows](Rows) · [Elements](Elements)
 → [Recipes](Recipes) for finished examples

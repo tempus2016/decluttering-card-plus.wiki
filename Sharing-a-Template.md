@@ -40,6 +40,11 @@ Two things that tells the recipient:
 Those lines are ordinary YAML comments. They can be pasted back in as they are, and Home
 Assistant ignores them.
 
+A template's `description:` and its
+[variable declarations](Describing-Variables) travel with the export, so a template that
+describes itself arrives self-documenting — whoever imports it gets the same labels, helper
+text and entity pickers you do. Worth doing before sharing one.
+
 > The exported block keeps its `type:`, so it is also just a card. Anyone can paste it straight
 > into a view in the raw configuration editor instead of using the Share tab at all.
 

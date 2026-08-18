@@ -38,6 +38,8 @@ Whether written under `decluttering_templates` or as a `decluttering-template-pl
 | `badge` | mapping | one of these four | A [badge](Badges) |
 | `row` | mapping | one of these four | An Entities card [row](Rows) |
 | `element` | mapping | one of these four | A Picture Elements [element](Elements) |
+| `description` | string | — | What the template is for. Shown to whoever uses it. |
+| `variables` | list | — | Descriptions of the variables it takes. See [Describing Variables](Describing-Variables). |
 | `default` | list | — | Fallback variable values. See [Variables](Variables). |
 | `style` | string | — | CSS to inject. See [Styling](Styling). |
 
@@ -56,6 +58,8 @@ Defines a template as a card. Visible only in edit mode.
 | `type` | string | ✅ | `custom:decluttering-template-plus` |
 | `template` | string | ✅ | The template's name |
 | `card` / `badge` / `row` / `element` | mapping | ✅ (one) | The content |
+| `description` | string | — | What the template is for |
+| `variables` | list | — | Variable declarations |
 | `default` | list | — | Fallback variable values |
 | `style` | string | — | CSS to inject |
 
@@ -82,6 +86,8 @@ Uses a template.
 | `type` | string | ✅ | `custom:decluttering-card-plus` |
 | `template` | string | ✅ | Name of the template to use |
 | `variables` | list | — | Values to substitute |
+| `for_each` | list | — | Render the template once per item. Card templates only. See [Repeating a Template](Repeating-a-Template). |
+| `columns` | number | — | How many copies sit side by side. Defaults to 1 |
 | `style` | string | — | Extra CSS, appended after the template's |
 | `style` | mapping | — | **In a Picture Elements card only**, this is the element's position. See [Elements](Elements). |
 | `visibility` | list | — | Standard Home Assistant conditions, applied to this card |
@@ -96,17 +102,38 @@ variables:
 
 ---
 
+## Variable declaration
+
+One entry of a template's `variables:` list.
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `name` | string | ✅ | The variable's name, as written in `[[name]]` |
+| `label` | string | — | What the editor calls it. Defaults to the name |
+| `description` | string | — | Helper text under the control |
+| `selector` | mapping | — | Any Home Assistant selector. Defaults to a text box |
+| `default` | any | — | The value to use when a card does not set one |
+
+---
+
 ## Variable syntax
 
 | Form | Behaviour |
 | --- | --- |
 | `'[[name]]'` as an entire value | Substituted with the value, type preserved (number, boolean, mapping, list, `null`) |
 | `[[name]]` inside a longer string | Substituted as text |
+| `[[name|slug]]` | Lower case, non-alphanumeric runs become `_` |
+| `[[name|upper]]` / `[[name|lower]]` | Case changed |
+| `[[name|title]]` | Each word capitalised |
+| Any other word after the bar | Not a transform; left in place |
 | No matching variable or default | Left in place as literal `[[name]]` |
+
+A transformed placeholder is always text, whatever the value's own type.
 
 | Precedence | Winner |
 | --- | --- |
-| `variables` vs `default` | `variables` |
+| `variables` on the card vs any default | `variables` |
+| `default` inside a declaration vs the `default:` list | the declaration |
 | Same key listed twice | the first |
 
 Substitution repeats until nothing changes, to a maximum of 10 passes. A self-referencing
@@ -147,6 +174,7 @@ See [Migrating from decluttering-card](Migrating-from-decluttering-card).
 | `Missing template object in your config` | No `template:` on the card |
 | `Missing template property` | No `template:` on the template card |
 | `You must define one card, badge, element, or row in the template` | Zero, or more than one, content key |
+| `for_each needs a template that defines a card` | `for_each` used with a row, badge or element template |
 | `The template "…" doesn't exist in decluttering_templates or in a custom:decluttering-template card` | Name not found, and no borrowing configured |
 | `The template "…" doesn't exist in decluttering_templates, in a custom:decluttering-template card, or on any dashboard listed in decluttering_templates_from` | Name not found anywhere, including borrowed dashboards |
 | `Could not retrieve the lovelace configuration.` | The card could not find the dashboard config — see [Troubleshooting](Troubleshooting) |

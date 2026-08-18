@@ -19,6 +19,7 @@ Every card above came from one nine-line template. Adding a fifth room is one mo
 | Get it installed | [Installation](Installation) |
 | Build your first template in five minutes | [Quick Start](Quick-Start) |
 | Understand the whole picture | [Defining Templates](Defining-Templates) → [Using Templates](Using-Templates) → [Variables](Variables) |
+| Make a template pleasant for other people to use | [Describing Variables](Describing-Variables) |
 | Move over from the original card | [Migrating from decluttering-card](Migrating-from-decluttering-card) |
 | Fix something that is not working | [Troubleshooting](Troubleshooting) |
 
@@ -39,6 +40,8 @@ you can use it.
 | Feature | Page |
 | --- | --- |
 | Variables, default values, and defaults that reference other variables | [Variables](Variables) |
+| Describe your variables so cards get entity pickers instead of YAML | [Describing Variables](Describing-Variables) |
+| Render one template once per item in a list | [Repeating a Template](Repeating-a-Template) |
 | Share one template library across several dashboards | [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards) |
 | Send a template to someone else, and import theirs | [Sharing a Template](Sharing-a-Template) |
 | Show and hide templated cards with `visibility` conditions | [Visibility](Visibility) |

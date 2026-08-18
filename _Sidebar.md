@@ -9,6 +9,7 @@
 - [Defining Templates](Defining-Templates)
 - [Using Templates](Using-Templates)
 - [Variables](Variables)
+- [Describing Variables](Describing-Variables)
 
 **Content types**
 - [Cards](Cards)
@@ -17,6 +18,7 @@
 - [Elements](Elements)
 
 **Features**
+- [Repeating a Template](Repeating-a-Template)
 - [Sharing Between Dashboards](Sharing-Templates-Between-Dashboards)
 - [Sharing a Template](Sharing-a-Template)
 - [Visibility](Visibility)
