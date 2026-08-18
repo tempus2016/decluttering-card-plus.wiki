@@ -137,3 +137,6 @@ bar, not the dashboard's title.
 ---
 
 → [Defining Templates](Defining-Templates) · [Troubleshooting](Troubleshooting)
+
+To hand a template to another person rather than another dashboard, see
+[Sharing a Template](Sharing-a-Template).

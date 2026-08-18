@@ -40,6 +40,7 @@ you can use it.
 | --- | --- |
 | Variables, default values, and defaults that reference other variables | [Variables](Variables) |
 | Share one template library across several dashboards | [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards) |
+| Send a template to someone else, and import theirs | [Sharing a Template](Sharing-a-Template) |
 | Show and hide templated cards with `visibility` conditions | [Visibility](Visibility) |
 | Inject CSS, with variables substituted into it | [Styling](Styling) |
 | Point-and-click editors for templates and instances | [Visual Editors](Visual-Editors) |

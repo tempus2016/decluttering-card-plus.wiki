@@ -1,0 +1,79 @@
+# Sharing a Template
+
+[Sharing Between Dashboards](Sharing-Templates-Between-Dashboards) covers reusing your own
+templates across your own dashboards. This page is about handing one to somebody else — a
+forum post, a Discord message, a gist — and taking one somebody hands you.
+
+A template card's visual editor has a **Share** tab. The top half writes the template out as
+YAML; the bottom half takes YAML in.
+
+![The Share tab of the template editor](images/share-tab.png)
+
+---
+
+## Exporting
+
+Open the template card in the editor, go to **Share**, and copy what is in the Export box.
+**Copy to clipboard** does it in one click.
+
+A template is only ever as portable as the things it is built from, and YAML on its own cannot
+tell you what those are — so the export says, in comments:
+
+```yaml
+# Requires these custom cards: custom:mushroom-template-card
+# Uses these other templates, which are not included here: my_button_base
+type: custom:decluttering-template-plus
+template: room_tile
+default:
+  - entity: sun.sun
+card:
+  type: custom:mushroom-template-card
+  entity: "[[entity]]"
+```
+
+Two things that tells the recipient:
+
+- **Custom cards they need installed.** This one will not render without Mushroom.
+- **Other templates it calls.** An export carries exactly one template, so a template built on
+  top of another travels with that other one or not at all — send both.
+
+Those lines are ordinary YAML comments. They can be pasted back in as they are, and Home
+Assistant ignores them.
+
+> The exported block keeps its `type:`, so it is also just a card. Anyone can paste it straight
+> into a view in the raw configuration editor instead of using the Share tab at all.
+
+---
+
+## Importing
+
+Paste what you were given into the Import box and press **Import**.
+
+- It **replaces the template card you are editing**, so start from a new *Decluttering Template
+  Plus* card unless you mean to overwrite an existing one.
+- **Nothing is written to your dashboard until you save the card**, in the usual way. Cancel and
+  nothing happened.
+- If the incoming template has the **same name** as one you already have, the editor says so and
+  waits for you to press Import a second time. Two templates sharing a name means only one of
+  them is ever used, so this is deliberately a two-step.
+
+If the paste is not a template at all, or is not valid YAML, the editor says that instead of
+importing anything.
+
+---
+
+## What travels and what does not
+
+| Travels | Does not |
+| --- | --- |
+| The template's `type`, name, `default` values and content | Entities it points at — the recipient's `light.kitchen` is not yours |
+| Its `style` block | Custom cards it uses — they install those themselves |
+| A note naming its dependencies | Templates it calls — send those separately |
+
+---
+
+## See also
+
+- [Sharing Between Dashboards](Sharing-Templates-Between-Dashboards) — the same templates across your own dashboards
+- [Visual Editors](Visual-Editors) — the rest of the editor
+- [Defining Templates](Defining-Templates) — what a template is made of

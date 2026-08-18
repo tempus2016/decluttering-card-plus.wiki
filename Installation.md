@@ -2,7 +2,8 @@
 
 ## Requirements
 
-- Home Assistant with a Lovelace dashboard. Anything from 2024.2 onwards is fine.
+- Home Assistant 2024.7 or newer, with a Lovelace dashboard. HACS will not offer the card
+  below that.
 - [Badges](Badges) need the **sections** view type, so Home Assistant 2024.8 or newer.
 
 You do **not** need `card-mod`, `lovelace-card-templater` or any other helper — see
@@ -60,7 +61,7 @@ announces itself:
 
 ```
  DECLUTTERING-CARD-PLUS
-   Version 2026.2.0
+   Version 1.0.0
 ```
 
 You can also check the card picker. Edit any dashboard, click **+ Add card** and search

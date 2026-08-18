@@ -18,6 +18,7 @@
 
 **Features**
 - [Sharing Between Dashboards](Sharing-Templates-Between-Dashboards)
+- [Sharing a Template](Sharing-a-Template)
 - [Visibility](Visibility)
 - [Styling](Styling)
 - [Visual Editors](Visual-Editors)

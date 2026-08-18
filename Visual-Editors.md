@@ -102,3 +102,6 @@ templates — see [Defining Templates](Defining-Templates).
 ---
 
 → [Defining Templates](Defining-Templates) · [Using Templates](Using-Templates)
+
+The template editor's **Share** tab exports a template for someone else, and imports one they
+sent you — see [Sharing a Template](Sharing-a-Template).
