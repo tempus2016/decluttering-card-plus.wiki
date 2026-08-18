@@ -46,13 +46,25 @@ template body.
 
 ## Passing values
 
-`variables:` on the instance is a **list**, one key per entry:
+`variables:` on the card can be written either way. A list, one name per entry:
 
 ```yaml
 variables:
   - light: light.kitchen
   - room: Kitchen
 ```
+
+or a single mapping:
+
+```yaml
+variables:
+  light: light.kitchen
+  room: Kitchen
+```
+
+Both are read the same way, here and in a template's `default:`. The list form is what the
+[visual editor](Visual-Editors) writes, so a card edited there comes out as a list whichever
+way you typed it.
 
 ---
 
@@ -101,7 +113,7 @@ only that one changes:
 
 ![Three cards from one template showing defaults, partial override and full override](images/defaults.png)
 
-`default:` uses the same list-of-mappings shape as `variables:`.
+`default:` uses the same shape as `variables:` — a list, or a single mapping.
 
 The `default` values are also what the [visual editor](Visual-Editors) uses to draw its
 preview, so giving every variable a sensible default makes templates much nicer to work on.
@@ -299,6 +311,12 @@ That is the number one symptom of a typo in a variable name. See
 | `upper` / `lower` | `'[[r|upper]]'` with `r: Hall` | `HALL` |
 | `title` | `'[[r|title]]'` with `r: back garden` | `Back Garden` |
 | Not a transform | `'[[r|shout]]'` | left as `[[r|shout]]` |
+
+| Shape | Read as |
+| --- | --- |
+| `- light: light.x` per line | one variable per entry |
+| `light: light.x` in a mapping | one variable per key |
+| An entry with several keys | one variable per key |
 
 | Precedence | Winner |
 | --- | --- |

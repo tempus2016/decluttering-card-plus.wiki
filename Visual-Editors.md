@@ -148,8 +148,8 @@ template name as unknown while that is still in flight.
 | Message | Cause |
 | --- | --- |
 | *No template exists with this name* | Typo, or the template is on a dashboard you have not borrowed from |
-| *The list of variables must be an array of key and value pairs* | You wrote a mapping instead of a list — every entry needs a leading `-` |
-| *The declarations must be a list, each entry naming one variable* | Same, for a template's `variables:` block |
+| *Variables must be a list of key and value pairs, or a mapping of them* | `variables:` or `default:` is something else entirely — a string, or a number |
+| *The declarations must be a list, each entry naming one variable* | A template's `variables:` block was written as a mapping. Declarations are a list, because each one names the variable it describes |
 
 Warnings, as opposed to errors, are listed under
 [Describing Variables](Describing-Variables#warnings). None of them stop a save.

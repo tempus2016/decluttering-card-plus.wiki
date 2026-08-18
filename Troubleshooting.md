@@ -39,17 +39,8 @@ Causes, in order of likelihood:
 
 1. **Typo.** The name in the template and the name in `variables` must match exactly, and
    they are case sensitive. `[[Light]]` ≠ `[[light]]`.
-2. **`variables` written as a mapping instead of a list.**
-   ```yaml
-   variables:
-     - light: light.kitchen    # ✅
-   ```
-   ```yaml
-   variables:
-     light: light.kitchen      # ❌
-   ```
-3. **No default and nothing passed.** Add it to the template's `default`.
-4. **A transform that is not one of the four.** `[[room|slug]]`, `|upper`, `|lower` and
+2. **No default and nothing passed.** Add it to the template's `default`.
+3. **A transform that is not one of the four.** `[[room|slug]]`, `|upper`, `|lower` and
    `|title` are transforms; anything else after the bar is not recognised and nothing is
    substituted. See [Variables](Variables#asking-for-a-variable-in-a-different-shape).
 

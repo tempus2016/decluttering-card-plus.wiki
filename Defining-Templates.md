@@ -77,7 +77,8 @@ views: !include_dir_list views/
 
 ## Method 2 — a template card
 
-Add a **Custom: Decluttering Template Plus** card to any view. The card defines the
+Add a **Custom: Decluttering Template Plus** card to any view — including inside a stack or
+a grid, if you would rather keep your definitions together. The card defines the
 template and is only visible while the dashboard is in edit mode — normal users never see
 it.
 

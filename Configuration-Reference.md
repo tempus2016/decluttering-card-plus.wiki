@@ -40,7 +40,7 @@ Whether written under `decluttering_templates` or as a `decluttering-template-pl
 | `element` | mapping | one of these four | A Picture Elements [element](Elements) |
 | `description` | string | — | What the template is for. Shown to whoever uses it. |
 | `variables` | list | — | Descriptions of the variables it takes. See [Describing Variables](Describing-Variables). |
-| `default` | list | — | Fallback variable values. See [Variables](Variables). |
+| `default` | list, or a mapping | — | Fallback variable values. See [Variables](Variables). |
 | `style` | string | — | CSS to inject. See [Styling](Styling). |
 
 **Exactly one** of `card`, `badge`, `row`, `element`. Any other combination is an error:
@@ -60,7 +60,7 @@ Defines a template as a card. Visible only in edit mode.
 | `card` / `badge` / `row` / `element` | mapping | ✅ (one) | The content |
 | `description` | string | — | What the template is for |
 | `variables` | list | — | Variable declarations |
-| `default` | list | — | Fallback variable values |
+| `default` | list, or a mapping | — | Fallback variable values |
 | `style` | string | — | CSS to inject |
 
 ```yaml
@@ -85,7 +85,7 @@ Uses a template.
 | --- | --- | --- | --- |
 | `type` | string | ✅ | `custom:decluttering-card-plus` |
 | `template` | string | ✅ | Name of the template to use |
-| `variables` | list | — | Values to substitute |
+| `variables` | list, or a mapping | — | Values to substitute |
 | `for_each` | list | — | Render the template once per item. Card templates only. See [Repeating a Template](Repeating-a-Template). |
 | `columns` | number | — | How many copies sit side by side. Defaults to 1 |
 | `style` | string | — | Extra CSS, appended after the template's |
