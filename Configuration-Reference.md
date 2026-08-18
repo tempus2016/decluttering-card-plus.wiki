@@ -1,0 +1,161 @@
+# Configuration Reference
+
+Every option, in one place.
+
+---
+
+## Dashboard root
+
+Keys that go at the top level of a dashboard's configuration, alongside `views:`.
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `decluttering_templates` | mapping | Template definitions, keyed by name. See [Defining Templates](Defining-Templates). |
+| `decluttering_templates_from` | list of strings, or a single string | URL paths of dashboards to borrow templates from. See [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards). |
+
+```yaml
+decluttering_templates:
+  room_light:
+    card:
+      type: tile
+      entity: '[[light]]'
+
+decluttering_templates_from:
+  - shared-templates
+
+views: []
+```
+
+---
+
+## Template definition
+
+Whether written under `decluttering_templates` or as a `decluttering-template-plus` card.
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `card` | mapping | one of these four | A [card](Cards) |
+| `badge` | mapping | one of these four | A [badge](Badges) |
+| `row` | mapping | one of these four | An Entities card [row](Rows) |
+| `element` | mapping | one of these four | A Picture Elements [element](Elements) |
+| `default` | list | — | Fallback variable values. See [Variables](Variables). |
+| `style` | string | — | CSS to inject. See [Styling](Styling). |
+
+**Exactly one** of `card`, `badge`, `row`, `element`. Any other combination is an error:
+
+> You must define one card, badge, element, or row in the template
+
+---
+
+## `custom:decluttering-template-plus`
+
+Defines a template as a card. Visible only in edit mode.
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `type` | string | ✅ | `custom:decluttering-template-plus` |
+| `template` | string | ✅ | The template's name |
+| `card` / `badge` / `row` / `element` | mapping | ✅ (one) | The content |
+| `default` | list | — | Fallback variable values |
+| `style` | string | — | CSS to inject |
+
+```yaml
+type: custom:decluttering-template-plus
+template: room_light
+card:
+  type: tile
+  entity: '[[light]]'
+  name: '[[room]]'
+default:
+  - light: light.living_room
+  - room: Living Room
+```
+
+---
+
+## `custom:decluttering-card-plus`
+
+Uses a template.
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `type` | string | ✅ | `custom:decluttering-card-plus` |
+| `template` | string | ✅ | Name of the template to use |
+| `variables` | list | — | Values to substitute |
+| `style` | string | — | Extra CSS, appended after the template's |
+| `style` | mapping | — | **In a Picture Elements card only**, this is the element's position. See [Elements](Elements). |
+| `visibility` | list | — | Standard Home Assistant conditions, applied to this card |
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_light
+variables:
+  - light: light.kitchen
+  - room: Kitchen
+```
+
+---
+
+## Variable syntax
+
+| Form | Behaviour |
+| --- | --- |
+| `'[[name]]'` as an entire value | Substituted with the value, type preserved (number, boolean, mapping, list, `null`) |
+| `[[name]]` inside a longer string | Substituted as text |
+| No matching variable or default | Left in place as literal `[[name]]` |
+
+| Precedence | Winner |
+| --- | --- |
+| `variables` vs `default` | `variables` |
+| Same key listed twice | the first |
+
+Substitution repeats until nothing changes, to a maximum of 10 passes. A self-referencing
+variable stops there with a console warning.
+
+Full detail: [Variables](Variables).
+
+---
+
+## Host classes
+
+Applied to the wrapper element, for use in `style`.
+
+| Class | Applied to |
+| --- | --- |
+| `decluttering-container` | Card, row and element templates |
+| `decluttering-badge` | Badge templates |
+
+---
+
+## Registered card types
+
+| Type | Purpose |
+| --- | --- |
+| `custom:decluttering-card-plus` | Use a template |
+| `custom:decluttering-template-plus` | Define a template |
+| `custom:decluttering-card` | Compatibility alias, when the original card is not installed |
+| `custom:decluttering-template` | Compatibility alias, when the original card is not installed |
+
+See [Migrating from decluttering-card](Migrating-from-decluttering-card).
+
+---
+
+## Error messages
+
+| Message | Meaning |
+| --- | --- |
+| `Missing template object in your config` | No `template:` on the card |
+| `Missing template property` | No `template:` on the template card |
+| `You must define one card, badge, element, or row in the template` | Zero, or more than one, content key |
+| `The template "…" doesn't exist in decluttering_templates or in a custom:decluttering-template card` | Name not found, and no borrowing configured |
+| `The template "…" doesn't exist in decluttering_templates, in a custom:decluttering-template card, or on any dashboard listed in decluttering_templates_from` | Name not found anywhere, including borrowed dashboards |
+| `Could not retrieve the lovelace configuration.` | The card could not find the dashboard config — see [Troubleshooting](Troubleshooting) |
+| `Could not resolve the template "…": …` | A borrowed dashboard could not be read |
+
+Console warnings:
+
+| Warning | Meaning |
+| --- | --- |
+| `gave up substituting variables after 10 passes` | A variable refers to itself |
+| `could not read the dashboard "…"` | A dashboard in `decluttering_templates_from` is missing or unreadable |
+| `<…> is already registered by something else, skipping it` | Another card owns that type — usually the original `decluttering-card` |

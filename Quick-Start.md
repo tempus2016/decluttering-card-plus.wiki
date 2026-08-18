@@ -1,0 +1,126 @@
+# Quick Start
+
+Five minutes, one template, three cards. By the end you will have a reusable room card and
+will know how to add a fourth room with two lines.
+
+You will need [the card installed](Installation) and a couple of entities to point at.
+Swap in your own entity IDs as you go.
+
+---
+
+## Step 1 — open the raw configuration editor
+
+Templates live at the **root** of a dashboard's configuration, alongside `views:`. The
+easiest way to get there is the raw editor.
+
+1. Open the dashboard you want to work on.
+2. Click the **pencil** (top right) to start editing.
+3. Click the **⋮** menu (top right) → **Raw configuration editor**.
+
+You are now looking at the whole dashboard as YAML.
+
+## Step 2 — add a template
+
+At the very top of the file, above `views:`, add:
+
+```yaml
+decluttering_templates:
+  room_light:
+    card:
+      type: tile
+      entity: '[[light]]'
+      name: '[[room]]'
+      features:
+        - type: toggle
+
+views:
+  # …your existing views, untouched…
+```
+
+What each part does:
+
+| Part | Meaning |
+| --- | --- |
+| `decluttering_templates:` | The container. All your templates live under here. |
+| `room_light:` | The template's name. You choose it; it must be unique on the dashboard. |
+| `card:` | This template holds a **card**. See [Cards](Cards) and the other content types. |
+| `'[[light]]'` | A **variable**. It gets replaced when you use the template. |
+
+> **Quote variables that stand alone on a line.** `entity: '[[light]]'` is right,
+> `entity: [[light]]` is not valid YAML — `[` starts a list. See [Variables](Variables).
+
+Click **Save**, then **Close** the raw editor.
+
+## Step 3 — use it
+
+Still in edit mode, click **+ Add card**, search for *declutter*, and pick
+**Decluttering Card Plus**. Then click **Show code editor** at the bottom left and enter:
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_light
+variables:
+  - light: light.living_room
+  - room: Living Room
+```
+
+You will see the card render live in the preview as you type.
+
+![The Decluttering Card Plus editor: template dropdown, variables, live preview](images/editor-card-instance.png)
+
+Click **Save**.
+
+> `variables:` is a **list** — every entry starts with `-`. A plain mapping will be
+> rejected with *“The list of variables must be an array of key and value pairs”*.
+
+## Step 4 — do it again
+
+Add two more cards the same way, changing only the variables:
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_light
+variables:
+  - light: light.kitchen
+  - room: Kitchen
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_light
+variables:
+  - light: light.bedroom
+  - room: Bedroom
+```
+
+![Three tiles built from one template](images/variables.png)
+
+## Step 5 — see the point
+
+Go back to the raw configuration editor and add an icon to the template — one edit:
+
+```yaml
+decluttering_templates:
+  room_light:
+    card:
+      type: tile
+      entity: '[[light]]'
+      name: '[[room]]'
+      icon: mdi:lightbulb          # <- added once
+      features:
+        - type: toggle
+```
+
+Save. **All three cards change together.** That is the whole idea.
+
+---
+
+## Where to go next
+
+| Next step | Page |
+| --- | --- |
+| Give variables sensible fallbacks so you can pass fewer of them | [Variables](Variables) |
+| Build templates by clicking instead of typing | [Visual Editors](Visual-Editors) |
+| Template badges, entity rows or picture-elements icons | [Badges](Badges), [Rows](Rows), [Elements](Elements) |
+| Use the same templates on several dashboards | [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards) |
+| Copy a finished example | [Recipes](Recipes) |

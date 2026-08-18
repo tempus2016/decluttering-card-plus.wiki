@@ -1,0 +1,29 @@
+### Decluttering Card Plus
+
+**Getting started**
+- [Home](Home)
+- [Installation](Installation)
+- [Quick Start](Quick-Start)
+
+**Core concepts**
+- [Defining Templates](Defining-Templates)
+- [Using Templates](Using-Templates)
+- [Variables](Variables)
+
+**Content types**
+- [Cards](Cards)
+- [Badges](Badges)
+- [Rows](Rows)
+- [Elements](Elements)
+
+**Features**
+- [Sharing Between Dashboards](Sharing-Templates-Between-Dashboards)
+- [Visibility](Visibility)
+- [Styling](Styling)
+- [Visual Editors](Visual-Editors)
+
+**Reference**
+- [Configuration Reference](Configuration-Reference)
+- [Recipes](Recipes)
+- [Migrating from decluttering-card](Migrating-from-decluttering-card)
+- [Troubleshooting](Troubleshooting)

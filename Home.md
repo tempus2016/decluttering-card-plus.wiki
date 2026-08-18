@@ -1,1 +1,112 @@
-Welcome to the decluttering-card-plus wiki!
+# Decluttering Card Plus
+
+Write a card once, use it everywhere.
+
+If your dashboard repeats the same block of YAML for every room, every light or every
+sensor, this card lets you write that block **once** as a *template*, then drop it in as
+many times as you like — passing in the bits that change as *variables*.
+
+![Four room cards built from a single template](images/overview.png)
+
+Every card above came from one nine-line template. Adding a fifth room is one more line.
+
+---
+
+## Start here
+
+| If you want to… | Read |
+| --- | --- |
+| Get it installed | [Installation](Installation) |
+| Build your first template in five minutes | [Quick Start](Quick-Start) |
+| Understand the whole picture | [Defining Templates](Defining-Templates) → [Using Templates](Using-Templates) → [Variables](Variables) |
+| Move over from the original card | [Migrating from decluttering-card](Migrating-from-decluttering-card) |
+| Fix something that is not working | [Troubleshooting](Troubleshooting) |
+
+## What you can template
+
+A template holds exactly one piece of dashboard content. Which kind you pick decides where
+you can use it.
+
+| Type | Key | Goes in | Page |
+| --- | --- | --- | --- |
+| Card | `card:` | Anywhere a card goes | [Cards](Cards) |
+| Badge | `badge:` | The badge row at the top of a view | [Badges](Badges) |
+| Row | `row:` | Inside an Entities card | [Rows](Rows) |
+| Element | `element:` | Inside a Picture Elements card | [Elements](Elements) |
+
+## Features
+
+| Feature | Page |
+| --- | --- |
+| Variables, default values, and defaults that reference other variables | [Variables](Variables) |
+| Share one template library across several dashboards | [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards) |
+| Show and hide templated cards with `visibility` conditions | [Visibility](Visibility) |
+| Inject CSS, with variables substituted into it | [Styling](Styling) |
+| Point-and-click editors for templates and instances | [Visual Editors](Visual-Editors) |
+| Every option in one table | [Configuration Reference](Configuration-Reference) |
+| Worked, copy-paste examples | [Recipes](Recipes) |
+
+## The idea in thirty seconds
+
+**Without a template**, four rooms means four copies of the same card, and four places to
+edit when you change your mind:
+
+```yaml
+- type: tile
+  entity: light.living_room
+  name: Living Room
+  features:
+    - type: toggle
+- type: tile
+  entity: light.kitchen
+  name: Kitchen
+  features:
+    - type: toggle
+# …and two more
+```
+
+**With a template**, the shape is written once:
+
+```yaml
+decluttering_templates:
+  room_light:
+    card:
+      type: tile
+      entity: '[[light]]'
+      name: '[[room]]'
+      features:
+        - type: toggle
+```
+
+and each use is two lines of what actually differs:
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: room_light
+  variables:
+    - light: light.living_room
+    - room: Living Room
+- type: custom:decluttering-card-plus
+  template: room_light
+  variables:
+    - light: light.kitchen
+    - room: Kitchen
+```
+
+![Four tiles from one template with different variables](images/variables.png)
+
+Change the template — add an icon, swap the card type, add a feature — and all four change
+together.
+
+---
+
+## About this project
+
+Decluttering Card Plus is a maintained continuation of
+[custom-cards/decluttering-card](https://github.com/custom-cards/decluttering-card),
+combining work by [RomRider](https://github.com/RomRider) (the original card),
+[j9brown](https://github.com/j9brown) (visual editors, rows and elements) and
+[simbaja](https://github.com/simbaja) (lit 3 / TypeScript 5, the `style` option), plus
+badges, cross-dashboard templates, `visibility` support and a pile of substitution fixes.
+
+MIT licensed, as was everything it builds on.
