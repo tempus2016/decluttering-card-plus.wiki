@@ -186,7 +186,9 @@ ever mentioning the entity id.
 The same variable can be used raw and transformed in the same template.
 
 A transform is a way of **writing a value out**, not a way of choosing it, so a transformed
-placeholder is always text — even where the value itself is a number or a mapping.
+placeholder is always text. That makes it a tool for scalars: a number transforms as its
+digits, but a mapping or a list under a transform is left unsubstituted — slugging or
+uppercasing its JSON would only garble it, so the placeholder stays visible instead.
 
 > **Only those four are transforms.** A word after the bar that is not one of them is not
 > recognised, so nothing is substituted and you are left looking at `[[room|shout]]` in the

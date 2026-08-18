@@ -43,6 +43,10 @@ for_each:
     - name: Kitchen
 ```
 
+A `for_each` that is a single mapping rather than a list counts as a list of one, the same
+forgiveness `variables:` gets — and an empty mapping counts as no list at all, so a cleared
+field never leaves a stray single-copy stack behind.
+
 ## Sharing values between copies
 
 Anything in the card's own `variables:` is shared by every copy, and an item can override
@@ -75,8 +79,8 @@ behave exactly like any other card in your layout — including in the
 An **empty list renders nothing** rather than failing the card, so a list you build up over
 time can start out empty without breaking the dashboard.
 
-A [`style`](Styling) on the card resolves against the card's own `variables`, not any one
-item's — per item it would be ambiguous.
+A [`style`](Styling) on the card resolves against the card's own `variables` and the
+template's declared defaults, not any one item's values — per item it would be ambiguous.
 
 ---
 
@@ -104,7 +108,7 @@ thing that changes is what you pass in.
 
 | Key | Type | Description |
 | --- | --- | --- |
-| `for_each` | list | One copy of the template per item; each item is that copy's variables |
+| `for_each` | list | One copy of the template per item; each item is that copy's variables. A single mapping counts as a list of one |
 | `columns` | number | How many copies sit side by side. Defaults to 1 |
 
 ---

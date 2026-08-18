@@ -103,7 +103,8 @@ template that calls it.
 Worth a look before changing a template, because what a change affects is not visible from
 the template card itself — the cards using it can be anywhere, including inside stacks,
 grids and conditional cards, all of which are counted. A template card *defines* rather than
-uses, so it is not counted.
+uses, so it is not counted. Each view in the list is a link, opened in a **new tab** so the
+editor — and anything you have not saved yet — stays exactly where it is.
 
 Cards on **other** dashboards are not counted, even ones that
 [borrow](Sharing-Templates-Between-Dashboards) this dashboard's templates.
@@ -119,7 +120,7 @@ Add a **Custom: Decluttering Card Plus** card to use a template:
 | Field | Meaning |
 | --- | --- |
 | **Template to use** | Dropdown of every template available to this dashboard, sorted. You can also type a name that does not exist yet. |
-| **Variables** | The values to substitute, as a YAML list — `- name: value` per line. |
+| **Variables** | The values to substitute — a YAML list (`- name: value` per line) or a single mapping. |
 | **Repeat for each** | Render the template once per item. Card templates only. See [Repeating a Template](Repeating-a-Template). |
 | **Columns** | How many copies sit side by side. |
 
