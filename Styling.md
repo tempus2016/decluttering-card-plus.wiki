@@ -144,6 +144,8 @@ The wrapper element carries a class you can target:
 | --- | --- |
 | `decluttering-container` | Card, row and element templates |
 | `decluttering-badge` | Badge templates |
+| `decluttering-card` *(v1.1.0+)* | Card templates only |
+| `decluttering-fit-contents` *(v1.1.0+)* | A card set to `fit: contents` |
 
 ```css
 :host(.decluttering-container) {
@@ -182,6 +184,41 @@ variables:
 ```
 
 Note that a variable's value can itself be a CSS function such as `var(--card-background-color)`.
+
+## When a card comes out spread across the row (v1.1.0+)
+
+A card that sizes itself — a `custom:button-card` given a width, say — is narrower than the
+share of a row this card is handed, and sits at the left of it. Three of them in a
+`horizontal-stack` end up evenly spread instead of packed together, which is not what the
+same three cards do on their own.
+
+`fit: contents` takes this card out of the layout, so the card inside becomes the stack's
+own child and lays out exactly as it would without any of this:
+
+```yaml
+type: custom:decluttering-card-plus
+template: nav_button
+fit: contents
+```
+
+| `fit` | Result |
+| --- | --- |
+| absent, or `box` | Keeps a box of its own — how it has always worked |
+| `contents` | Gives that box up |
+
+**It is not the default, and cannot be.** A card with no box of its own has nothing for
+`style` to paint on: `:host(.decluttering-container) { border: ... }` simply stops showing,
+and the card editor warns if you set both. The `height: 100%` this card normally carries
+stops applying too, which matters for a card sized against its container.
+
+Everything else is unaffected — cards in a grid, in a sections view, and cards that fill
+the width they are given all lay out identically either way. Reach for it when a stack comes
+out looking spread out, and leave it alone otherwise.
+
+A card hidden by its [`visibility`](Visibility) conditions still disappears completely
+either way, leaving no gap in the row.
+
+---
 
 ## Alternatives
 

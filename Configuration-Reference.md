@@ -12,6 +12,7 @@ Keys that go at the top level of a dashboard's configuration, alongside `views:`
 | --- | --- | --- |
 | `decluttering_templates` | mapping | Template definitions, keyed by name. See [Defining Templates](Defining-Templates). |
 | `decluttering_templates_from` | list of strings, or a single string | URL paths of dashboards to borrow templates from. See [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards). |
+| `decluttering_defaults` *(v1.1.0+)* | mapping, or a list | Values every template on this dashboard falls back on, reached last of all |
 
 ```yaml
 decluttering_templates:
@@ -22,6 +23,9 @@ decluttering_templates:
 
 decluttering_templates_from:
   - shared-templates
+
+decluttering_defaults:
+  colour: amber
 
 views: []
 ```
@@ -87,7 +91,10 @@ Uses a template.
 | `template` | string | ✅ | Name of the template to use |
 | `variables` | list, or a mapping | — | Values to substitute |
 | `for_each` | list | — | Render the template once per item. Card templates only. See [Repeating a Template](Repeating-a-Template). |
+| `for_each_from` *(v1.1.0+)* | mapping | — | What to repeat over, read from Home Assistant rather than written out |
 | `columns` | number | — | How many copies sit side by side. Defaults to 1 |
+| `min_column_width` *(v1.1.0+)* | number | — | Pixels. Drops a column rather than going narrower |
+| `fit` *(v1.1.0+)* | string | — | `box` (default) keeps a box of its own; `contents` gives it up. See [Styling](Styling#when-a-card-comes-out-spread-across-the-row-v110) |
 | `style` | string | — | Extra CSS, appended after the template's |
 | `style` | mapping | — | **In a Picture Elements card only**, this is the element's position. See [Elements](Elements). |
 | `visibility` | list | — | Standard Home Assistant conditions, applied to this card |
@@ -151,6 +158,9 @@ Applied to the wrapper element, for use in `style`.
 | --- | --- |
 | `decluttering-container` | Card, row and element templates |
 | `decluttering-badge` | Badge templates |
+| `decluttering-card` | Card templates only |
+| `decluttering-fit-contents` *(v1.1.0+)* | A card set to `fit: contents` |
+| `child-card-hidden` | A card hidden by its own `visibility` conditions |
 
 ---
 

@@ -182,6 +182,10 @@ ever mentioning the entity id.
 | `upper` | Upper case | `JOHN'S BACK GARDEN` |
 | `lower` | Lower case | `john's back garden` |
 | `title` | Capitalises each word | `John's Back Garden` |
+| `kebab` | Lower case; anything that is not a letter or digit becomes `-` | `john-s-back-garden` |
+
+Transforms chain, left to right: `[[room|slug|upper]]` gives `JOHN_S_BACK_GARDEN`. Order
+matters, since `slug` lower-cases first — `[[room|upper|slug]]` gives `john_s_back_garden`.
 
 The same variable can be used raw and transformed in the same template.
 
@@ -190,9 +194,94 @@ placeholder is always text. That makes it a tool for scalars: a number transform
 digits, but a mapping or a list under a transform is left unsubstituted — slugging or
 uppercasing its JSON would only garble it, so the placeholder stays visible instead.
 
-> **Only those four are transforms.** A word after the bar that is not one of them is not
+> **Only those five are transforms.** A word after the bar that is not one of them is not
 > recognised, so nothing is substituted and you are left looking at `[[room|shout]]` in the
-> card. That is deliberate: a silent empty string would be far harder to spot.
+> card. That is deliberate: a silent empty string would be far harder to spot. The same goes
+> for a chain: one unknown word in it leaves the whole placeholder alone rather than
+> applying half of it.
+
+---
+
+## Asking Home Assistant for a value (v1.1.0+)
+
+A placeholder can also ask Home Assistant about the entity it names, which is what lets a
+template default a name to the entity's own name rather than making every card pass one:
+
+```yaml
+decluttering_templates:
+  room_tile:
+    card:
+      type: tile
+      entity: '[[entity]]'
+      name: '[[entity|friendly_name]]'
+```
+
+| Asks for | Gives | Read from |
+| --- | --- | --- |
+| `friendly_name` | What the entity is called | Its `friendly_name`, then the name you gave it, then its original name |
+| `area` | The name of the area it is in | Its own area, or its device's |
+| `device` | The name of its device | The name you gave the device, then the device's own |
+| `attr:<name>` | One named attribute | The entity's current attributes |
+
+These chain with the transforms above and run in the order written, so
+`[[entity|friendly_name|slug]]` is the entity's name slugged. The value a resolver reads is
+an entity id, so it has to come first: `[[entity|slug|friendly_name]]` would slug the id
+and then go looking for an entity by that name.
+
+> **The entity's state is deliberately not here.** A card's configuration is built once, so
+> resolving state would mean rebuilding the whole card every time anything changed. What is
+> here comes from the registry, which changes about as often as the dashboard does — and a
+> template that uses it is rebuilt when it does, so a name that was not known yet when the
+> page first painted still turns up.
+
+When Home Assistant has nothing to give — an entity that does not exist, an attribute it
+does not carry, no area on it — the placeholder is left in the card and the browser console
+says which and why.
+
+---
+
+## A variable the template can do without (v1.1.0+)
+
+A placeholder written `[[name?]]` is one the card can manage without. When nothing gives it
+a value, the option it stands for is taken out of the card altogether rather than left
+showing the brackets:
+
+```yaml
+decluttering_templates:
+  room_tile:
+    card:
+      type: tile
+      entity: '[[entity]]'
+      name: '[[name?]]'
+```
+
+Pass a `name` and the tile uses it. Leave it out and the tile has no `name` key at all, so
+Home Assistant falls back to the entity's own name — usually what you wanted.
+
+Empty means unset, `null`, or the empty string. A `0` and a `false` are values and stay.
+Inside a longer piece of text it simply leaves quietly, and an item of a list that is
+nothing but an empty option is dropped rather than leaving a hole. It is not a mistake, so
+nothing is said about it in the console.
+
+The marker goes at the end, after any transform: `[[room|slug?]]`.
+
+---
+
+## Writing `[[` and meaning it (v1.1.0+)
+
+A placeholder written `[[!name]]` is not a variable: it renders as the literal text
+`[[name]]`. That is the only way to put those brackets in a template — worth knowing if
+yours holds markdown, or Jinja that uses them.
+
+```yaml
+card:
+  type: markdown
+  content: 'Write [[!entity]] to use a variable.'
+```
+
+The bang is dropped only once every other substitution is done, so an escaped placeholder
+can never be turned back into a real one. The editors know about it too, and will not tell
+you that `[[!entity]]` is a variable you forgot to set.
 
 ---
 
@@ -289,6 +378,18 @@ an unknown entity called `[[light]]`.
 That is the number one symptom of a typo in a variable name. See
 [Troubleshooting](Troubleshooting).
 
+**The card says so in the browser console** *(v1.1.0+)*, naming the template and every
+variable still standing:
+
+```text
+decluttering-card-plus: template "room_tile" uses [[light]], which nothing gives a value
+to, so it is rendered as written. Set it on the card, or give it a default in the
+template. To write those brackets on purpose, escape it as [[!light]].
+```
+
+An escaped `[[!light]]` and an optional `[[light?]]` are not mistakes, so neither is
+reported.
+
 > You will also see this in the [visual editor](Visual-Editors) while editing a template —
 > the card editor there is looking at the raw template, so it reports `[[light]]` as an
 > unknown entity. That is expected and harmless.
@@ -312,7 +413,22 @@ That is the number one symptom of a typo in a variable name. See
 | `slug` | `'light.[[r|slug]]'` with `r: Back Garden` | `light.back_garden` |
 | `upper` / `lower` | `'[[r|upper]]'` with `r: Hall` | `HALL` |
 | `title` | `'[[r|title]]'` with `r: back garden` | `Back Garden` |
+| `kebab` | `'[[r|kebab]]'` with `r: Back Garden` | `back-garden` |
+| Chained | `'[[r|slug|upper]]'` with `r: Back Garden` | `BACK_GARDEN` |
 | Not a transform | `'[[r|shout]]'` | left as `[[r|shout]]` |
+
+| Asking Home Assistant *(v1.1.0+)* | Example | Result |
+| --- | --- | --- |
+| `friendly_name` | `'[[e|friendly_name]]'` | the entity's name |
+| `area` / `device` | `'[[e|area]]'` | the area or device name |
+| `attr:<name>` | `'[[e|attr:brightness]]'` | that attribute |
+| Nothing to give | `'[[e|area]]'` with no area | left as `[[e|area]]` |
+
+| Optional and escaped *(v1.1.0+)* | Example | Result |
+| --- | --- | --- |
+| Optional, unset | `name: '[[n?]]'` | the `name` key is removed |
+| Optional, set | `name: '[[n?]]'` with `n: Hall` | `Hall` |
+| Escaped | `content: '[[!n]]'` | the text `[[n]]` |
 
 | Shape | Read as |
 | --- | --- |

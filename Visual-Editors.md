@@ -95,7 +95,7 @@ card:
 - A *list* of entities is left alone rather than half replaced.
 - Because it rewrites your card, it **asks twice** before doing anything.
 
-### Where used
+### Where used (v1.1.0+)
 
 Lists every view on this dashboard that uses the template and how many times, plus any other
 template that calls it.
@@ -108,6 +108,25 @@ editor — and anything you have not saved yet — stays exactly where it is.
 
 Cards on **other** dashboards are not counted, even ones that
 [borrow](Sharing-Templates-Between-Dashboards) this dashboard's templates.
+
+### Renaming a template (v1.1.0+)
+
+Renaming a template on the Settings tab offers to rename every use of it on the dashboard
+at the same time, so a rename does not leave a trail of cards pointing at a name that no
+longer exists.
+
+### Share (v1.1.0+)
+
+The **Share** tab writes the template out as YAML to send to someone else, and takes YAML
+somebody sent you and puts it into the template card you are editing.
+
+A template is only ever as portable as the things it is built from, and the YAML cannot say
+what those are — so the export names them in comments: the custom cards it needs, and any
+other template it calls, which an export does not carry with it.
+
+Importing replaces the template card you are editing, and nothing is written to the
+dashboard until you save as usual. If the incoming template has the same name as one you
+already have, the editor says so and waits for a second press.
 
 ---
 
@@ -122,9 +141,24 @@ Add a **Custom: Decluttering Card Plus** card to use a template:
 | **Template to use** | Dropdown of every template available to this dashboard, sorted. You can also type a name that does not exist yet. |
 | **Variables** | The values to substitute — a YAML list (`- name: value` per line) or a single mapping. |
 | **Repeat for each** | Render the template once per item. Card templates only. See [Repeating a Template](Repeating-a-Template). |
+| **Repeat for each thing Home Assistant knows about** *(v1.1.0+)* | One copy per entity or area, kept up to date. See [Repeating a Template](Repeating-a-Template). |
 | **Columns** | How many copies sit side by side. |
+| **Minimum column width** *(v1.1.0+)* | Pixels. Drops a column rather than going narrower. |
+| **Fit into the layout** *(v1.1.0+)* | Whether this card keeps a box of its own or gets out of the way. See [Styling](Styling). |
 
 The preview updates as you type.
+
+### Result (v1.1.0+)
+
+At the bottom of the card editor, a **Result** panel shows the card that is actually built
+once every variable has been put in.
+
+The template is in one place, the values are in another, and what you see on the dashboard
+is a third thing — so working out why the result is not what you meant used to mean reading
+both and doing the substitution in your head. Anything still written as `[[name]]` in there
+is a variable nothing gave a value to.
+
+It is read-only, and a card repeating over a list shows the first copy.
 
 ### When the template describes its variables
 
@@ -151,6 +185,7 @@ template name as unknown while that is still in flight.
 | *No template exists with this name* | Typo, or the template is on a dashboard you have not borrowed from |
 | *Variables must be a list of key and value pairs, or a mapping of them* | `variables:` or `default:` is something else entirely — a string, or a number |
 | *The declarations must be a list, each entry naming one variable* | A template's `variables:` block was written as a mapping. Declarations are a list, because each one names the variable it describes |
+| *This card is set to get out of the way…* *(v1.1.0+)* | `fit: contents` is set alongside a `style` that paints on the card's own host, which then has nothing to paint on |
 
 Warnings, as opposed to errors, are listed under
 [Describing Variables](Describing-Variables#warnings). None of them stop a save.

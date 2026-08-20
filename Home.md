@@ -41,12 +41,13 @@ you can use it.
 | --- | --- |
 | Variables, default values, and defaults that reference other variables | [Variables](Variables) |
 | Describe your variables so cards get entity pickers instead of YAML | [Describing Variables](Describing-Variables) |
-| Render one template once per item in a list | [Repeating a Template](Repeating-a-Template) |
-| Share one template library across several dashboards | [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards) |
+| Render one template once per item in a list, or per thing Home Assistant knows about | [Repeating a Template](Repeating-a-Template) |
+| Ask Home Assistant what an entity is called, and leave out what nothing sets *(v1.1.0+)* | [Variables](Variables) |
+| Share one template library, and the values every template falls back on, across dashboards | [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards) |
 | Send a template to someone else, and import theirs | [Sharing a Template](Sharing-a-Template) |
 | Show and hide templated cards with `visibility` conditions | [Visibility](Visibility) |
 | Inject CSS, with variables substituted into it | [Styling](Styling) |
-| Point-and-click editors for templates and instances | [Visual Editors](Visual-Editors) |
+| Point-and-click editors, including what a card actually builds *(v1.1.0+)* | [Visual Editors](Visual-Editors) |
 | Every option in one table | [Configuration Reference](Configuration-Reference) |
 | Worked, copy-paste examples | [Recipes](Recipes) |
 

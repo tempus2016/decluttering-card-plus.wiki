@@ -55,12 +55,85 @@ it. Above, `colour` is amber everywhere except the shed.
 That is the usual shape: put what is the same in `variables:`, and what differs in
 `for_each`.
 
+## Repeating over what Home Assistant knows (v1.1.0+)
+
+Writing the list out means the dashboard stops being true the moment a lamp is added.
+`for_each_from` asks Home Assistant instead, so the card grows by itself:
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_light
+columns: 2
+for_each_from:
+  domain: light
+  area: Kitchen
+```
+
+Repeat over `entities` or over `areas`, and narrow by `domain`, `area`, `floor` or `label`.
+Each copy is given the things it needs — the entity id, its name, the area it is in — and
+the list is worked out again when the registry changes, not on every state change.
+
+A written-out `for_each` wins over `for_each_from` if a card somehow has both: it is the
+more particular of the two.
+
+---
+
+## Numbering the copies (v1.1.0+)
+
+Every copy is also given `[[index]]`, counting from one, and `[[count]]`, the number of
+copies — so a template can number itself without you writing the number into each item:
+
+```yaml
+card:
+  type: markdown
+  content: 'Room [[index]] of [[count]]'
+```
+
+An item that sets `index` or `count` itself wins, so a template already using those names
+for something else keeps working.
+
+---
+
+## Leaving out a copy that has nothing to show (v1.1.0+)
+
+`for_each` skips an item that leaves a `required: true` variable empty, which is what lets
+one template serve a room with four lights and a room with one:
+
+```yaml
+type: custom:decluttering-template-plus
+template: room_light
+variables:
+  - name: entity
+    required: true
+card:
+  type: tile
+  entity: '[[entity]]'
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_light
+columns: 4
+for_each:
+  - entity: light.kitchen
+  - entity: light.hall
+  - entity: ''
+  - {}
+```
+
+That renders two cards, not four, with no gaps where the other two would have been. A
+template that requires nothing renders every item as before. See
+[Describing Variables](Describing-Variables) for `required`.
+
+---
+
 ## Layout
 
 | `columns` | Result |
 | --- | --- |
 | absent, or `1` | The copies stack vertically |
 | `2` or more | The copies are laid out in that many columns |
+| with `min_column_width` | `columns` becomes the most it will use; a column is dropped rather than going narrower |
 
 The copies are handed to Home Assistant's own `vertical-stack` and `grid` cards, so they
 behave exactly like any other card in your layout — including in the
@@ -110,6 +183,8 @@ thing that changes is what you pass in.
 | --- | --- | --- |
 | `for_each` | list | One copy of the template per item; each item is that copy's variables. A single mapping counts as a list of one |
 | `columns` | number | How many copies sit side by side. Defaults to 1 |
+| `min_column_width` *(v1.1.0+)* | number | Pixels. Drops a column rather than going narrower, so one card suits a phone too |
+| `for_each_from` *(v1.1.0+)* | mapping | What to repeat over, read from Home Assistant instead of written out |
 
 ---
 

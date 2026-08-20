@@ -95,6 +95,37 @@ gets `B`'s own templates but not `C`'s. List `C` in `A` as well if you need it.
 
 ---
 
+## Shared default values (v1.1.0+)
+
+A dashboard can set values its templates fall back on, so a colour or a size shared by a
+library of them is written once instead of repeated in every template's `default:` list:
+
+```yaml
+decluttering_defaults:
+  colour: amber
+  icon_size: 32px
+decluttering_templates:
+  room_tile:
+    card:
+      type: tile
+      entity: '[[entity]]'
+      icon_color: '[[colour]]'
+views: []
+```
+
+They sit at the bottom of the order, so nothing you already have changes: a value on the
+card wins, then a declaration's `default`, then the template's `default:` list, and these
+last.
+
+In YAML mode a yaml anchor already does this. In storage mode there are no anchors, which
+is the whole reason for it.
+
+**A borrowed template gets both dashboards' values, yours first.** The lender's are still
+underneath, so a template goes on working where it lives — and borrowing a library never
+means giving up what you set here.
+
+---
+
 ## Caching and refreshes
 
 Reading another dashboard is a round trip to Home Assistant, so the result is **cached for
