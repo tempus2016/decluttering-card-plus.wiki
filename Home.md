@@ -22,6 +22,10 @@ Every card above came from one nine-line template. Adding a fifth room is one mo
 | Make a template pleasant for other people to use | [Describing Variables](Describing-Variables) |
 | Move over from the original card | [Migrating from decluttering-card](Migrating-from-decluttering-card) |
 | Fix something that is not working | [Troubleshooting](Troubleshooting) |
+| See what changed in a release | [Releases](https://github.com/tempus2016/decluttering-card-plus/releases) |
+
+> Headings marked **(v1.1.0+)** arrived in that release. If a page describes something your
+> copy does not do, check which version you have in HACS.
 
 ## What you can template
 
