@@ -11,16 +11,22 @@ columns: 2
 variables:
   - colour: amber
 for_each:
+  - entity: light.living_room
+    name: Living Room
   - entity: light.kitchen
     name: Kitchen
-  - entity: light.hall
-    name: Hall
-  - entity: light.shed
-    name: Shed
     colour: blue
+  - entity: light.bedroom
+    name: Bedroom
+  - entity: light.hallway
+    name: Hallway
 ```
 
-Three tiles, two columns, from one card.
+Four tiles, two columns, from one card.
+
+![Four room tiles in two columns, all from one card](images/repeat.png)
+
+*Kitchen sets its own `colour`; the other three take the one set on the card.*
 
 ---
 

@@ -35,6 +35,11 @@ The general Lovelace plugin guide is also worth a read:
 A placeholder with no value is left in place, so you see the literal text — or Home
 Assistant complains about an unknown entity called `[[light]]`.
 
+![A card showing a raw placeholder where the room name should be](images/unsubstituted-variable.png)
+
+*`[[light]]` was given a value and `[[room]]` was not, so the room name is still the
+placeholder. Here the instance passed `Room`, and the template asks for `room`.*
+
 Causes, in order of likelihood:
 
 1. **Typo.** The name in the template and the name in `variables` must match exactly, and
@@ -58,6 +63,11 @@ Causes, in order of likelihood:
 ## "The template … doesn't exist"
 
 The name could not be found on this dashboard.
+
+![The card editor showing "No template exists with this name" under the template field](images/missing-template.png)
+
+*The editor says so under the template field, and the preview gives the name it looked
+for — quicker than reading the red card on the dashboard.*
 
 - **Check the spelling** against the template's name.
 - **Check where you defined it.** `decluttering_templates` must be at the **root** of the

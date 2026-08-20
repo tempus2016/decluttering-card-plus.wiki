@@ -30,6 +30,11 @@ decluttering_defaults:
 views: []
 ```
 
+![The raw configuration editor showing all three root keys](images/raw-config-editor.png)
+
+*The same keys in the raw configuration editor, which is where a dashboard in storage
+mode is edited: ⋮ → **Raw configuration editor**.*
+
 ---
 
 ## Template definition

@@ -43,6 +43,11 @@ That is the whole syntax. `template:` names the template, `variables:` fills in 
 The same `custom:decluttering-card-plus` type is used everywhere. What matters is that the
 template's content type suits the place you put it.
 
+![Templated badges above two templated cards and an Entities card of templated rows](images/using-templates.png)
+
+*Three places, one card type: the badges, the two tiles and the three rows are each
+`custom:decluttering-card-plus` pointing at a badge, card and row template.*
+
 ### As a card
 
 Anywhere a card goes — a view, a stack, a grid, a section:

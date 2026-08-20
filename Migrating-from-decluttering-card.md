@@ -17,6 +17,11 @@ before. The `decluttering_templates` key is unchanged.
 
 That is it. Your dashboards render as they did.
 
+![The same template rendered by the old card type and the new one, identically](images/migrating.png)
+
+*The same template, the same variables — one instance written `custom:decluttering-card`,
+the other `custom:decluttering-card-plus`. This card serves both.*
+
 ## Why remove the original?
 
 Because whichever card loads **first** claims the `decluttering-card` and
