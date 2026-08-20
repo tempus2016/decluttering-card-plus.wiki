@@ -45,6 +45,7 @@ card:
 | `description` | string | — | Helper text under the control |
 | `selector` | mapping | — | Any [Home Assistant selector](https://www.home-assistant.io/docs/blueprint/selectors/). Defaults to a plain text box |
 | `default` | any | — | The value to use when a card does not set one |
+| `required` *(v1.1.0+)* | boolean | — | Whether the template is unusable without it. See [Insisting on a value](#insisting-on-a-value-v110) |
 
 `description:` on the **template itself** is shown above the controls, so whoever uses it
 can see what it is for. It travels with the template when you
@@ -52,6 +53,39 @@ can see what it is for. It travels with the template when you
 
 An entry with no `name`, or a name that repeats an earlier one, is ignored rather than
 breaking the card.
+
+## Insisting on a value (v1.1.0+)
+
+`required: true` says the template cannot do its job without that variable:
+
+```yaml
+variables:
+  - name: entity
+    label: Light
+    required: true
+    selector:
+      entity:
+        domain: light
+```
+
+It does two things.
+
+**In the card editor**, the field is marked required, and a card that leaves it unset is
+told so as an error rather than a warning — *This template needs a variable you have not
+set: entity.* Like every other message here, it still does not stop you saving.
+
+**In a repeat**, an item that leaves it empty is skipped rather than rendered broken. That
+is what lets one `for_each` cover a room with three lights and a room with one, without a
+dummy entity id standing in for the lights that are not there — see
+[Repeating a Template](Repeating-a-Template#leaving-out-a-copy-that-has-nothing-to-show-v110).
+Empty means unset, `null` or `''`; a `0` and a `false` are values.
+
+`required: true` alongside a `default` contradicts itself, since a variable with a default
+can never be unset, and the template editor says so.
+
+If what you want is the opposite — a variable the card can simply do without — that is the
+`?` marker on the placeholder rather than anything in the declaration. See
+[Variables](Variables#a-variable-the-template-can-do-without-v110).
 
 ## Selectors worth knowing
 
@@ -111,15 +145,17 @@ actual empty string, use the **Other variables** box.
 
 ## Warnings
 
-Once a template describes itself, both editors can point out the two mistakes that are easy
-to make and impossible to see:
+Once a template describes itself, both editors can point out the mistakes that are easy to
+make and impossible to see:
 
 | Where | Message | Means |
 | --- | --- | --- |
+| Card editor | *This template needs variables you have not set: …* *(v1.1.0+)* | A `required: true` variable with no value. Shown as an error, not a warning |
 | Card editor | *This template uses variables with no value and no default: …* | The card will render the literal text `[[name]]` |
 | Card editor | *This variable is set here but never used by the template: …* | Usually a typo in the name, or a leftover from an older version of the template |
 | Template editor | *This variable is declared but never used in the template: …* | A declaration with no matching `[[name]]` |
 | Template editor | *These variables have a default in both places…* | The same name defaulted in `variables:` and in `default:` |
+| Template editor | *These variables are marked required but have a default…* *(v1.1.0+)* | `required: true` and a `default` on the same variable, which contradict each other |
 
 **None of them stop you saving.** A template can be edited after the cards that use it, so
 a card that looks wrong now may be right again in a moment.
