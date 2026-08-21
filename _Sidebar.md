@@ -24,6 +24,7 @@
 - [Visibility](Visibility)
 - [Styling](Styling)
 - [Visual Editors](Visual-Editors)
+- [Translations](Translations)
 
 **Reference**
 - [Configuration Reference](Configuration-Reference)

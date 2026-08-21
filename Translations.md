@@ -1,0 +1,71 @@
+# Translations *(v1.2.0+)*
+
+Everything the card says follows the language set in your Home Assistant profile — the
+editors, the error messages, the Share and Where-used tools, even the warnings it writes
+to the browser console. There is nothing to configure on the card itself.
+
+Four languages ship with it:
+
+| Language | File |
+| --- | --- |
+| English | `en.json` (the source) |
+| French | `fr.json` |
+| Portuguese | `pt.json` |
+| Spanish | `es.json` |
+
+A regional language falls back to its base — `pt-BR` reads `pt` — and anything a
+translation does not cover falls back to English, key by key. So a partial translation
+shows a mixed card rather than a broken one.
+
+To change language, open your **profile** in Home Assistant (your name at the bottom of
+the sidebar) and pick one under **Language**. The card follows along after a reload.
+
+---
+
+## Adding a language
+
+One file, no code to speak of. The translations live in
+[`src/locales/`](https://github.com/tempus2016/decluttering-card-plus/tree/main/src/locales)
+in the main repository:
+
+1. Copy `en.json` to `<code>.json` — `de.json` for German, `it.json` for Italian. The
+   [two-letter code](https://www.home-assistant.io/docs/configuration/customizing-devices/)
+   is the one Home Assistant uses for the language.
+2. Translate the values. The keys stay exactly as they are.
+3. Register the file in
+   [`src/localize.ts`](https://github.com/tempus2016/decluttering-card-plus/blob/main/src/localize.ts):
+   one `import` line at the top, one entry in the `LANGUAGES` map. The two lines already
+   there for `fr` show the shape.
+
+### What to leave alone
+
+Some things in the sentences belong to the card, not the language:
+
+- **`{placeholders}`** — `{template}`, `{count}`, `{names}` — are filled in by the card.
+  Move them around to suit your word order, but keep them spelled exactly as they are.
+- **`[[name]]`** and **`[[{escape}]]`** are the card's own bracket syntax, shown to the
+  user as syntax. Leave them as written.
+- **Configuration words** — `card`, `badge`, `row`, `element`, `for_each`, `template:`,
+  `decluttering_templates` — are what people actually type into YAML, so they stay in
+  English in every language.
+
+`npm test` checks all of this for you: it lists any keys you have missed and fails if a
+translation lost one of its placeholders. Don't agonise over a sentence you are not sure
+of — at runtime a missing key just falls back to English, so leave it out and say so in
+the pull request.
+
+## Sending it in
+
+However you like:
+
+- **A pull request** to [the repository](https://github.com/tempus2016/decluttering-card-plus)
+  with the new file and the two `localize.ts` lines. There is a
+  [Translations section in CONTRIBUTING.md](https://github.com/tempus2016/decluttering-card-plus/blob/main/CONTRIBUTING.md)
+  with the same instructions as this page.
+- **No git?** [Open an issue](https://github.com/tempus2016/decluttering-card-plus/issues)
+  with the language and your translated file pasted into it, and it will be wired in for
+  you.
+
+Corrections to an existing translation are just as welcome, and smaller still — a pull
+request touching the one file, or an issue quoting the key and what it should say. If you
+only fix three sentences, that is three sentences better than before.
