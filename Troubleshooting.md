@@ -276,6 +276,76 @@ never substituted, so it does not count as used. See
 
 ---
 
+## The tab stops responding when a dashboard loads (v1.2.0+)
+
+A template whose card uses **that same template** has no natural end: every level builds
+the next one before any of them reach the page, so nothing in the layout ever gets the
+chance to stop it.
+
+From v1.2.0 the card refuses instead, and names the path round the loop:
+
+> The template "room_tile" uses itself (room_tile → room_tile), which would never finish. A
+> template cannot contain a card that uses it.
+
+> These templates use each other in a loop (a → b → a), which would never finish. One of
+> them has to stop using the next.
+
+The fix is always the same: one of them has to stop calling the next. If you meant to nest
+a *different* template, check the name — it is easy to paste a card and forget to change it.
+
+On an older version, the only way out is to edit the dashboard's YAML somewhere other than
+that tab: another device, the file editor, or the raw configuration editor reached before
+the view loads.
+
+## "Did you mean …?" (v1.2.0+)
+
+A template name that does not exist now offers the closest one that does:
+
+> The template "room_tiel" doesn't exist … Did you mean "room_tile"?
+
+Usually that is a typo, or a template that was renamed. If the name you wanted is on
+another dashboard, list that dashboard in
+[`decluttering_templates_from`](Sharing-Templates-Between-Dashboards).
+
+## Working out what a card actually built (v1.2.0+)
+
+The editor's **Result** view shows this, but not when the card only misbehaves on a phone,
+or in a view whose editor is awkward to reach. `debug: true` puts it on the dashboard
+instead of the card:
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_tile
+variables:
+  - entity: light.hall
+debug: true
+```
+
+![A card showing the configuration it built instead of the card](images/debug.png)
+
+Anything still written as `[[name]]` there is a variable nothing gave a value to.
+
+## Making the warnings stop a card instead (v1.2.0+)
+
+Nothing here normally stops a card rendering — a template can be edited after the cards
+that use it, so a card that looks wrong now may be right in a moment. If you are building a
+template for other people, you may want the opposite:
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_tile
+strict: true
+```
+
+![A card refusing because a variable has no value](images/strict.png)
+
+## "… is being repeated 50 times on one card" (v1.2.0+)
+
+A console warning, not an error. A registry sweep that matches half the house builds half
+the house, which reads as a broken dashboard rather than a big one. If it was deliberate,
+ignore it; if not, [narrow the repeat](Repeating-a-Template#narrowing-what-it-matches-v120)
+or put a `limit` on it.
+
 ## Still stuck
 
 Open an issue at

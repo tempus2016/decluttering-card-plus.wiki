@@ -99,6 +99,11 @@ Uses a template.
 | `for_each_from` *(v1.1.0+)* | mapping | — | What to repeat over, read from Home Assistant rather than written out |
 | `columns` | number | — | How many copies sit side by side. Defaults to 1 |
 | `min_column_width` *(v1.1.0+)* | number | — | Pixels. Drops a column rather than going narrower |
+| `gap` *(v1.2.0+)* | number | — | Pixels between repeated copies. Leave out for Home Assistant's own spacing |
+| `empty` *(v1.2.0+)* | card | — | What to render when a repeat produces no copies |
+| `grid_options` *(v1.2.0+)* | mapping | — | How much of a sections grid to ask for. Beats the template's |
+| `debug` *(v1.2.0+)* | boolean | — | Render what the card builds instead of the card. See [Troubleshooting](Troubleshooting#working-out-what-a-card-actually-built-v120) |
+| `strict` *(v1.2.0+)* | boolean | — | Refuse rather than render a variable nothing set |
 | `fit` *(v1.1.0+)* | string | — | `box` (default) keeps a box of its own; `contents` gives it up. See [Styling](Styling#when-a-card-comes-out-spread-across-the-row-v110) |
 | `style` | string | — | Extra CSS, appended after the template's |
 | `style` | mapping | — | **In a Picture Elements card only**, this is the element's position. See [Elements](Elements). |
@@ -113,6 +118,36 @@ variables:
 ```
 
 ---
+
+## Inside `for_each_from` *(v1.1.0+)*
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `entities` | string, list or `true` | Repeat over entities matching these id patterns. The default when `areas` is absent |
+| `areas` | string, list or `true` | Repeat over areas matching these patterns |
+| `range` *(v1.2.0+)* | number | Repeat this many times, with only the position to go on |
+| `domain` | string or list | Narrows to entities of these domains |
+| `device_class` *(v1.2.0+)* | string or list | Narrows to entities reporting these device classes |
+| `integration` *(v1.2.0+)* | string or list | Narrows to entities from these integrations |
+| `area` | string or list | Narrows to these areas, by name or id |
+| `floor` | string or list | Narrows to these floors, by name or id |
+| `label` | string or list | Narrows to things carrying these labels, by name or id |
+| `exclude` *(v1.2.0+)* | string, list or mapping | What to leave out. Patterns mean entity ids; a mapping narrows by anything above |
+| `sort` *(v1.2.0+)* | string | `name`, `entity`, `id`, `area`, `domain`, `floor`. Anything else keeps the registry order |
+| `reverse` *(v1.2.0+)* | boolean | Turns whichever order was chosen around |
+| `limit` *(v1.2.0+)* | number | At most this many copies. `total` still reports what matched |
+| `with` *(v1.2.0+)* | mapping | For an area source: the entities to gather for each area, plus `keep_empty` |
+
+## What every copy is given
+
+| Name | From | Is |
+| --- | --- | --- |
+| `index`, `count` | any repeat | Position counted from one, and how many |
+| `index0`, `first`, `last` *(v1.2.0+)* | any repeat | Position from zero, and whether this is an end |
+| `entity`, `name`, `domain`, `area`, `area_id` | an entity source | The entity and where it lives |
+| `area_id`, `area`, `area_icon`, `floor` | an area source | The area and its floor |
+| `total` *(v1.2.0+)* | a registry source | What matched before `limit` |
+| `items`, `entities`, `entity_count` *(v1.2.0+)* | an area source with `with` | What is in that area |
 
 ## Variable declaration
 
@@ -137,8 +172,20 @@ One entry of a template's `variables:` list.
 | `[[name|slug]]` | Lower case, non-alphanumeric runs become `_` |
 | `[[name|upper]]` / `[[name|lower]]` | Case changed |
 | `[[name|title]]` | Each word capitalised |
+| `[[name|kebab]]` *(v1.1.0+)* | Lower case, non-alphanumeric runs become `-` |
+| `[[name|json]]` *(v1.2.0+)* | The value as its JSON text. The one step that takes a mapping or a list |
+| `[[name|friendly_name]]` etc *(v1.1.0+)* | Asks Home Assistant. Also `area`, `device`, `attr:<name>` |
+| `[[name|floor]]`, `[[name\|area_id]]`, `[[name\|device_id]]` *(v1.2.0+)* | The floor, and the ids behind the names |
+| `[[name|default:Text]]` *(v1.2.0+)* | That text when nothing set the variable |
+| `[[name|or:other]]` *(v1.2.0+)* | Another variable's value when nothing set this one |
+| `[[name?]]` *(v1.1.0+)* | The key is removed entirely when nothing set it |
+| `[[!name]]` *(v1.1.0+)* | The literal text `[[name]]` |
+| `[[a.b]]` *(v1.2.0+)* | Reaches into a nested mapping, three levels deep |
 | Any other word after the bar | Not a transform; left in place |
 | No matching variable or default | Left in place as literal `[[name]]` |
+
+Steps chain, left to right: `[[room|or:name|default:Somewhere|slug|upper]]`. A resolver
+reads its value as an entity id, so it has to come before anything reshapes it.
 
 A transformed placeholder is always text, whatever the value's own type.
 
@@ -149,7 +196,9 @@ A transformed placeholder is always text, whatever the value's own type.
 | Same key listed twice | the first |
 
 Substitution repeats until nothing changes, to a maximum of 10 passes. A self-referencing
-variable stops there with a console warning.
+variable stops there with a console warning. A template that uses *itself* is refused
+outright *(v1.2.0+)* — see
+[Troubleshooting](Troubleshooting#the-tab-stops-responding-when-a-dashboard-loads-v120).
 
 Full detail: [Variables](Variables).
 

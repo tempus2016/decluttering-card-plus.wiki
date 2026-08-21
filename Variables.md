@@ -220,8 +220,21 @@ decluttering_templates:
 | --- | --- | --- |
 | `friendly_name` | What the entity is called | Its `friendly_name`, then the name you gave it, then its original name |
 | `area` | The name of the area it is in | Its own area, or its device's |
+| `floor` *(v1.2.0+)* | The name of the floor that area is on | The area's floor |
 | `device` | The name of its device | The name you gave the device, then the device's own |
+| `area_id` *(v1.2.0+)* | The area's id rather than its name | Its own area, or its device's |
+| `device_id` *(v1.2.0+)* | The device's id | The entity's registry entry |
 | `attr:<name>` | One named attribute | The entity's current attributes |
+
+The two `_id` ones are for building rather than showing. A name is what you put on a card;
+an id is what you put in another entity id:
+
+```yaml
+card:
+  type: tile
+  entity: 'binary_sensor.[[entity|area_id]]_motion'
+  name: 'Motion in [[entity|area]]'
+```
 
 These chain with the transforms above and run in the order written, so
 `[[entity|friendly_name|slug]]` is the entity's name slugged. The value a resolver reads is
@@ -239,6 +252,63 @@ does not carry, no area on it — the placeholder is left in the card and the br
 says which and why.
 
 ---
+
+## Standing in for what nothing set (v1.2.0+)
+
+A placeholder can say what to do when nothing gives it a value, rather than rendering its
+own brackets:
+
+```yaml
+name: '[[name|default:Unnamed]]'            # this text instead
+name: '[[name|or:label]]'                   # try another variable
+name: '[[name|or:label|default:Unnamed]]'   # try, then give up gracefully
+```
+
+`default:` supplies the text itself. `or:` names another variable to try. Both chain with
+each other and with the transforms, so the last word is always something:
+
+```yaml
+# The name you passed, or the entity's own name, or the word Unnamed - titled either way.
+name: '[[name|or:entity|friendly_name|default:Unnamed|title]]'
+```
+
+A **gap** is unset, `null`, or an empty string. A `0` and a `false` are values and keep
+their place — `[[count|default:none]]` with `count: 0` gives `0`, not `none`.
+
+A stand-in also rescues a resolver that found nothing, which is the tidiest way to handle
+an entity that is not in an area:
+
+```yaml
+content: 'In [[entity|area|default:no area]]'
+```
+
+`or:` supplies words, not structure. If the variable it names holds a mapping or a list,
+it is not used — reach for [`json`](#putting-a-mapping-in-on-purpose-v120) if that is what
+you want.
+
+### How this differs from `?`
+
+They answer different questions. `[[name?]]` removes the key from the card entirely, which
+is right for an option that should not be there at all. `default:` puts something in its
+place, which is right when the card should still show something.
+
+## Putting a mapping in on purpose (v1.2.0+)
+
+Every transform shapes text and refuses anything else, so a variable holding a mapping or a
+list normally cannot go through one at all. `json` is the exception — it is the one step
+that takes the value as it is:
+
+```yaml
+default:
+  - tap: { action: toggle }
+card:
+  type: markdown
+  content: 'Tapping does `[[tap|json]]`'   # Tapping does {"action":"toggle"}
+```
+
+Without it, `[[tap|upper]]` is left visible and
+[says why in the console](Troubleshooting#something-appears-on-the-card) — uppercasing a
+mapping's JSON would only garble its keys.
 
 ## A variable the template can do without (v1.1.0+)
 
@@ -423,6 +493,13 @@ reported.
 | `area` / `device` | `'[[e|area]]'` | the area or device name |
 | `attr:<name>` | `'[[e|attr:brightness]]'` | that attribute |
 | Nothing to give | `'[[e|area]]'` with no area | left as `[[e|area]]` |
+
+| Standing in *(v1.2.0+)* | Example | Result |
+| --- | --- | --- |
+| Text instead | `'[[n\|default:Unnamed]]'` | `Unnamed` when `n` is unset, null or empty |
+| Another variable | `'[[n\|or:label]]'` | the value of `label` |
+| Chained | `'[[n\|or:label\|default:x\|title]]'` | the first of those that has a value, titled |
+| A mapping as text | `'[[tap\|json]]'` | `{"action":"toggle"}` |
 
 | Optional and escaped *(v1.1.0+)* | Example | Result |
 | --- | --- | --- |

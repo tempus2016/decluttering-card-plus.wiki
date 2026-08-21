@@ -32,6 +32,22 @@ Four tiles, two columns, from one card.
 
 ## Items
 
+An item is a set of values for one copy. It can carry a nested mapping, and each piece of
+it can be reached on its own *(v1.2.0+)* — which is what lets one item hold a room's light,
+its sensor and its icon together:
+
+```yaml
+for_each:
+  - room: { name: Hall, light: light.hall, icon: 'mdi:lamp' }
+```
+
+```yaml
+content: '[[room.name]] uses [[room.light]]'   # and [[room]] is still the whole mapping
+```
+
+Three levels deep. A list is reached whole or not at all.
+
+
 Each item holds the variables for that copy, written as a **mapping** — which reads better
 than a list of one-key entries when every copy sets the same few things:
 
@@ -83,6 +99,155 @@ A written-out `for_each` wins over `for_each_from` if a card somehow has both: i
 more particular of the two.
 
 ---
+
+## Narrowing what it matches (v1.2.0+)
+
+A sweep that takes everything is rarely what you want. These narrow it, and can be combined:
+
+| Key | Narrows to | Matches by |
+| --- | --- | --- |
+| `domain` | entities of a domain | `light`, `binary_sensor`, … |
+| `device_class` | entities reporting a device class | `motion`, `door`, `temperature`, … |
+| `integration` | entities from one integration | `hue`, `zha`, `mqtt`, … |
+| `area` | entities in an area | its name or its id |
+| `floor` | entities on a floor | its name or its id |
+| `label` | things carrying a label | its name or its id |
+
+A domain on its own is usually too coarse — nobody wants motion, door and smoke sensors on
+the same card:
+
+```yaml
+for_each_from:
+  domain: binary_sensor
+  device_class: motion
+```
+
+A label put on a **device** counts for all of that device's entities, which is how labels
+are normally used.
+
+### Leaving things out
+
+```yaml
+for_each_from:
+  domain: light
+  exclude: light.bedside            # a pattern, or a list of them
+```
+
+Written as patterns, `exclude` means entity ids — which is what it is nearly always for.
+Written as a mapping it narrows by anything the source itself can:
+
+```yaml
+for_each_from:
+  entities: '*'
+  exclude:
+    area: Bedroom
+    label: hidden
+```
+
+What is left out wins over what is taken in, so "all of these except those" is one line
+rather than a list of everything you did want.
+
+## Order, and how many (v1.2.0+)
+
+```yaml
+for_each_from:
+  domain: light
+  sort: area        # name (the default), entity, id, area, domain, floor
+  reverse: true
+  limit: 5
+```
+
+`sort:` orders the copies; anything it does not recognise keeps the registry's own order,
+which is also how you ask for "however Home Assistant listed them". `reverse:` turns
+whichever order you chose around.
+
+`limit:` caps how many copies are built. Every copy still carries **`total`** — what
+matched *before* the limit — so a card can be honest about what it is not showing:
+
+```yaml
+card:
+  type: markdown
+  content: 'Showing [[count]] of [[total]] lights'
+```
+
+## Repeating a fixed number of times (v1.2.0+)
+
+```yaml
+for_each_from:
+  range: 4
+```
+
+Four copies, with nothing but [the position](#numbering-the-copies-v110) to go on. Useful
+for a row of slots, or for laying something out before the entities behind it exist.
+Asking for `range: 0` gives no copies — not, as you might fear, every entity in the house.
+
+## When nothing matches (v1.2.0+)
+
+A repeat that matches nothing renders nothing. That is deliberate — a dashboard should not
+break because a room has no motion sensor yet — but silence looks the same as breakage, so
+a card can say so on purpose:
+
+```yaml
+type: custom:decluttering-card-plus
+template: motion_tile
+for_each_from:
+  domain: binary_sensor
+  device_class: motion
+empty:
+  type: markdown
+  content: No motion sensors set up yet.
+```
+
+## A card per area, listing what is in it (v1.2.0+)
+
+This is the shape people build most: a tile per room, each showing that room's lights.
+`with:` gathers the entities for each area and hands them to the copy.
+
+![Three room cards, each listing the light in that room](images/grouping.png)
+
+*One card. Each copy is an area, and the tiles under it come from a second template
+repeated over that area's own entities.*
+
+```yaml
+# The outer card - one copy per area.
+type: custom:decluttering-card-plus
+template: room_summary
+for_each_from:
+  areas: true
+  with:
+    domain: light
+columns: 3
+min_column_width: 240
+```
+
+```yaml
+# The template, which repeats again over what its area holds.
+type: custom:decluttering-template-plus
+template: room_summary
+card:
+  type: vertical-stack
+  cards:
+    - type: markdown
+      content: '### [[area]] — [[entity_count]] lights'
+    - type: custom:decluttering-card-plus
+      template: light_tile
+      for_each: '[[items]]'
+```
+
+Each area copy is given, on top of the [usual area values](#repeating-over-what-home-assistant-knows-v110):
+
+| Name | Is |
+| --- | --- |
+| `items` | The whole mappings, ready to hand to a nested `for_each` |
+| `entities` | Just the entity ids, as a list |
+| `entity_count` | How many there are |
+
+The area being grouped always wins over any `area:` inside `with:` — that is the point of
+grouping.
+
+**An area with nothing in it is left out**, because a card for a room with no lights is
+noise rather than news. `with: { keep_empty: true }` keeps it, which is how you get to say
+"nothing in here" on purpose.
 
 ## Numbering the copies (v1.1.0+)
 
@@ -150,6 +315,11 @@ behave exactly like any other card in your layout — including in the
 
 ## What it needs
 
+A repeat only works on a template that defines a **card**. Home Assistant gives a row, a
+badge or a picture element a single slot to fill, so there is nowhere for a second copy to
+go — put what you want repeated inside a card template, and repeat that.
+
+
 `for_each` needs a template that defines a **`card`**. A [row](Rows), [badge](Badges) or
 [element](Elements) has nothing to stack, and asking for one is an error:
 
@@ -191,6 +361,8 @@ thing that changes is what you pass in.
 | `columns` | number | How many copies sit side by side. Defaults to 1 |
 | `min_column_width` *(v1.1.0+)* | number | Pixels. Drops a column rather than going narrower, so one card suits a phone too |
 | `for_each_from` *(v1.1.0+)* | mapping | What to repeat over, read from Home Assistant instead of written out |
+| `empty` *(v1.2.0+)* | card | What to render when the repeat produces no copies |
+| `gap` *(v1.2.0+)* | number | Pixels between the copies. Leave it out for Home Assistant's own spacing |
 
 ---
 

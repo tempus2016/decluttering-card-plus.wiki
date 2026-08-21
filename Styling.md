@@ -220,6 +220,43 @@ either way, leaving no gap in the row.
 
 ---
 
+## Spacing repeated copies (v1.2.0+)
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_tile
+for_each_from: { domain: light }
+columns: 3
+gap: 16
+```
+
+`gap` is the space between copies, in pixels. Leave it out and they sit at whatever
+Home Assistant uses everywhere else, which is 8px at the time of writing.
+
+It works by setting `--grid-card-gap` and `--stack-card-gap` on the card, which is what
+Home Assistant's own grid and stack read. That matters for the reason at the top of this
+page: those rules live inside *their* shadow root, where a stylesheet of yours could never
+reach, and a custom property is what crosses that boundary.
+
+## Asking for a size once (v1.2.0+)
+
+A template that knows how much of a sections-view grid it wants can say so, instead
+of every card using it repeating the same block:
+
+```yaml
+type: custom:decluttering-template-plus
+template: wide_tile
+grid_options:
+  columns: 12
+  rows: 2
+card:
+  type: tile
+  entity: '[[entity]]'
+```
+
+A card can still override it, and either beats whatever the wrapped card would have asked
+for on its own. Needs Home Assistant 2024.11 or newer, which is when `grid_options` arrived.
+
 ## Alternatives
 
 `style` covers the common cases without another dependency. For anything deeper —

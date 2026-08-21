@@ -130,6 +130,46 @@ already have, the editor says so and waits for a second press.
 
 ---
 
+## Tools on the template editor (v1.2.0+)
+
+![The settings tab warning that other cards use this template, with buttons to reorder its variables](images/editor-template-tools.png)
+
+*The settings tab: what uses this template, and the order its variables appear in.*
+
+**It says when something uses it.** The Where used tab has always known, but only if you
+went and looked — and the moment it matters is when the card is open in front of you, about
+to be edited or deleted.
+
+**The declared variables can be reordered.** Their order in the list is their order in the
+form every card using the template gets, and changing it used to mean hand-editing the YAML
+underneath.
+
+**Duplicate** puts a copy of the template beside it under a new name, which is how most new
+templates start life. It asks twice, and saves the dashboard when you agree.
+
+![The Where used tab, with rename and duplicate](images/editor-usages.png)
+
+**Moving off the original card's names.** If any card on the dashboard still says
+`custom:decluttering-card`, the Where used tab offers to rewrite them all. They work as
+they are — this card answers to both sets of names — but they would stop working the day
+the original is installed alongside it, because Home Assistant loads resources in the order
+they were added and the original would win.
+
+## Starting from something (v1.2.0+)
+
+![The starter library on the Share tab](images/editor-library.png)
+
+The Share tab has a handful of worked examples of the shapes people build most: a light
+tile that names itself, a card per room that lists the lights in it, a sensor row, a badge
+that only appears when something needs attention, and a numbered grid.
+
+Installing one adds it to the view as its own template card, leaving the template you are
+editing alone. Anything a starter *calls* comes with it — installing the room card brings
+the tile it repeats over.
+
+They are carried in the card itself rather than fetched, so nothing here reaches the
+internet.
+
 ## The card editor
 
 Add a **Custom: Decluttering Card Plus** card to use a template:
@@ -191,6 +231,24 @@ Warnings, as opposed to errors, are listed under
 [Describing Variables](Describing-Variables#warnings). None of them stop a save.
 
 ---
+
+## Seeing what a repeat matches (v1.2.0+)
+
+![The card editor showing what a registry repeat matches](images/editor-matches.png)
+
+A `for_each_from` is the most powerful thing the card does and used to be completely
+invisible until you saved and looked. A typo in a domain or an area name read as "this card
+is broken" rather than "nothing matched that".
+
+The editor now counts what it matches as you write it, and lists the first dozen. A filter
+that matches nothing says so plainly — and mentions the `empty:` card if one is set, since
+that is what would actually be drawn.
+
+The list is what the card would build **now**; it is worked out again whenever Home
+Assistant's registry changes.
+
+The template dropdown also shows each template's description beside its name, which matters
+once a dashboard has twenty of them.
 
 ## Editing rows and elements
 
