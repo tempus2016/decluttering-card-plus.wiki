@@ -4,12 +4,14 @@ Everything the card says follows the language set in your Home Assistant profile
 editors, the error messages, the Share and Where-used tools, even the warnings it writes
 to the browser console. There is nothing to configure on the card itself.
 
-Four languages ship with it:
+Six languages ship with it:
 
 | Language | File |
 | --- | --- |
 | English | `en.json` (the source) |
+| Dutch *(v1.3.0+)* | `nl.json` |
 | French | `fr.json` |
+| German *(v1.3.0+)* | `de.json` |
 | Portuguese | `pt.json` |
 | Spanish | `es.json` |
 
@@ -28,7 +30,7 @@ One file, no code to speak of. The translations live in
 [`src/locales/`](https://github.com/tempus2016/decluttering-card-plus/tree/main/src/locales)
 in the main repository:
 
-1. Copy `en.json` to `<code>.json` — `de.json` for German, `it.json` for Italian. The
+1. Copy `en.json` to `<code>.json` — `it.json` for Italian, `sv.json` for Swedish. The
    [two-letter code](https://www.home-assistant.io/docs/configuration/customizing-devices/)
    is the one Home Assistant uses for the language.
 2. Translate the values. The keys stay exactly as they are.

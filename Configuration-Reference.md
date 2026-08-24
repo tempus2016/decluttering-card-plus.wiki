@@ -133,7 +133,7 @@ variables:
 | `floor` | string or list | Narrows to these floors, by name or id |
 | `label` | string or list | Narrows to things carrying these labels, by name or id |
 | `exclude` *(v1.2.0+)* | string, list or mapping | What to leave out. Patterns mean entity ids; a mapping narrows by anything above |
-| `sort` *(v1.2.0+)* | string | `name`, `entity`, `id`, `area`, `domain`, `floor`. Anything else keeps the registry order |
+| `sort` *(v1.2.0+)* | string | `name`, `entity`, `id`, `area`, `domain`, `floor`. `none` keeps the registry order; any other name is read as a key the copies carry *(v1.3.0+)* |
 | `reverse` *(v1.2.0+)* | boolean | Turns whichever order was chosen around |
 | `limit` *(v1.2.0+)* | number | At most this many copies. `total` still reports what matched |
 | `with` *(v1.2.0+)* | mapping | For an area source: the entities to gather for each area, plus `keep_empty` |
@@ -173,6 +173,8 @@ One entry of a template's `variables:` list.
 | `[[name|upper]]` / `[[name|lower]]` | Case changed |
 | `[[name|title]]` | Each word capitalised |
 | `[[name|kebab]]` *(v1.1.0+)* | Lower case, non-alphanumeric runs become `-` |
+| `[[name|trim]]` *(v1.3.0+)* | Whitespace removed from both ends |
+| `[[name|capitalize]]` *(v1.3.0+)* | First character upper-cased, the rest left alone |
 | `[[name|json]]` *(v1.2.0+)* | The value as its JSON text. The one step that takes a mapping or a list |
 | `[[name|friendly_name]]` etc *(v1.1.0+)* | Asks Home Assistant. Also `area`, `device`, `attr:<name>` |
 | `[[name|floor]]`, `[[name\|area_id]]`, `[[name\|device_id]]` *(v1.2.0+)* | The floor, and the ids behind the names |

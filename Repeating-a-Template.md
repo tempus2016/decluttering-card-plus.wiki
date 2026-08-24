@@ -157,9 +157,27 @@ for_each_from:
   limit: 5
 ```
 
-`sort:` orders the copies; anything it does not recognise keeps the registry's own order,
-which is also how you ask for "however Home Assistant listed them". `reverse:` turns
-whichever order you chose around.
+`sort:` orders the copies. `sort: none` keeps the registry's own order, which is how you
+ask for "however Home Assistant listed them". `reverse:` turns whichever order you chose
+around.
+
+### Ordering by what the copies carry (v1.3.0+)
+
+A `sort:` that is not one of those names is read as a key on the copies themselves, so
+anything a repeat hands its template can also order it — including the values a grouped
+repeat works out:
+
+```yaml
+for_each_from:
+  areas: true
+  with:
+    domain: light
+  sort: entity_count      # the emptiest rooms first
+```
+
+Numbers are compared as numbers, so `2` comes before `10` rather than after it. A copy
+that does not carry the key at all counts as empty and sorts to the front, and copies that
+tie fall back to the usual name order.
 
 `limit:` caps how many copies are built. Every copy still carries **`total`** — what
 matched *before* the limit — so a card can be honest about what it is not showing:

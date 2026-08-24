@@ -52,7 +52,7 @@ you can use it.
 | Show and hide templated cards with `visibility` conditions | [Visibility](Visibility) |
 | Inject CSS, with variables substituted into it | [Styling](Styling) |
 | Point-and-click editors, including what a card actually builds *(v1.1.0+)* | [Visual Editors](Visual-Editors) |
-| Everything in your own language — English, French, Portuguese and Spanish so far *(v1.2.0+)* | [Translations](Translations) |
+| Everything in your own language — Dutch, English, French, German, Portuguese and Spanish so far *(v1.2.0+)* | [Translations](Translations) |
 | Every option in one table | [Configuration Reference](Configuration-Reference) |
 | Worked, copy-paste examples | [Recipes](Recipes) |
 

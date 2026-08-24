@@ -187,6 +187,24 @@ ever mentioning the entity id.
 Transforms chain, left to right: `[[room|slug|upper]]` gives `JOHN_S_BACK_GARDEN`. Order
 matters, since `slug` lower-cases first — `[[room|upper|slug]]` gives `john_s_back_garden`.
 
+### Tidying up text somebody typed (v1.3.0+)
+
+Two more are for values that came from a person rather than from Home Assistant — an
+`input_text`, a name filled in by hand, something pasted from elsewhere.
+
+| Transform | Does | `  living room  ` becomes |
+| --- | --- | --- |
+| `trim` | Removes the whitespace at both ends | `living room` |
+| `capitalize` | Upper-cases the first character and leaves the rest alone | `  living room  ` |
+
+`capitalize` looks like it does nothing there, and on its own it does: the first character
+is a space. That is why the two are usually chained — `[[room|trim|capitalize]]` gives
+`Living room`.
+
+`capitalize` is not `title`. `title` capitalises every word, which is what a label wants
+and a sentence does not: `[[room|trim|title]]` gives `Living Room`, and
+`[[room|trim|capitalize]]` gives `Living room`.
+
 The same variable can be used raw and transformed in the same template.
 
 A transform is a way of **writing a value out**, not a way of choosing it, so a transformed
@@ -194,7 +212,7 @@ placeholder is always text. That makes it a tool for scalars: a number transform
 digits, but a mapping or a list under a transform is left unsubstituted — slugging or
 uppercasing its JSON would only garble it, so the placeholder stays visible instead.
 
-> **Only those five are transforms.** A word after the bar that is not one of them is not
+> **Only those seven are transforms.** A word after the bar that is not one of them is not
 > recognised, so nothing is substituted and you are left looking at `[[room|shout]]` in the
 > card. That is deliberate: a silent empty string would be far harder to spot. The same goes
 > for a chain: one unknown word in it leaves the whole placeholder alone rather than
@@ -484,6 +502,8 @@ reported.
 | `upper` / `lower` | `'[[r|upper]]'` with `r: Hall` | `HALL` |
 | `title` | `'[[r|title]]'` with `r: back garden` | `Back Garden` |
 | `kebab` | `'[[r|kebab]]'` with `r: Back Garden` | `back-garden` |
+| `trim` *(v1.3.0+)* | `'[[r|trim]]'` with `r: '  Hall  '` | `Hall` |
+| `capitalize` *(v1.3.0+)* | `'[[r|capitalize]]'` with `r: hall light` | `Hall light` |
 | Chained | `'[[r|slug|upper]]'` with `r: Back Garden` | `BACK_GARDEN` |
 | Not a transform | `'[[r|shout]]'` | left as `[[r|shout]]` |
 

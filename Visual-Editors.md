@@ -157,15 +157,21 @@ they were added and the original would win.
 
 ## Starting from something (v1.2.0+)
 
-![The starter library on the Share tab](images/editor-library.png)
+![The Example dropdown on the Share tab, with room_summary picked and its summary underneath](images/editor-library.png)
 
 The Share tab has a handful of worked examples of the shapes people build most: a light
 tile that names itself, a card per room that lists the lights in it, a sensor row, a badge
 that only appears when something needs attention, and a numbered grid.
 
+**Pick one from the Example dropdown** *(v1.3.0+)*, and it tells you what it is and what
+else it brings with it before you commit to anything. They used to sit in a list with five
+buttons down the side of it, which took up most of the tab to say very little.
+
 Installing one adds it to the view as its own template card, leaving the template you are
 editing alone. Anything a starter *calls* comes with it — installing the room card brings
-the tile it repeats over.
+the tile it repeats over. **Install asks twice** *(v1.3.0+)*: the second press is the one
+that does it, and the button says as much rather than leaving you to guess whether the
+first press worked.
 
 They are carried in the card itself rather than fetched, so nothing here reaches the
 internet.
