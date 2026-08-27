@@ -175,6 +175,10 @@ One entry of a template's `variables:` list.
 | `[[name|kebab]]` *(v1.1.0+)* | Lower case, non-alphanumeric runs become `-` |
 | `[[name|trim]]` *(v1.3.0+)* | Whitespace removed from both ends |
 | `[[name|capitalize]]` *(v1.3.0+)* | First character upper-cased, the rest left alone |
+| `[[name|replace:from:to]]` *(v1.4.0+)* | Every `from` swapped for `to`; no `to` deletes |
+| `[[name|prefix:text]]` / `[[name|suffix:text]]` *(v1.4.0+)* | Text put in front or after; an empty value stays empty |
+| `[[name|max:12]]` *(v1.4.0+)* | Shortened to that many characters, ending with `…` |
+| `[[name|map:a=1,b=2]]` *(v1.4.0+)* | Looked up in the pairs; `*=` catches the rest |
 | `[[name|json]]` *(v1.2.0+)* | The value as its JSON text. The one step that takes a mapping or a list |
 | `[[name|friendly_name]]` etc *(v1.1.0+)* | Asks Home Assistant. Also `area`, `device`, `attr:<name>` |
 | `[[name|floor]]`, `[[name\|area_id]]`, `[[name\|device_id]]` *(v1.2.0+)* | The floor, and the ids behind the names |

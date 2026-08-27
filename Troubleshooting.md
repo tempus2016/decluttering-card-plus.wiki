@@ -45,9 +45,12 @@ Causes, in order of likelihood:
 1. **Typo.** The name in the template and the name in `variables` must match exactly, and
    they are case sensitive. `[[Light]]` ≠ `[[light]]`.
 2. **No default and nothing passed.** Add it to the template's `default`.
-3. **A transform that is not one of the four.** `[[room|slug]]`, `|upper`, `|lower` and
-   `|title` are transforms; anything else after the bar is not recognised and nothing is
-   substituted. See [Variables](Variables#asking-for-a-variable-in-a-different-shape).
+3. **A word after the bar that is not a transform.** `|slug`, `|upper`, `|lower`, `|title`,
+   `|kebab`, `|trim` and `|capitalize` are transforms, as are `|replace:`, `|prefix:`,
+   `|suffix:`, `|max:` and `|map:` with an argument. Anything else after the bar is not
+   recognised, and nothing is substituted — one unknown word leaves the whole placeholder
+   alone rather than applying half the chain. See
+   [Variables](Variables#asking-for-a-variable-in-a-different-shape).
 
 > **Let the editor tell you.** If the template
 > [describes its variables](Describing-Variables), the card editor names the ones with no

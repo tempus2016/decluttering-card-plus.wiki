@@ -205,6 +205,63 @@ is a space. That is why the two are usually chained — `[[room|trim|capitalize]
 and a sentence does not: `[[room|trim|title]]` gives `Living Room`, and
 `[[room|trim|capitalize]]` gives `Living room`.
 
+### Transforms that take an argument (v1.4.0+)
+
+The transforms above each do one fixed thing. Five more take an argument, written after a
+colon the way `attr:` is:
+
+| Transform | Does | Written | `living_room_lamp` becomes |
+| --- | --- | --- | --- |
+| `replace` | Swaps every occurrence of one piece of text for another | `replace:_: ` | `living room lamp` |
+| `prefix` | Puts text in front | `prefix:light.` | `light.living_room_lamp` |
+| `suffix` | Puts text after | `suffix: 2` | `living_room_lamp 2` |
+| `max` | Shortens a long value, ending it with `…` | `max:12` | `living_room…` |
+| `map` | Looks the value up in a list of pairs | `map:lamp=Lamp` | see below |
+
+The argument runs to the end of the step, so it can hold spaces and colons of its own —
+`[[room|replace:_: ]]` reads as "underscores to spaces", trailing space included. It cannot
+hold a bar or a closing bracket, because those end the step and the placeholder.
+
+`replace` takes `from:to`. Leave the `to` off and it deletes rather than swaps, so
+`[[room|replace:_]]` turns `living_room` into `livingroom`. The `from` is whatever comes
+before the first colon of the argument, which means it cannot itself be a colon.
+
+`prefix` and `suffix` decorate a value rather than supply one, so a gap stays a gap. An
+empty `name` under `[[name|suffix: sensors?]]` is still empty, so the optional marker drops
+the key rather than leaving a stray ` sensors` behind, and `default:` still sees nothing to
+stand in for.
+
+`max` keeps a long name from wrapping a tile. The `…` takes the last kept character's place,
+so the result is never longer than the number asked for: `[[name|max:10]]` on
+`Kitchen temperature` gives `Kitchen t…`, ten characters, ellipsis included. A length that is
+not a positive number leaves the value alone.
+
+`map` turns a value into something a card option will actually accept — a colour, a label, an
+icon name:
+
+```yaml
+decluttering_templates:
+  level_tile:
+    card:
+      type: tile
+      entity: '[[entity]]'
+      color: '[[level|map:low=green,high=red]]'
+```
+
+Pairs are `from=to`, separated by commas. A value no pair names leaves the placeholder
+visible rather than passing something through that `color` would choke on — write `*=grey`
+to say "and anything else". A named pair beats the star wherever it is written, so
+`map:*=grey,low=green` still gives `green` for `low`.
+
+These chain like any other transform, and run in the order written:
+`[[room|replace:_:-|upper]]` gives `LIVING-ROOM`.
+
+One thing to know about the optional marker. Because the argument runs to the end of the
+step, a `?` written against the closing brackets is read as the marker rather than as the
+last character of the argument — `[[who|prefix:Mr ?]]` is an optional `who` with `Mr ` in
+front, not a prefix of `Mr ?`. The marker wins everywhere, which is the reading that keeps
+`?` meaning one thing throughout.
+
 The same variable can be used raw and transformed in the same template.
 
 A transform is a way of **writing a value out**, not a way of choosing it, so a transformed
@@ -212,7 +269,7 @@ placeholder is always text. That makes it a tool for scalars: a number transform
 digits, but a mapping or a list under a transform is left unsubstituted — slugging or
 uppercasing its JSON would only garble it, so the placeholder stays visible instead.
 
-> **Only those seven are transforms.** A word after the bar that is not one of them is not
+> **Only those twelve are transforms.** A word after the bar that is not one of them is not
 > recognised, so nothing is substituted and you are left looking at `[[room|shout]]` in the
 > card. That is deliberate: a silent empty string would be far harder to spot. The same goes
 > for a chain: one unknown word in it leaves the whole placeholder alone rather than
@@ -351,7 +408,9 @@ Inside a longer piece of text it simply leaves quietly, and an item of a list th
 nothing but an empty option is dropped rather than leaving a hole. It is not a mistake, so
 nothing is said about it in the console.
 
-The marker goes at the end, after any transform: `[[room|slug?]]`.
+The marker goes at the end, after any transform: `[[room|slug?]]`. That holds for a
+transform that takes an argument too — a `?` written against the closing brackets is the
+marker, not the last character of the argument.
 
 ---
 
