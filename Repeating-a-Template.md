@@ -179,6 +179,37 @@ Numbers are compared as numbers, so `2` comes before `10` rather than after it. 
 that does not carry the key at all counts as empty and sorts to the front, and copies that
 tie fall back to the usual name order.
 
+### Backwards, and breaking ties (v1.5.0+)
+
+A leading minus turns one key around, and a list of keys sorts by the first and breaks ties
+with the next:
+
+```yaml
+for_each_from:
+  areas: true
+  with:
+    domain: light
+  sort: [floor, -entity_count]   # floor by floor, the busiest room in each one first
+```
+
+`reverse:` still flips the whole order at the end, tiebreaks and all. The minus is for
+turning one key around while the others stay as they are.
+
+### Ordering by an attribute (v1.5.0+)
+
+`attr:` reads an attribute off the entity's state rather than a key the copy carries:
+
+```yaml
+for_each_from:
+  domain: sensor
+  device_class: temperature
+  sort: -attr:temperature      # warmest room first
+```
+
+This is a snapshot taken when the card is built, not a live order — the copies will not
+rearrange themselves as the readings change. An entity without the attribute counts as
+empty and sorts to the front.
+
 `limit:` caps how many copies are built. Every copy still carries **`total`** — what
 matched *before* the limit — so a card can be honest about what it is not showing:
 
@@ -187,6 +218,63 @@ card:
   type: markdown
   content: 'Showing [[count]] of [[total]] lights'
 ```
+
+### Splitting one list across two cards (v1.5.0+)
+
+`offset:` skips the first few copies, so two cards side by side can show different parts of
+the same list:
+
+```yaml
+# the left card
+for_each_from:
+  domain: light
+  limit: 10
+
+# the right card
+for_each_from:
+  domain: light
+  offset: 10
+  limit: 10
+```
+
+`total` ignores the window on purpose: every page of a split list says the same "of 23",
+which is the point of splitting it.
+
+## Copies that must have a value (v1.5.0+)
+
+`require:` names keys a copy has to have filled in. An entity in no area, or an area on no
+floor, is dropped:
+
+```yaml
+for_each_from:
+  domain: light
+  require: area          # or a list - [area, floor]
+```
+
+It runs before anything is counted, so `total` says what is actually shown rather than what
+matched. This is about the values the repeat works out for itself; to drop a copy because a
+variable *you* pass it came out empty, see
+[Leaving out a copy that has nothing to show](#leaving-out-a-copy-that-has-nothing-to-show-v110).
+
+## Different variables for one copy (v1.5.0+)
+
+`overrides:` gives particular copies extra variables without excluding them. The key is an
+entity id, an area id, or a pattern:
+
+```yaml
+for_each_from:
+  domain: light
+  overrides:
+    'light.*':
+      row: compact
+    light.kitchen_ceiling:
+      icon: mdi:ceiling-light
+      name: The big one
+```
+
+Every pattern that matches is applied in turn, so a specific id can build on a wildcard
+above it. Overrides are applied before the copies are filtered and sorted, so one that
+changes `name` also changes where that copy lands in the order.
 
 ## Repeating a fixed number of times (v1.2.0+)
 

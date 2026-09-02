@@ -133,9 +133,12 @@ variables:
 | `floor` | string or list | Narrows to these floors, by name or id |
 | `label` | string or list | Narrows to things carrying these labels, by name or id |
 | `exclude` *(v1.2.0+)* | string, list or mapping | What to leave out. Patterns mean entity ids; a mapping narrows by anything above |
-| `sort` *(v1.2.0+)* | string | `name`, `entity`, `id`, `area`, `domain`, `floor`. `none` keeps the registry order; any other name is read as a key the copies carry *(v1.3.0+)* |
+| `sort` *(v1.2.0+)* | string or list | `name`, `entity`, `id`, `area`, `domain`, `floor`. `none` keeps the registry order; any other name is read as a key the copies carry *(v1.3.0+)*, and `attr:<name>` reads a state attribute *(v1.5.0+)*. A leading minus reverses one key, and a list breaks ties with the next *(v1.5.0+)* |
 | `reverse` *(v1.2.0+)* | boolean | Turns whichever order was chosen around |
 | `limit` *(v1.2.0+)* | number | At most this many copies. `total` still reports what matched |
+| `offset` *(v1.5.0+)* | number | Skip this many copies first, so two cards can split one list. `total` ignores the window |
+| `require` *(v1.5.0+)* | string or list | Drop a copy whose named keys came out empty, before anything is counted |
+| `overrides` *(v1.5.0+)* | mapping | Extra variables for particular copies, keyed by entity id, area id or pattern |
 | `with` *(v1.2.0+)* | mapping | For an area source: the entities to gather for each area, plus `keep_empty` |
 
 ## What every copy is given
@@ -146,7 +149,7 @@ variables:
 | `index0`, `first`, `last` *(v1.2.0+)* | any repeat | Position from zero, and whether this is an end |
 | `entity`, `name`, `domain`, `area`, `area_id` | an entity source | The entity and where it lives |
 | `area_id`, `area`, `area_icon`, `floor` | an area source | The area and its floor |
-| `total` *(v1.2.0+)* | a registry source | What matched before `limit` |
+| `total` *(v1.2.0+)* | a registry source | What matched before `limit` and `offset`, and after `require` *(v1.5.0+)* |
 | `items`, `entities`, `entity_count` *(v1.2.0+)* | an area source with `with` | What is in that area |
 
 ## Variable declaration
