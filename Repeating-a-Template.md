@@ -221,6 +221,8 @@ card:
 
 ### Splitting one list across two cards (v1.5.0+)
 
+![Two cards, the first showing two lights and the second the next two from the same list](images/repeat-offset.png)
+
 `offset:` skips the first few copies, so two cards side by side can show different parts of
 the same list:
 
@@ -242,6 +244,8 @@ which is the point of splitting it.
 
 ## Copies that must have a value (v1.5.0+)
 
+![Four light tiles above, and three below with the hallway light dropped](images/repeat-require.png)
+
 `require:` names keys a copy has to have filled in. An entity in no area, or an area on no
 floor, is dropped:
 
@@ -257,6 +261,8 @@ variable *you* pass it came out empty, see
 [Leaving out a copy that has nothing to show](#leaving-out-a-copy-that-has-nothing-to-show-v110).
 
 ## Different variables for one copy (v1.5.0+)
+
+![Four light tiles, one of them renamed by an override and re-sorted to the end](images/repeat-overrides.png)
 
 `overrides:` gives particular copies extra variables without excluding them. The key is an
 entity id, an area id, or a pattern:
