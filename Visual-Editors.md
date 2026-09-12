@@ -106,8 +106,38 @@ grids and conditional cards, all of which are counted. A template card *defines*
 uses, so it is not counted. Each view in the list is a link, opened in a **new tab** so the
 editor — and anything you have not saved yet — stays exactly where it is.
 
-Cards on **other** dashboards are not counted, even ones that
-[borrow](Sharing-Templates-Between-Dashboards) this dashboard's templates.
+### Other dashboards using the name (v1.6.0+)
+
+Underneath the list, the editor says which **other** dashboards use a template of the same
+name, and how many times each: *"Other dashboards use this name too: kitchen (3), shed (1)."*
+
+It is read-only and deliberately so. Renaming or changing the template here does not touch
+them, because they are separate dashboards that happen to use the same name — the note is
+there so a rename is not a surprise to somebody else's dashboard. A dashboard that cannot be
+read simply does not appear.
+
+### What one card becomes (v1.6.0+)
+
+Knowing that a change affects twelve cards is not the same as knowing what it does to them.
+This panel takes the **first real card** using the template and builds it against the
+template as it stands in the editor — unsaved edits and all — so you can see what one of
+them turns into before saving anything.
+
+It is a preview of the built card's YAML, not a rendered card, and it disappears if the
+template is not used anywhere or the edit in hand cannot be built.
+
+### Dashboard health (v1.6.0+)
+
+Everything the browser console would have muttered about this dashboard, gathered into one
+panel:
+
+- **Cards pointing at a template that does not exist**, with how many.
+- **Cards leaving a variable unset** that the template declares, with the names.
+- **Templates nothing on this dashboard uses.**
+
+When there is nothing to report it says so. The sweep is cheap, so it simply runs rather
+than asking to be turned on. It looks at this dashboard only, and it never changes anything
+— an unused template is a fact, not a recommendation to delete it.
 
 ### Renaming a template (v1.1.0+)
 
@@ -120,13 +150,17 @@ longer exists.
 The **Share** tab writes the template out as YAML to send to someone else, and takes YAML
 somebody sent you and puts it into the template card you are editing.
 
-A template is only ever as portable as the things it is built from, and the YAML cannot say
-what those are — so the export names them in comments: the custom cards it needs, and any
-other template it calls, which an export does not carry with it.
+A template is only ever as portable as the things it is built from. The custom cards it
+needs are named in a comment, and **the other templates it calls ride along with it**
+*(v1.6.0+)* under an `includes:` key, transitively — so a bundle works on arrival instead of
+carrying a note about what else to go and find. Anything that genuinely could not be found
+still gets the comment.
 
 Importing replaces the template card you are editing, and nothing is written to the
 dashboard until you save as usual. If the incoming template has the same name as one you
-already have, the editor says so and waits for a second press.
+already have, the editor says so and waits for a second press — or offers **Import as a
+copy** *(v1.6.0+)*, which brings it in under a free name (`room_tile_2`) and leaves the one
+you already had alone.
 
 ---
 
@@ -164,11 +198,15 @@ tile that names itself, a card per room that lists the lights in it, a sensor ro
 that only appears when something needs attention, and a numbered grid.
 
 **Pick one from the Example dropdown** *(v1.3.0+)*, and it tells you what it is and what
-else it brings with it before you commit to anything. They used to sit in a list with five
+else it brings with it before you commit to anything. **What it defines** *(v1.6.0+)* opens
+the entry's actual YAML, so the decision is made on the thing itself rather than on a
+one-line summary. They used to sit in a list with five
 buttons down the side of it, which took up most of the tab to say very little.
 
 Installing one adds it to the view as its own template card, leaving the template you are
-editing alone. Anything a starter *calls* comes with it — installing the room card brings
+editing alone. **Install into** *(v1.6.0+)* chooses where it lands: this view as a template
+card, as before, or straight into the dashboard's `decluttering_templates:` block, where it
+is available to every view without a card sitting on one of them. Anything a starter *calls* comes with it — installing the room card brings
 the tile it repeats over. **Install asks twice** *(v1.3.0+)*: the second press is the one
 that does it, and the button says as much rather than leaving you to guess whether the
 first press worked.
