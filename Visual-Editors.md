@@ -108,6 +108,8 @@ editor — and anything you have not saved yet — stays exactly where it is.
 
 ### Other dashboards using the name (v1.6.0+)
 
+![The Where used tab noting that another dashboard uses a template of the same name](images/editor-usages-elsewhere.png)
+
 Underneath the list, the editor says which **other** dashboards use a template of the same
 name, and how many times each: *"Other dashboards use this name too: kitchen (3), shed (1)."*
 
@@ -118,6 +120,8 @@ read simply does not appear.
 
 ### What one card becomes (v1.6.0+)
 
+![The panel showing the YAML of the first card built from the template](images/editor-impact.png)
+
 Knowing that a change affects twelve cards is not the same as knowing what it does to them.
 This panel takes the **first real card** using the template and builds it against the
 template as it stands in the editor — unsaved edits and all — so you can see what one of
@@ -127,6 +131,8 @@ It is a preview of the built card's YAML, not a rendered card, and it disappears
 template is not used anywhere or the edit in hand cannot be built.
 
 ### Dashboard health (v1.6.0+)
+
+![The health panel listing a missing template, an unset variable and an unused template](images/editor-health.png)
 
 Everything the browser console would have muttered about this dashboard, gathered into one
 panel:
@@ -162,6 +168,8 @@ already have, the editor says so and waits for a second press — or offers **Im
 copy** *(v1.6.0+)*, which brings it in under a free name (`room_tile_2`) and leaves the one
 you already had alone.
 
+![The import warning about a name clash, offering Import anyway or Import as a copy](images/editor-import-copy.png)
+
 ---
 
 ## Tools on the template editor (v1.2.0+)
@@ -191,7 +199,7 @@ they were added and the original would win.
 
 ## Starting from something (v1.2.0+)
 
-![The Example dropdown on the Share tab, with room_summary picked and its summary underneath](images/editor-library.png)
+![The Example dropdown with room_light_tile picked, its YAML open under What it defines, and an Install into choice](images/editor-library.png)
 
 The Share tab has a handful of worked examples of the shapes people build most: a light
 tile that names itself, a card per room that lists the lights in it, a sensor row, a badge

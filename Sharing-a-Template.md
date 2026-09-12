@@ -36,6 +36,8 @@ includes:
       type: button
 ```
 
+![The Share tab export box, with the called template carried under includes](images/editor-export-includes.png)
+
 What that tells the recipient:
 
 - **Custom cards they need installed.** This one will not render without Mushroom.
