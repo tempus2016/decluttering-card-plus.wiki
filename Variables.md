@@ -156,6 +156,30 @@ are not.
 
 ---
 
+## Values the template works out for itself (v1.7.0+)
+
+`let:` is for a value the template needs in several places and nobody outside it should
+have to know about. Write the chain once, use the name everywhere:
+
+```yaml
+my_room_card:
+  let:
+    room_slug: '[[room|slug]]'
+    motion: 'binary_sensor.[[room_slug]]_motion'
+  card:
+    type: tile
+    entity: 'light.[[room_slug]]'
+    name: '[[room]]'
+```
+
+A card using this passes `room: Living Room` and gets `light.living_room` and
+`binary_sensor.living_room_motion` without either of them appearing in its configuration.
+
+One `let:` can build on another, as `motion` does above. The difference from a `default:` is
+who owns it: **a card cannot override a `let:`**. A default is a fallback the caller may
+replace, while a `let:` is template internals — passing `room_slug:` from a card changes
+nothing, which is the point of it.
+
 ## Asking for a variable in a different shape
 
 A placeholder can ask for its value written differently, which lets one variable serve both
@@ -300,9 +324,35 @@ decluttering_templates:
 | `area_id` *(v1.2.0+)* | The area's id rather than its name | Its own area, or its device's |
 | `device_id` *(v1.2.0+)* | The device's id | The entity's registry entry |
 | `attr:<name>` | One named attribute | The entity's current attributes |
+| `domain` *(v1.7.0+)* | The half before the dot — `light`, `sensor` | The entity id itself |
+| `object_id` *(v1.7.0+)* | The half after the dot | The entity id itself |
+| `labels` *(v1.7.0+)* | The labels it carries, comma separated | Its own labels, and its device's |
 
 The two `_id` ones are for building rather than showing. A name is what you put on a card;
 an id is what you put in another entity id:
+
+
+### The two halves of an entity id, and its labels (v1.7.0+)
+
+![Two cards showing domain, object_id, labels and a let variable resolved for a light and a sensor](images/resolvers-and-let.png)
+
+`domain` and `object_id` split an entity id without any string handling:
+`[[entity|domain]]` on `light.kitchen_ceiling` is `light`, and `[[entity|object_id]]` is
+`kitchen_ceiling`. Both chain like any other step, so `[[entity|object_id|upper]]` reads
+`KITCHEN_CEILING`, and `[[entity|object_id|replace:_: |title]]` reads "Kitchen Ceiling" —
+`title` on its own capitalises the first letter and leaves the underscores where they are.
+Anything that is not an entity id — a bare word, an empty value — resolves to nothing, and
+the placeholder is left alone rather than filled with rubbish.
+
+`labels` gives the labels the entity carries, its own and its device's, comma separated and
+in the order Home Assistant lists them. An entity with no labels resolves to nothing, so pair
+it with a default when it is going on a card:
+
+```yaml
+card:
+  type: markdown
+  content: '[[entity|object_id|title]] — [[entity|labels|default:unlabelled]]'
+```
 
 ```yaml
 card:

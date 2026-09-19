@@ -61,6 +61,15 @@ copies. The editor can work that out for you.
 Put the card into the template — build it on the **Card** tab, or paste it in through
 **Share** — then press **Suggest variables from the card** on the Settings tab.
 
+![The Declutter an existing card panel, with a card picker and a replace button](images/editor-declutter.png)
+
+**Declutter an existing card** *(v1.7.0+)* does the fetching for you. Pick any plain card
+already on the dashboard from the dropdown on the Settings tab and it becomes this
+template's card, ready for Suggest variables. Once the template is saved, **Replace the
+original** swaps that card for one using the template — so the dashboard ends up one card
+shorter in configuration and identical on screen. It asks twice, because it writes the
+dashboard straight away rather than waiting for Save.
+
 Every entity, `name`, `title`, `heading` and `icon` in it becomes a variable, described with
 the right control and defaulting to the value it replaced, so **the template renders exactly
 what the card did** until you pass something else in.
@@ -283,6 +292,19 @@ Warnings, as opposed to errors, are listed under
 [Describing Variables](Describing-Variables#warnings). None of them stop a save.
 
 ---
+
+#### Leaving the template behind (v1.7.0+)
+
+![The Result panel with the built YAML and a button to replace the card with it](images/editor-eject.png)
+
+Underneath the built YAML there is **Replace this card with what it builds**, which swaps the
+card for exactly the configuration shown and drops the template from its life. Useful when a
+card has outgrown the template, or when you want to hand somebody a dashboard with no
+dependency on this card at all.
+
+It asks twice, and it only appears for a single card — a repeat ejecting into a pile of cards
+is the template earning its keep, so that case is left alone. Nothing is written until you
+press Save, as with any other change in the editor.
 
 ## Seeing what a repeat matches (v1.2.0+)
 

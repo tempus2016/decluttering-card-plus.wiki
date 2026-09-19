@@ -50,6 +50,7 @@ Whether written under `decluttering_templates` or as a `decluttering-template-pl
 | `description` | string | — | What the template is for. Shown to whoever uses it. |
 | `variables` | list | — | Descriptions of the variables it takes. See [Describing Variables](Describing-Variables). |
 | `default` | list, or a mapping | — | Fallback variable values. See [Variables](Variables). |
+| `let` *(v1.7.0+)* | mapping, or a list | — | Values the template computes for itself from the others. A card cannot override one. |
 | `style` | string | — | CSS to inject. See [Styling](Styling). |
 
 **Exactly one** of `card`, `badge`, `row`, `element`. Any other combination is an error:
@@ -70,6 +71,7 @@ Defines a template as a card. Visible only in edit mode.
 | `description` | string | — | What the template is for |
 | `variables` | list | — | Variable declarations |
 | `default` | list, or a mapping | — | Fallback variable values |
+| `let` *(v1.7.0+)* | mapping, or a list | — | Values the template computes for itself |
 | `style` | string | — | CSS to inject |
 
 ```yaml
