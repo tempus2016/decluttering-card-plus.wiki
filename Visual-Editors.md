@@ -58,17 +58,22 @@ editor**.
 The hard part of the first conversion is deciding which parts of a card change between
 copies. The editor can work that out for you.
 
-Put the card into the template — build it on the **Card** tab, or paste it in through
-**Share** — then press **Suggest variables from the card** on the Settings tab.
+#### Declutter an existing card (v1.7.0+)
 
 ![The Declutter an existing card panel, with a card picker and a replace button](images/editor-declutter.png)
 
-**Declutter an existing card** *(v1.7.0+)* does the fetching for you. Pick any plain card
-already on the dashboard from the dropdown on the Settings tab and it becomes this
-template's card, ready for Suggest variables. Once the template is saved, **Replace the
-original** swaps that card for one using the template — so the dashboard ends up one card
-shorter in configuration and identical on screen. It asks twice, because it writes the
-dashboard straight away rather than waiting for Save.
+Pick any plain card already on the dashboard from the **Card** dropdown on the Settings tab
+and it becomes this template's card, ready for Suggest variables below. Once the template is
+saved, **Replace the original with a card using this template** swaps that card for one
+using the template — so the dashboard ends up one card shorter in configuration and
+identical on screen. It asks twice, because it writes the dashboard straight away rather
+than waiting for Save.
+
+#### Suggest variables from the card
+
+Put the card into the template — build it on the **Card** tab, paste it in through
+**Share**, or declutter one as above — then press **Suggest variables from the card** on the
+Settings tab.
 
 Every entity, `name`, `title`, `heading` and `icon` in it becomes a variable, described with
 the right control and defaulting to the value it replaced, so **the template renders exactly
@@ -165,19 +170,25 @@ longer exists.
 The **Share** tab writes the template out as YAML to send to someone else, and takes YAML
 somebody sent you and puts it into the template card you are editing.
 
-A template is only ever as portable as the things it is built from. The custom cards it
-needs are named in a comment, and **the other templates it calls ride along with it**
-*(v1.6.0+)* under an `includes:` key, transitively — so a bundle works on arrival instead of
-carrying a note about what else to go and find. Anything that genuinely could not be found
-still gets the comment.
-
 Importing replaces the template card you are editing, and nothing is written to the
-dashboard until you save as usual. If the incoming template has the same name as one you
-already have, the editor says so and waits for a second press — or offers **Import as a
-copy** *(v1.6.0+)*, which brings it in under a free name (`room_tile_2`) and leaves the one
-you already had alone.
+dashboard until you save as usual.
+
+#### What an export takes with it (v1.6.0+)
+
+A template is only ever as portable as the things it is built from. The custom cards it
+needs are named in a comment, and **the other templates it calls ride along with it** under
+an `includes:` key, transitively — so a bundle works on arrival instead of carrying a note
+about what else to go and find. Anything that genuinely could not be found still gets the
+comment.
+
+#### Import as a copy (v1.6.0+)
 
 ![The import warning about a name clash, offering Import anyway or Import as a copy](images/editor-import-copy.png)
+
+If the incoming template has the same name as one you already have, the editor says so and
+waits for a second press — or takes it in under the next free name (`room_tile_2`) and
+leaves the one you already had alone, so the two can be compared rather than chosen between
+blind.
 
 ---
 
@@ -187,24 +198,29 @@ you already had alone.
 
 *The settings tab: what uses this template, and the order its variables appear in.*
 
-**It says when something uses it.** The Where used tab has always known, but only if you
-went and looked — and the moment it matters is when the card is open in front of you, about
-to be edited or deleted.
+### A warning when something uses it
 
-**The declared variables can be reordered.** Their order in the list is their order in the
-form every card using the template gets, and changing it used to mean hand-editing the YAML
-underneath.
+The Where used tab has always known, but only if you went and looked — and the moment it
+matters is when the card is open in front of you, about to be edited or deleted.
 
-**Duplicate** puts a copy of the template beside it under a new name, which is how most new
-templates start life. It asks twice, and saves the dashboard when you agree.
+### Reordering the declared variables
+
+Their order in the list is their order in the form every card using the template gets, and
+changing it used to mean hand-editing the YAML underneath.
+
+### Duplicate
 
 ![The Where used tab, with rename and duplicate](images/editor-usages.png)
 
-**Moving off the original card's names.** If any card on the dashboard still says
-`custom:decluttering-card`, the Where used tab offers to rewrite them all. They work as
-they are — this card answers to both sets of names — but they would stop working the day
-the original is installed alongside it, because Home Assistant loads resources in the order
-they were added and the original would win.
+Puts a copy of the template beside it under a new name, which is how most new templates
+start life. It asks twice, and saves the dashboard when you agree.
+
+### Moving off the original card's names
+
+If any card on the dashboard still says `custom:decluttering-card`, the Where used tab
+offers to rewrite them all. They work as they are — this card answers to both sets of names
+— but they would stop working the day the original is installed alongside it, because Home
+Assistant loads resources in the order they were added and the original would win.
 
 ## Starting from something (v1.2.0+)
 
@@ -214,22 +230,32 @@ The Share tab has a handful of worked examples of the shapes people build most: 
 tile that names itself, a card per room that lists the lights in it, a sensor row, a badge
 that only appears when something needs attention, and a numbered grid.
 
-**Pick one from the Example dropdown** *(v1.3.0+)*, and it tells you what it is and what
-else it brings with it before you commit to anything. **What it defines** *(v1.6.0+)* opens
-the entry's actual YAML, so the decision is made on the thing itself rather than on a
-one-line summary. They used to sit in a list with five
-buttons down the side of it, which took up most of the tab to say very little.
-
-Installing one adds it to the view as its own template card, leaving the template you are
-editing alone. **Install into** *(v1.6.0+)* chooses where it lands: this view as a template
-card, as before, or straight into the dashboard's `decluttering_templates:` block, where it
-is available to every view without a card sitting on one of them. Anything a starter *calls* comes with it — installing the room card brings
-the tile it repeats over. **Install asks twice** *(v1.3.0+)*: the second press is the one
-that does it, and the button says as much rather than leaving you to guess whether the
-first press worked.
-
 They are carried in the card itself rather than fetched, so nothing here reaches the
 internet.
+
+### The Example dropdown (v1.3.0+)
+
+Pick one and it tells you what it is and what else it brings with it before you commit to
+anything. They used to sit in a list with five buttons down the side of it, which took up
+most of the tab to say very little.
+
+### What it defines (v1.6.0+)
+
+Opens the entry's actual YAML, so the decision is made on the thing itself rather than on a
+one-line summary.
+
+### Install into (v1.6.0+)
+
+Chooses where the entry lands: this view as its own template card, as before, or straight
+into the dashboard's `decluttering_templates:` block, where it is available to every view
+without a card sitting on one of them. Either way the template you are editing is left
+alone, and anything a starter *calls* comes with it — installing the room card brings the
+tile it repeats over.
+
+### Install asks twice (v1.3.0+)
+
+The second press is the one that does it, and the button says as much rather than leaving
+you to guess whether the first press worked.
 
 ## The card editor
 
@@ -261,6 +287,18 @@ is a variable nothing gave a value to.
 
 It is read-only, and a card repeating over a list shows the first copy.
 
+### Replace this card with what it builds (v1.7.0+)
+
+![The Result panel with the built YAML and a button to replace the card with it](images/editor-eject.png)
+
+Underneath the built YAML, this swaps the card for exactly the configuration shown and drops
+the template from its life. Useful when a card has outgrown the template, or when you want to
+hand somebody a dashboard with no dependency on this card at all.
+
+It asks twice, and it only appears for a single card — a repeat ejecting into a pile of cards
+is the template earning its keep, so that case is left alone. Nothing is written until you
+press Save, as with any other change in the editor.
+
 ### When the template describes its variables
 
 If the template [describes its variables](Describing-Variables), this editor looks quite
@@ -290,21 +328,6 @@ template name as unknown while that is still in flight.
 
 Warnings, as opposed to errors, are listed under
 [Describing Variables](Describing-Variables#warnings). None of them stop a save.
-
----
-
-#### Leaving the template behind (v1.7.0+)
-
-![The Result panel with the built YAML and a button to replace the card with it](images/editor-eject.png)
-
-Underneath the built YAML there is **Replace this card with what it builds**, which swaps the
-card for exactly the configuration shown and drops the template from its life. Useful when a
-card has outgrown the template, or when you want to hand somebody a dashboard with no
-dependency on this card at all.
-
-It asks twice, and it only appears for a single card — a repeat ejecting into a pile of cards
-is the template earning its keep, so that case is left alone. Nothing is written until you
-press Save, as with any other change in the editor.
 
 ## Seeing what a repeat matches (v1.2.0+)
 
