@@ -69,7 +69,7 @@ A `for_each` that is a single mapping rather than a list counts as a list of one
 forgiveness `variables:` gets — and an empty mapping counts as no list at all, so a cleared
 field never leaves a stray single-copy stack behind.
 
-## Sharing values between copies
+## Sharing values between copies with `variables:`
 
 Anything in the card's own `variables:` is shared by every copy, and an item can override
 it. Above, `colour` is amber everywhere except the shed.
@@ -125,7 +125,7 @@ for_each_from:
 A label put on a **device** counts for all of that device's entities, which is how labels
 are normally used.
 
-### Leaving things out
+### Leaving things out with `exclude:`
 
 ```yaml
 for_each_from:
@@ -147,7 +147,7 @@ for_each_from:
 What is left out wins over what is taken in, so "all of these except those" is one line
 rather than a list of everything you did want.
 
-## Order, and how many (v1.2.0+)
+## Order, and how many: `sort:`, `reverse:`, `limit:` (v1.2.0+)
 
 ```yaml
 for_each_from:
@@ -195,7 +195,7 @@ for_each_from:
 `reverse:` still flips the whole order at the end, tiebreaks and all. The minus is for
 turning one key around while the others stay as they are.
 
-### Ordering by an attribute (v1.5.0+)
+### Ordering by an attribute with `sort: attr:` (v1.5.0+)
 
 `attr:` reads an attribute off the entity's state rather than a key the copy carries:
 
@@ -219,7 +219,7 @@ card:
   content: 'Showing [[count]] of [[total]] lights'
 ```
 
-### Splitting one list across two cards (v1.5.0+)
+### Splitting one list across two cards with `offset:` (v1.5.0+)
 
 ![Two cards, the first showing two lights and the second the next two from the same list](images/repeat-offset.png)
 
@@ -242,7 +242,7 @@ for_each_from:
 `total` ignores the window on purpose: every page of a split list says the same "of 23",
 which is the point of splitting it.
 
-## Copies that must have a value (v1.5.0+)
+## Copies that must have a value: `require:` (v1.5.0+)
 
 ![Four light tiles above, and three below with the hallway light dropped](images/repeat-require.png)
 
@@ -260,7 +260,7 @@ matched. This is about the values the repeat works out for itself; to drop a cop
 variable *you* pass it came out empty, see
 [Leaving out a copy that has nothing to show](#leaving-out-a-copy-that-has-nothing-to-show-v110).
 
-## Different variables for one copy (v1.5.0+)
+## Different variables for one copy: `overrides:` (v1.5.0+)
 
 ![Four light tiles, one of them renamed by an override and re-sorted to the end](images/repeat-overrides.png)
 
@@ -282,7 +282,7 @@ Every pattern that matches is applied in turn, so a specific id can build on a w
 above it. Overrides are applied before the copies are filtered and sorted, so one that
 changes `name` also changes where that copy lands in the order.
 
-## Repeating a fixed number of times (v1.2.0+)
+## Repeating a fixed number of times with `range:` (v1.2.0+)
 
 ```yaml
 for_each_from:
@@ -293,7 +293,7 @@ Four copies, with nothing but [the position](#numbering-the-copies-v110) to go o
 for a row of slots, or for laying something out before the entities behind it exist.
 Asking for `range: 0` gives no copies — not, as you might fear, every entity in the house.
 
-## When nothing matches (v1.2.0+)
+## When nothing matches: `empty:` (v1.2.0+)
 
 A repeat that matches nothing renders nothing. That is deliberate — a dashboard should not
 break because a room has no motion sensor yet — but silence looks the same as breakage, so

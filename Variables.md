@@ -68,7 +68,7 @@ way you typed it.
 
 ---
 
-## Default values
+## Default values: `default:`
 
 `default:` on the **template** supplies fallbacks, so callers only pass what differs.
 
@@ -156,7 +156,7 @@ are not.
 
 ---
 
-## Values the template works out for itself (v1.7.0+)
+## Values the template works out for itself: `let:` (v1.7.0+)
 
 `let:` is for a value the template needs in several places and nobody outside it should
 have to know about. Write the chain once, use the name everywhere:
@@ -332,7 +332,7 @@ The two `_id` ones are for building rather than showing. A name is what you put 
 an id is what you put in another entity id:
 
 
-### The two halves of an entity id, and its labels (v1.7.0+)
+### `domain`, `object_id` and `labels` (v1.7.0+)
 
 ![Two cards showing domain, object_id, labels and a let variable resolved for a light and a sensor](images/resolvers-and-let.png)
 
@@ -378,7 +378,7 @@ says which and why.
 
 ---
 
-## Standing in for what nothing set (v1.2.0+)
+## Standing in for what nothing set: `|default:` (v1.2.0+)
 
 A placeholder can say what to do when nothing gives it a value, rather than rendering its
 own brackets:
