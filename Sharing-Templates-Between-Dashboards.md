@@ -62,6 +62,17 @@ That dashboard defines no templates of its own, yet `house_room` works:
 
 ![A dashboard with no templates of its own rendering three cards from a borrowed template](images/shared-templates.png)
 
+### Borrowing from every dashboard: `'*'` (v1.8.0+)
+
+```yaml
+decluttering_templates_from: '*'
+```
+
+`'*'` stands for every dashboard there is, so a library spread across several of them is
+available everywhere without listing each one. Named sources can sit alongside it and keep
+their place ahead of it — `['dcp-shared', '*']` — so their templates win a name clash, and
+nothing is fetched twice.
+
 ---
 
 ## Rules
@@ -123,6 +134,24 @@ is the whole reason for it.
 **A borrowed template gets both dashboards' values, yours first.** The lender's are still
 underneath, so a template goes on working where it lives — and borrowing a library never
 means giving up what you set here.
+
+## Defaults for one view (v1.8.0+)
+
+A view can carry its own `decluttering_defaults`, for the cards on that view only:
+
+```yaml
+decluttering_defaults:
+  colour: amber            # the whole dashboard
+views:
+  - title: Bedroom
+    decluttering_defaults:
+      colour: slate        # just this view
+    cards: []
+```
+
+They slot in between the template and the dashboard: a value on the card wins, then a
+declaration's `default`, then the template's `default:` list, then **the view's**, then the
+dashboard's. So one view can look different without touching a single card or template.
 
 ---
 

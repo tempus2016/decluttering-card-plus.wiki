@@ -87,6 +87,34 @@ If what you want is the opposite — a variable the card can simply do without �
 `?` marker on the placeholder rather than anything in the declaration. See
 [Variables](Variables#a-variable-the-template-can-do-without-v110).
 
+## Checking the value: `pattern:` and `allowed:` (v1.8.0+)
+
+![Two warnings in the card editor: the entity does not match ^light\., and the mode is not on, off or auto](images/declaration-checks.png)
+
+A declaration can say what an acceptable value looks like, and the card editor warns when a
+card's value does not fit:
+
+```yaml
+variables:
+  - name: entity
+    selector: { entity: {} }
+    pattern: '^light\.'          # a regular expression
+  - name: mode
+    allowed: [on, off, auto]     # one of these exactly
+```
+
+> *The value of entity is not one the template accepts. It expects: ^light\..*
+
+A few things worth knowing:
+
+- **It warns; it never blocks.** The card saves and renders as it would have, the same as
+  every other [warning](#warnings).
+- **An unset value is not a wrong one.** Leaving a variable empty is what `required` is for.
+- **The pattern is not anchored for you.** `light` matches `sensor.light_level` too; write
+  `^light\.` to mean "starts with light.".
+- **`allowed:` wins** if a declaration has both, and a pattern that is not a valid regular
+  expression is ignored rather than breaking the card.
+
 ## Selectors worth knowing
 
 Any Home Assistant selector works. These are the ones that come up most:
@@ -142,6 +170,50 @@ into every card is the duplication templates exist to remove. To set a variable 
 actual empty string, use the **Other variables** box.
 
 ---
+
+## Folding a long list: `group:` (v1.8.0+)
+
+![Ungrouped fields at the top of the card editor, then Style and Behaviour folded into sections](images/declaration-groups.png)
+
+A template with a dozen variables makes for a long form. Give declarations a `group:` and the
+card editor folds each group into its own section:
+
+```yaml
+variables:
+  - name: entity
+  - name: accent
+    group: Style
+  - name: name
+  - name: radius
+    group: Style
+  - name: level
+    group: Behaviour
+```
+
+Ungrouped declarations come first, then each group in the order its first declaration
+appears — here `entity` and `name` at the top, then *Style*, then *Behaviour*.
+
+## A variable that takes a whole card: `selector: {card: {}}` (v1.8.0+)
+
+![A card variable in the card editor, with Home Assistant's own tile editor and a button to choose a different card](images/card-variable.png)
+
+A declaration can take an entire card as its value — a template that frames whatever card
+you hand it, say:
+
+```yaml
+variables:
+  - name: inner
+    selector: { card: {} }
+card:
+  type: vertical-stack
+  cards:
+    - type: markdown
+      content: '## [[title]]'
+    - '[[inner]]'
+```
+
+In the card editor that variable gets Home Assistant's own card picker and card editor, the
+same as adding a card to a view, and **Choose a different card** starts again.
 
 ## Warnings
 

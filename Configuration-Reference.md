@@ -11,8 +11,9 @@ Keys that go at the top level of a dashboard's configuration, alongside `views:`
 | Key | Type | Description |
 | --- | --- | --- |
 | `decluttering_templates` | mapping | Template definitions, keyed by name. See [Defining Templates](Defining-Templates). |
-| `decluttering_templates_from` | list of strings, or a single string | URL paths of dashboards to borrow templates from. See [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards). |
+| `decluttering_templates_from` | list of strings, or a single string | URL paths of dashboards to borrow templates from; `'*'` means every dashboard *(v1.8.0+)*. See [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards). |
 | `decluttering_defaults` *(v1.1.0+)* | mapping, or a list | Values every template on this dashboard falls back on, reached last of all |
+| `views[].decluttering_defaults` *(v1.8.0+)* | mapping, or a list | The same, for one view only - ahead of the dashboard's |
 
 ```yaml
 decluttering_templates:
@@ -51,6 +52,8 @@ Whether written under `decluttering_templates` or as a `decluttering-template-pl
 | `variables` | list | — | Descriptions of the variables it takes. See [Describing Variables](Describing-Variables). |
 | `default` | list, or a mapping | — | Fallback variable values. See [Variables](Variables). |
 | `let` *(v1.7.0+)* | mapping, or a list | — | Values the template computes for itself from the others. A card cannot override one. |
+| `extends` *(v1.8.0+)* | string | — | Another template this one starts from. See [Defining Templates](Defining-Templates#a-template-built-on-another-extends-v180). |
+| `category` *(v1.8.0+)* | string | — | Groups the template in the picker |
 | `style` | string | — | CSS to inject. See [Styling](Styling). |
 
 **Exactly one** of `card`, `badge`, `row`, `element`. Any other combination is an error:
@@ -72,6 +75,8 @@ Defines a template as a card. Visible only in edit mode.
 | `variables` | list | — | Variable declarations |
 | `default` | list, or a mapping | — | Fallback variable values |
 | `let` *(v1.7.0+)* | mapping, or a list | — | Values the template computes for itself |
+| `extends` *(v1.8.0+)* | string | — | Another template this one starts from |
+| `category` *(v1.8.0+)* | string | — | Groups the template in the picker |
 | `style` | string | — | CSS to inject |
 
 ```yaml
@@ -128,6 +133,10 @@ variables:
 | `entities` | string, list or `true` | Repeat over entities matching these id patterns. The default when `areas` is absent |
 | `areas` | string, list or `true` | Repeat over areas matching these patterns |
 | `range` *(v1.2.0+)* | number | Repeat this many times, with only the position to go on |
+| `devices` *(v1.8.0+)* | string, list or `true` | Repeat over devices, by id or name pattern |
+| `floors` *(v1.8.0+)* | string, list or `true` | Repeat over floors, by id or name pattern |
+| `labels` *(v1.8.0+)* | string, list or `true` | Repeat over labels, by id or name pattern |
+| `group_by` *(v1.8.0+)* | string | Fold an entity repeat into one copy per `domain`, `area`, `floor` or `label` |
 | `domain` | string or list | Narrows to entities of these domains |
 | `device_class` *(v1.2.0+)* | string or list | Narrows to entities reporting these device classes |
 | `integration` *(v1.2.0+)* | string or list | Narrows to entities from these integrations |
@@ -141,7 +150,7 @@ variables:
 | `offset` *(v1.5.0+)* | number | Skip this many copies first, so two cards can split one list. `total` ignores the window |
 | `require` *(v1.5.0+)* | string or list | Drop a copy whose named keys came out empty, before anything is counted |
 | `overrides` *(v1.5.0+)* | mapping | Extra variables for particular copies, keyed by entity id, area id or pattern |
-| `with` *(v1.2.0+)* | mapping | For an area source: the entities to gather for each area, plus `keep_empty` |
+| `with` *(v1.2.0+)* | mapping | For an area source - or a device, floor or label one *(v1.8.0+)* - the entities to gather for each copy, plus `keep_empty` |
 
 ## What every copy is given
 
@@ -151,6 +160,10 @@ variables:
 | `index0`, `first`, `last` *(v1.2.0+)* | any repeat | Position from zero, and whether this is an end |
 | `entity`, `name`, `domain`, `area`, `area_id` | an entity source | The entity and where it lives |
 | `area_id`, `area`, `area_icon`, `floor` | an area source | The area and its floor |
+| `device_id`, `device`, `name`, `area`, `area_id`, `manufacturer`, `model` *(v1.8.0+)* | a device source | The device and where it is |
+| `floor_id`, `floor`, `name`, `level` *(v1.8.0+)* | a floor source | The floor |
+| `label_id`, `label`, `name` *(v1.8.0+)* | a label source | The label |
+| `group`, `name`, `items`, `entities`, `entity_count` *(v1.8.0+)* | `group_by` | The group and what fell into it |
 | `total` *(v1.2.0+)* | a registry source | What matched before `limit` and `offset`, and after `require` *(v1.5.0+)* |
 | `items`, `entities`, `entity_count` *(v1.2.0+)* | an area source with `with` | What is in that area |
 
@@ -165,6 +178,9 @@ One entry of a template's `variables:` list.
 | `description` | string | — | Helper text under the control |
 | `selector` | mapping | — | Any Home Assistant selector. Defaults to a text box |
 | `default` | any | — | The value to use when a card does not set one |
+| `pattern` *(v1.8.0+)* | string | — | A regular expression the value should match. Warns, never blocks |
+| `allowed` *(v1.8.0+)* | list | — | The values it may take. Warns, never blocks; wins over `pattern` |
+| `group` *(v1.8.0+)* | string | — | Folds the declaration into a section of the card editor |
 
 ---
 

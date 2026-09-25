@@ -100,6 +100,39 @@ more particular of the two.
 
 ---
 
+## Repeating over devices, floors and labels: `devices:`, `floors:`, `labels:` (v1.8.0+)
+
+![One copy per floor, per label and per device, each named after what it repeats over](images/repeat-sources.png)
+
+Entities and areas are not the only things worth a card each. The same `for_each_from` can
+repeat over the devices, the floors or the labels Home Assistant knows about:
+
+```yaml
+for_each_from:
+  floors: true          # every floor
+for_each_from:
+  labels: 'outside*'    # labels matching a pattern, by id or by name
+for_each_from:
+  devices: true
+  area: Kitchen         # the narrowing filters work here too
+```
+
+What each copy is given:
+
+| Source | Variables |
+| --- | --- |
+| `devices:` | `device_id`, `device`, `name`, `area`, `area_id`, `manufacturer`, `model` |
+| `floors:` | `floor_id`, `floor`, `name`, `level` |
+| `labels:` | `label_id`, `label`, `name` |
+
+All three take `with:`, the same as an area does, so a copy can carry the entities that
+belong to it — a card per floor listing that floor's lights, say. See
+[A card per area, listing what is in it](#a-card-per-area-listing-what-is-in-it-v120) for
+how `with:` works.
+
+Home Assistant does not hand the label registry to cards the way it does the others, so the
+card fetches it once per page to show a label's name rather than its id *(v1.8.0+)*.
+
 ## Narrowing what it matches (v1.2.0+)
 
 A sweep that takes everything is rarely what you want. These narrow it, and can be combined:
@@ -360,6 +393,25 @@ grouping.
 **An area with nothing in it is left out**, because a card for a room with no lights is
 noise rather than news. `with: { keep_empty: true }` keeps it, which is how you get to say
 "nothing in here" on purpose.
+
+## One copy per group: `group_by:` (v1.8.0+)
+
+![One copy per domain, each showing how many entities fell into it](images/repeat-group-by.png)
+
+`group_by:` folds a repeat over entities into one copy per distinct value — per `domain`,
+`area`, `floor` or `label`:
+
+```yaml
+for_each_from:
+  entities: ['light.*', 'sensor.*_temperature']
+  group_by: domain
+```
+
+Each copy is given `group` (the value it groups on), `name`, `entity_count`, and the members
+as `entities` and `items` — the same shape `with:` gives an area, so a template written for
+one works for the other. An entity with nothing to group on, like one on no floor, is left
+out rather than lumped into a group of its own. Grouping by label puts an entity in every
+group whose label it carries.
 
 ## Numbering the copies (v1.1.0+)
 

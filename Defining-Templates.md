@@ -115,6 +115,58 @@ typing.
 
 ---
 
+## A template built on another: `extends:` (v1.8.0+)
+
+![The parent tile beside a child that extends it and turns it grey](images/extends.png)
+
+When templates in a family differ by a line, `extends:` lets one start from another and say
+only what is different:
+
+```yaml
+decluttering_templates:
+  room_tile:
+    default:
+      - colour: amber
+    card:
+      type: tile
+      entity: '[[entity]]'
+      features: [{ type: toggle }]
+  dim_tile:
+    extends: room_tile
+    default:
+      - colour: slate          # only the difference
+    card:
+      color: grey              # merged into the parent's card
+```
+
+`dim_tile` is `room_tile` with a different default colour and one extra key on the card.
+
+- **Mappings merge key by key, child over parent**, all the way down. Lists and single
+  values are the child's outright.
+- **Declarations merge by name** — a child declaration of the same name replaces the
+  parent's in place, new ones follow on after.
+- **Defaults and `let:` stack**, the child's first, so its values win.
+- A parent can itself extend another. A parent nobody defines leaves the child exactly as
+  written, and two templates extending each other stop rather than loop.
+
+A template that is only ever extended counts as used, so
+[dashboard health](Visual-Editors#dashboard-health-v160) does not call it unused.
+
+## Grouping a big collection: `category:` (v1.8.0+)
+
+![The template picker listing Lighting · light_panel with its description, beside templates with no category](images/template-category.png)
+
+```yaml
+room_tile:
+  category: Lighting
+  description: One tile per room.
+  card: {}
+```
+
+The template picker shows it as *Lighting · room_tile — One tile per room.*, and because the
+category leads the label, alphabetical order brings each category's templates together.
+Worth it once a dashboard has more templates than fit on a screen.
+
 ## Rules
 
 **One content type per template.** A template must have exactly one of `card`, `badge`,
