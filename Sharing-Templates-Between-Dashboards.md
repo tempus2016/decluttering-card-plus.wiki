@@ -149,9 +149,13 @@ views:
     cards: []
 ```
 
-They slot in between the template and the dashboard: a value on the card wins, then a
-declaration's `default`, then the template's `default:` list, then **the view's**, then the
-dashboard's. So one view can look different without touching a single card or template.
+They come straight after the card: a value on the card wins, then **the view's**, then a
+declaration's `default`, then the template's `default:` list, then the dashboard's. So one
+view can look different without touching a single card or template, even where the template
+gives the same name a default of its own.
+
+**Changed in v1.9.0:** in v1.8.0 a view's values sat underneath the template's defaults and
+only filled names the template left empty. The dashboard-wide ones have not moved.
 
 ---
 

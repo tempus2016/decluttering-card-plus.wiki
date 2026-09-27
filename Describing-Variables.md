@@ -139,13 +139,18 @@ see [value types](Variables#value-types).
 
 ## Which value wins
 
-Three places can supply a value. They are tried in this order:
+Five places can supply a value. They are tried in this order:
 
 | Order | Where | Beats |
 | --- | --- | --- |
 | 1 | `variables:` on the card using the template | everything |
-| 2 | `default:` inside a declaration | the `default:` list |
-| 3 | `default:` on the template | — |
+| 2 | the view's `decluttering_defaults` *(v1.9.0+)* | the three below |
+| 3 | `default:` inside a declaration | the `default:` list |
+| 4 | `default:` on the template | the dashboard's |
+| 5 | the dashboard's `decluttering_defaults` | — |
+
+The view and dashboard values are covered in
+[Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards#defaults-for-one-view-v180).
 
 `default:` is untouched by any of this and still works on its own. You can use both — but
 if the same name has a default in both places, the declaration is the one that counts, and

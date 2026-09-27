@@ -13,7 +13,7 @@ Keys that go at the top level of a dashboard's configuration, alongside `views:`
 | `decluttering_templates` | mapping | Template definitions, keyed by name. See [Defining Templates](Defining-Templates). |
 | `decluttering_templates_from` | list of strings, or a single string | URL paths of dashboards to borrow templates from; `'*'` means every dashboard *(v1.8.0+)*. See [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards). |
 | `decluttering_defaults` *(v1.1.0+)* | mapping, or a list | Values every template on this dashboard falls back on, reached last of all |
-| `views[].decluttering_defaults` *(v1.8.0+)* | mapping, or a list | The same, for one view only - ahead of the dashboard's |
+| `views[].decluttering_defaults` *(v1.8.0+)* | mapping, or a list | Values for the cards on one view. Beat the template's own defaults *(v1.9.0+)*; only a value on the card beats them |
 
 ```yaml
 decluttering_templates:

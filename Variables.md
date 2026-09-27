@@ -645,7 +645,9 @@ reported.
 | Precedence | Winner |
 | --- | --- |
 | `variables` on the instance vs any default | `variables` |
+| a view's `decluttering_defaults` vs any template default *(v1.9.0+)* | the view's |
 | `default` inside a declaration vs the `default:` list | the declaration |
+| the `default:` list vs the dashboard's `decluttering_defaults` | the `default:` list |
 | Same key twice in one list | the first one |
 
 ---
