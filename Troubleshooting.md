@@ -236,6 +236,10 @@ Set `grid_options` inside the template's `card`, not on the
 `custom:decluttering-card-plus` instance. The card reports the wrapped card's options to
 the layout, so they belong with the card they describe. See [Cards](Cards).
 
+Before v1.10.0, cards that should have sat side by side could come out full width, every
+other one in a section of tiles. The layout sometimes asked for the size before the card
+had one. Update rather than setting `grid_options` on every card to work around it.
+
 ---
 
 ## A picture-elements marker is in the wrong place

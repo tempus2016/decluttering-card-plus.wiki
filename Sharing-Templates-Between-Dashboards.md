@@ -135,6 +135,12 @@ is the whole reason for it.
 underneath, so a template goes on working where it lives — and borrowing a library never
 means giving up what you set here.
 
+**A template card's preview uses them too** *(v1.10.0+)*, so a template can leave a value to
+the dashboard and still preview properly in edit mode. That makes this the place for a value
+that should differ between dashboards sharing one template — a `[[dashboard]]` in a
+navigation path, say: leave it out of the template, set it here on each dashboard, and each
+one's own value wins for the cards on it.
+
 ## Defaults for one view (v1.8.0+)
 
 A view can carry its own `decluttering_defaults`, for the cards on that view only:
@@ -156,6 +162,55 @@ gives the same name a default of its own.
 
 **Changed in v1.9.0:** in v1.8.0 a view's values sat underneath the template's defaults and
 only filled names the template left empty. The dashboard-wide ones have not moved.
+
+## Defaults for one section (v1.10.0+)
+
+![Two sections of the same lamp tiles, amber downstairs and indigo upstairs](images/section-defaults.png)
+
+In a sections view, a section can carry its own `decluttering_defaults` too, so the same
+templated cards can sit in several sections of one page with different values:
+
+```yaml
+decluttering_defaults:
+  colour: amber            # the whole dashboard
+views:
+  - title: House
+    type: sections
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Downstairs
+          - type: custom:decluttering-card-plus
+            template: lamp_tile
+            variables:
+              - entity: light.living_room
+          - type: custom:decluttering-card-plus
+            template: lamp_tile
+            variables:
+              - entity: light.kitchen
+      - type: grid
+        decluttering_defaults:
+          colour: indigo       # just this section
+        cards:
+          - type: heading
+            heading: Upstairs
+          - type: custom:decluttering-card-plus
+            template: lamp_tile
+            variables:
+              - entity: light.bedroom
+          - type: custom:decluttering-card-plus
+            template: lamp_tile
+            variables:
+              - entity: light.hallway
+```
+
+A section's values beat its view's, so the full order is: the card, **the section**, the
+view, a declaration's `default`, the template's `default:` list, the dashboard. Cards inside
+a stack or grid within the section count as in it.
+
+To add them from the UI, edit the section and switch its editor to YAML. Editing the
+section's other settings afterwards keeps them.
 
 ---
 

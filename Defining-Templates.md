@@ -97,7 +97,9 @@ default:
 ```
 
 In edit mode it renders with a blue outline and its name in the corner, showing a preview
-built from the `default` values:
+built from the `default` values. From v1.10.0 the preview is built the way a card using the
+template would be: the dashboard's, view's and section's `decluttering_defaults` apply, and
+a template that `extends:` another shows its parent too.
 
 ![A template card in edit mode, outlined in blue and labelled quick_light](images/edit-mode-template-card.png)
 
@@ -149,8 +151,39 @@ decluttering_templates:
 - A parent can itself extend another. A parent nobody defines leaves the child exactly as
   written, and two templates extending each other stop rather than loop.
 
+It works the same with template cards: put `extends:` at the top level, beside `template:`.
+The parent can be a template card, in `decluttering_templates:`, or
+[borrowed from another dashboard](Sharing-Templates-Between-Dashboards).
+
 A template that is only ever extended counts as used, so
 [dashboard health](Visual-Editors#dashboard-health-v160) does not call it unused.
+
+### Template cards that extend another (v1.10.0+)
+
+![Two template cards in edit mode: lamp_tile in amber, and dim_lamp, which only says extends and a colour, previewing as the full tile in grey](images/template-card-extends.png)
+
+```yaml
+- type: custom:decluttering-template-plus
+  template: lamp_tile
+  default:
+    - entity: light.kitchen
+  card:
+    type: tile
+    entity: '[[entity]]'
+    color: '[[colour]]'
+    features:
+      - type: toggle
+- type: custom:decluttering-template-plus
+  template: dim_lamp
+  extends: lamp_tile
+  default:
+    - colour: grey
+```
+
+`dim_lamp` has no card of its own, and its preview is the whole tile. `lamp_tile` leaves
+`colour` to the dashboard's `decluttering_defaults: {colour: amber}`, and its preview picks
+that up. Before v1.10.0, `dim_lamp` showed *You must define one card…* and `lamp_tile`
+previewed without its colour.
 
 ## Grouping a big collection: `category:` (v1.8.0+)
 
