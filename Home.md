@@ -46,6 +46,7 @@ you can use it.
 | Variables, default values, and defaults that reference other variables | [Variables](Variables) |
 | Describe your variables so cards get entity pickers instead of YAML | [Describing Variables](Describing-Variables) |
 | Render one template once per item in a list, or per thing Home Assistant knows about | [Repeating a Template](Repeating-a-Template) |
+| A whole section, or a badge, per item, laid out by Home Assistant *(v1.11.0+)* | [Repeating Sections and Badges](Repeating-Sections) |
 | Ask Home Assistant what an entity is called, and leave out what nothing sets *(v1.1.0+)* | [Variables](Variables) |
 | Share one template library, and the values every template falls back on, across dashboards | [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards) |
 | Send a template to someone else, and import theirs | [Sharing a Template](Sharing-a-Template) |

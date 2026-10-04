@@ -68,6 +68,27 @@ sits in the row exactly as a normal one would.
 One consequence: `style` reaches the badge itself, but there is no wrapper to paint on, so
 selectors aimed at the host have nothing to style. See [Styling](Styling).
 
+## A badge per item (v1.11.0+)
+
+A badge fills one slot, so a badge template cannot repeat by itself. A view can repeat it
+instead: one badge per person, per light, per anything Home Assistant knows about. See
+[Repeating Sections and Badges](Repeating-Sections).
+
+```yaml
+views:
+  - title: Home
+    strategy:
+      type: custom:decluttering-card-plus
+      badges:
+        - for_each_from: { domain: person }
+          badge:
+            type: custom:decluttering-card-plus
+            template: person_badge
+      sections: ...
+```
+
+The template gets each person's `entity` and `name` without being passed them.
+
 ## Any badge type
 
 `badge:` takes any badge configuration Home Assistant supports, including custom badges

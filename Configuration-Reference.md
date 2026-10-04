@@ -246,6 +246,32 @@ Applied to the wrapper element, for use in `style`.
 
 ---
 
+## The view strategy *(v1.11.0+)*
+
+On a view, `strategy:` with `type: custom:decluttering-card-plus`. See
+[Repeating Sections and Badges](Repeating-Sections).
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `type` | string | `custom:decluttering-card-plus` |
+| `sections` | list | Sections as written, and repeats that write one section per item |
+| `badges` | list | Badges as written, and repeats that write one badge per item |
+| `variables` | list, or a mapping | Values every repeated entry gets, underneath its own |
+| `decluttering_defaults` | mapping | View-level values for the templated cards in the view |
+| *anything else* | | Passed to the view: `max_columns`, `dense_section_placement`, `background`… |
+
+A repeated entry:
+
+| Key | Type | Description |
+| --- | --- | --- |
+| `for_each` | list | One copy per item |
+| `for_each_from` | mapping | One copy per thing Home Assistant knows about. Same keys as [below](#inside-for_each_from-v110) |
+| `section` / `badge` | mapping | What each copy is, with placeholders filled from the copy |
+| `variables` | list, or a mapping | Values every copy of this entry gets |
+| `empty` | mapping | The section or badge to show when nothing matches |
+
+---
+
 ## Registered card types
 
 | Type | Purpose |
@@ -254,6 +280,8 @@ Applied to the wrapper element, for use in `style`.
 | `custom:decluttering-template-plus` | Define a template |
 | `custom:decluttering-card` | Compatibility alias, when the original card is not installed |
 | `custom:decluttering-template` | Compatibility alias, when the original card is not installed |
+
+The same resource also registers the view strategy `custom:decluttering-card-plus` *(v1.11.0+)*.
 
 See [Migrating from decluttering-card](Migrating-from-decluttering-card).
 

@@ -19,6 +19,7 @@
 
 **Features**
 - [Repeating a Template](Repeating-a-Template)
+- [Repeating Sections and Badges](Repeating-Sections)
 - [Sharing Between Dashboards](Sharing-Templates-Between-Dashboards)
 - [Sharing a Template](Sharing-a-Template)
 - [Visibility](Visibility)

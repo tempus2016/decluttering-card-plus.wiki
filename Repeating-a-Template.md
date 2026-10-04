@@ -470,6 +470,13 @@ template that requires nothing renders every item as before. See
 | `2` or more | The copies are laid out in that many columns |
 | with `min_column_width` | `columns` becomes the most it will use; a column is dropped rather than going narrower |
 
+Set `min_column_width` whenever you set `columns`. Without it the copies keep every column
+on a phone, each one squeezed; the card editor points this out *(v1.11.0+)*.
+
+The copies all live inside the one card, so they cannot reflow across a sections view or
+have a heading and background each. For that, repeat whole sections instead: see
+[Repeating Sections and Badges](Repeating-Sections) *(v1.11.0+)*.
+
 The copies are handed to Home Assistant's own `vertical-stack` and `grid` cards, so they
 behave exactly like any other card in your layout — including in the
 [sections](Cards#grid-options-in-sections-views) layout, and including
@@ -481,7 +488,9 @@ behave exactly like any other card in your layout — including in the
 
 A repeat only works on a template that defines a **card**. Home Assistant gives a row, a
 badge or a picture element a single slot to fill, so there is nowhere for a second copy to
-go — put what you want repeated inside a card template, and repeat that.
+go — put what you want repeated inside a card template, and repeat that. Badges are the
+exception from v1.11.0: a view can repeat them itself, see
+[Repeating Sections and Badges](Repeating-Sections).
 
 
 `for_each` needs a template that defines a **`card`**. A [row](Rows), [badge](Badges) or
@@ -533,4 +542,5 @@ thing that changes is what you pass in.
 ## Next
 
 → [Using Templates](Using-Templates) · [Describing Variables](Describing-Variables)
+→ [Repeating Sections and Badges](Repeating-Sections) for a section or badge per item
 → [Recipes](Recipes) for finished examples

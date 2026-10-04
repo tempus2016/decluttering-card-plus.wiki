@@ -115,6 +115,15 @@ A few things worth knowing:
 - **`allowed:` wins** if a declaration has both, and a pattern that is not a valid regular
   expression is ignored rather than breaking the card.
 
+### `allowed:` as a dropdown (v1.11.0+)
+
+![The card editor offering amber, blue and green in a dropdown](images/editor-allowed-dropdown.png)
+
+A declaration with `allowed:` and no `selector:` gets a dropdown of exactly those values in
+the card editor, instead of a text box that warns after the fact. A `selector:` of your own
+still wins. Values are compared as text, so `allowed: [1, 2]` accepts the `2` a dropdown
+hands back.
+
 ## Selectors worth knowing
 
 Any Home Assistant selector works. These are the ones that come up most:

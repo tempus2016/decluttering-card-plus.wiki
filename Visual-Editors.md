@@ -299,6 +299,23 @@ It asks twice, and it only appears for a single card — a repeat ejecting into 
 is the template earning its keep, so that case is left alone. Nothing is written until you
 press Save, as with any other change in the editor.
 
+### Give each copy its own section (v1.11.0+)
+
+![The button that gives each copy of a repeat its own section](images/editor-section-per-copy.png)
+
+A card repeating inside a section of a sections view offers to turn the repeat into a
+section per copy, each one able to have its own heading and background and to reflow on a
+narrow screen. It rewrites the view to use the card's
+[view strategy](Repeating-Sections): the card's section is repeated once per copy, anything
+else in that section stays as a fixed section ahead of it, and every other section and
+badge goes along unchanged.
+
+It asks twice, saves the dashboard straight away and closes the dialog. Home Assistant's undo
+button puts it back. From then on the view is edited as YAML.
+
+It only appears for a saved card written straight into a section, not one inside a stack
+and not one in a masonry view.
+
 ### When the template describes its variables
 
 If the template [describes its variables](Describing-Variables), this editor looks quite
@@ -324,7 +341,10 @@ template name as unknown while that is still in flight.
 | *No template exists with this name* | Typo, or the template is on a dashboard you have not borrowed from |
 | *Variables must be a list of key and value pairs, or a mapping of them* | `variables:` or `default:` is something else entirely — a string, or a number |
 | *The declarations must be a list, each entry naming one variable* | A template's `variables:` block was written as a mapping. Declarations are a list, because each one names the variable it describes |
+| *Copies stay in 3 columns however narrow the screen gets…* *(v1.11.0+)* | A repeat with `columns` above 1 and no `min_column_width`. Set one and the card drops columns on a phone |
 | *This card is set to get out of the way…* *(v1.1.0+)* | `fit: contents` is set alongside a `style` that paints on the card's own host, which then has nothing to paint on |
+
+![The hint shown when a repeat has columns but no minimum width](images/editor-columns-hint.png)
 
 Warnings, as opposed to errors, are listed under
 [Describing Variables](Describing-Variables#warnings). None of them stop a save.
