@@ -56,6 +56,15 @@ There is no row picker entry for this — add an Entities card, switch to **Show
 editor**, and add the row by hand as above. Everything else about the Entities card
 continues to work normally.
 
+## Only where rows are drawn
+
+A row template goes where Home Assistant draws entity rows: an Entities card's `entities:`
+list, or another card that uses the same row code. It does not work in another card's own
+settings lists, such as Advanced Camera Card's `cameras:`, because that card reads the list
+itself and nothing draws it as rows. To vary a list like that, pass it into a
+[card template](Cards) as a variable instead. See
+[In other cards' `elements:` lists](Elements#in-other-cards-elements-lists) for an example.
+
 ## Row types
 
 `row:` takes any Entities card row. A plain entity row needs no `type:` at all — just an

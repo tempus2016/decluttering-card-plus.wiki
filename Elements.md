@@ -133,6 +133,50 @@ decluttering_templates:
         navigation_path: '[[path]]'
 ```
 
+## In other cards' `elements:` lists
+
+An element template is not limited to Picture Elements. Any card that draws its overlay
+with Home Assistant's own picture-elements code will accept it, because that code accepts
+any `custom:` element. [Advanced Camera Card](https://card.camera/) is one, including inside
+its `custom:advanced-camera-card-conditional`:
+
+```yaml
+type: custom:advanced-camera-card
+cameras:
+  - camera_entity: camera.kitchen
+elements:
+  - type: custom:advanced-camera-card-conditional
+    conditions:
+      - condition: view
+        views: [live]
+    elements:
+      - type: custom:decluttering-card-plus
+        template: ptz_button
+        variables:
+          - camera: camera.kitchen
+          - movement: up
+        style:
+          right: 25px
+          bottom: 50px
+```
+
+Positioning still goes on the instance's `style:`, just as it does in a Picture Elements card.
+
+Each instance is still one element. A template cannot add several entries to another card's
+list on its own. To hand a card a whole list that changes from one dashboard to the next,
+put the card in a [card template](Cards) and pass the list in as a variable. A placeholder
+that is the [entire value](Variables#the-placeholder-is-the-entire-value) is replaced with
+the list itself:
+
+```yaml
+decluttering_templates:
+  camera_view:
+    card:
+      type: custom:advanced-camera-card
+      cameras: '[[cameras]]'
+      elements: '[[elements]]'
+```
+
 ---
 
 ## Reference
@@ -144,7 +188,7 @@ decluttering_templates:
 | `style:` | template | string | CSS to inject |
 | `template:` | instance | string | Name of the template |
 | `variables:` | instance | list | Values to substitute |
-| `style:` | instance | mapping | Position within the Picture Elements card |
+| `style:` | instance | mapping | Position within the Picture Elements card, or any card that uses its elements |
 
 ---
 
