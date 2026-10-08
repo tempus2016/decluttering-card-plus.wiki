@@ -19,6 +19,7 @@ That is the whole syntax. `template:` names the template, `variables:` fills in 
 | `template` | string | ✅ | Name of the template to use |
 | `variables` | list | — | Values to substitute. See [Variables](Variables). |
 | `style` | string | — | CSS to inject. See [Styling](Styling). |
+| `card` *(v1.12.0+)* | mapping | — | Laid over what the template builds. See [below](#changing-one-card-without-a-new-template-v1120). |
 
 > **`variables` is a list of single-key mappings**, each starting with `-`:
 >
@@ -146,6 +147,55 @@ decluttering_templates:
 
 Variables pass straight through — `'[[light_a]]'` is substituted in `room_pair`, and the
 result is handed to `room_light` as its `light`.
+
+## Changing one card without a new template (v1.12.0+)
+
+Sometimes one card needs to differ by a line: another icon, a colour, a different tap
+action. Rather than a new template or an `extends:` child, give the card its own `card:`
+block. It is laid over what the template builds:
+
+```yaml
+decluttering_templates:
+  room_light:
+    card:
+      type: tile
+      entity: '[[light]]'
+      name: '[[room]]'
+      icon: mdi:ceiling-light
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: room_light
+  variables:
+    - light: light.living_room
+    - room: Living Room
+- type: custom:decluttering-card-plus
+  template: room_light
+  variables:
+    - light: light.kitchen
+    - room: Kitchen
+  card:
+    icon: mdi:light-flood-down
+    color: teal
+    features:
+      - type: toggle
+```
+
+![The living room tile as the template builds it, the kitchen tile in teal with its own icon and a toggle](images/card-override.png)
+
+It merges the way `extends:` does: mappings key by key, while lists and plain values are
+replaced outright. One addition: `null` removes a key the template sets, so `icon: null`
+gives the tile back the entity's own icon.
+
+The block is applied after the variables are filled in, so it is taken literally and always
+wins. A `[[placeholder]]` written inside it is not substituted. Under `for_each` or
+`for_each_from` it applies to every copy, and the editor's preview and Eject both include
+it.
+
+The block is named after the template's kind: `card:` for a card template, `badge:`,
+`row:` or `element:` for the others. A block that does not match, `badge:` on a card
+template say, is ignored with a warning in the console and the editor.
 
 ## Using a template in a place it was not meant for
 

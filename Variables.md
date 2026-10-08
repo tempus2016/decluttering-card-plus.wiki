@@ -293,8 +293,9 @@ placeholder is always text. That makes it a tool for scalars: a number transform
 digits, but a mapping or a list under a transform is left unsubstituted — slugging or
 uppercasing its JSON would only garble it, so the placeholder stays visible instead.
 
-> **Only those twelve are transforms.** A word after the bar that is not one of them is not
-> recognised, so nothing is substituted and you are left looking at `[[room|shout]]` in the
+> **Only those twelve are transforms**, alongside the steps covered further down (`json`,
+> `bool`, `if:`, `default:`, `or:` and the ones that ask Home Assistant). A word after the bar
+> that is none of those is not recognised, so nothing is substituted and you are left looking at `[[room|shout]]` in the
 > card. That is deliberate: a silent empty string would be far harder to spot. The same goes
 > for a chain: one unknown word in it leaves the whole placeholder alone rather than
 > applying half of it.
@@ -435,6 +436,50 @@ Without it, `[[tap|upper]]` is left visible and
 [says why in the console](Troubleshooting#something-appears-on-the-card) — uppercasing a
 mapping's JSON would only garble its keys.
 
+## Switching an option on and off: `bool` (v1.12.0+)
+
+Some card options want a real `true` or `false`, and a word will not do: a card reads the
+text `"false"` as switched on, because it is not empty. `bool` turns a variable into a yes
+or a no:
+
+```yaml
+decluttering_templates:
+  quiet_tile:
+    card:
+      type: tile
+      entity: '[[light]]'
+      hide_state: '[[compact|bool]]'
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: quiet_tile
+  variables:
+    - light: light.living_room
+    - compact: 'yes'
+- type: custom:decluttering-card-plus
+  template: quiet_tile
+  variables:
+    - light: light.kitchen
+```
+
+![The living room tile with no state line, the kitchen tile showing On](images/bool-transform.png)
+
+The kitchen card never mentions `compact`, and that is a no too: `bool` has an answer for a
+variable nothing sets, so it counts as a stand-in the way `default:` does, and the
+placeholder is never left showing.
+
+| Reads as no | Reads as yes |
+| --- | --- |
+| unset, `null`, `false`, `0`, the empty string | anything else |
+| the words `false`, `no`, `off`, `0` in any case, spaces ignored | `yes`, `on`, `true`, `1`, `light.kitchen`, … |
+| an empty list or mapping | a list or mapping with something in it |
+
+Only a whole value at the end of the chain becomes a real boolean. Inside a longer string
+`bool` writes the words `true` or `false`, and steps after it shape that word, so
+`[[compact|bool|map:true=on,false=off]]` works. Placed first it reads the raw value, which
+is why it accepts a list or a mapping as `json` does.
+
 ## A variable the template can do without (v1.1.0+)
 
 A placeholder written `[[name?]]` is one the card can manage without. When nothing gives it
@@ -461,6 +506,92 @@ nothing is said about it in the console.
 The marker goes at the end, after any transform: `[[room|slug?]]`. That holds for a
 transform that takes an argument too — a `?` written against the closing brackets is the
 marker, not the last character of the argument.
+
+### A block left empty goes too (v1.12.0+)
+
+Taking an option out can leave the block it was in with nothing in it. That block goes as
+well, and so on upward, so a whole section of a card can hang on one variable:
+
+```yaml
+decluttering_templates:
+  light_tile:
+    card:
+      type: tile
+      entity: '[[light]]'
+      features:
+        - type: '[[control?]]'
+```
+
+Pass `control: toggle` and the tile gets its toggle. Leave it out and `type` goes, which
+leaves the list item empty, so the item goes, which leaves `features` empty, so `features`
+goes too. Before, the card got `features: [{}]`.
+
+![The living room tile with a toggle underneath, the kitchen tile with none](images/optional-block.png)
+
+Only blocks that an optional placeholder emptied are removed:
+
+- A block written empty in the template, `[]` or `{}`, never had an option in it and stays as written.
+- A block with anything else left in it stays, minus the option.
+- Text emptied inside a longer string (`/[[path?]]` gives `/`) is still a value, so its block stays.
+- The card itself is never removed, however little is left of it.
+
+## Keeping a value only while another variable says so: `if:` (v1.12.0+)
+
+`if:` makes one variable depend on another. The value is kept only while the condition
+holds:
+
+| Written | Keeps the value while |
+| --- | --- |
+| `[[name\|if:other]]` | `other` is a yes, read the way [`bool`](#switching-an-option-on-and-off-bool-v1120) reads it |
+| `[[name\|if:other=text]]` | `other` is exactly that text |
+
+When the condition fails, the value is treated as though nothing had set it. That means
+`?` drops it, and a `default:` or `or:` after it still gets its turn:
+
+```yaml
+decluttering_templates:
+  room_tile:
+    default:
+      - toggle: { type: toggle }
+    card:
+      type: tile
+      entity: '[[light]]'
+      color: '[[colour|if:mode=night|default:amber]]'
+      features:
+        - '[[toggle|if:controls?]]'
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: room_tile
+  variables:
+    - light: light.living_room
+    - controls: 'yes'
+    - mode: night
+    - colour: indigo
+- type: custom:decluttering-card-plus
+  template: room_tile
+  variables:
+    - light: light.kitchen
+    - mode: day
+    - colour: indigo
+```
+
+![The living room tile in indigo with a toggle, the kitchen tile in amber with none](images/if-condition.png)
+
+Both cards pass `colour: indigo`, but only the living room is in night mode, so the
+kitchen falls through to `amber`. Only the living room asks for controls, so the kitchen's
+list item goes, and with it `features` ([see above](#a-block-left-empty-goes-too-v1120)).
+
+`if:` decides whether there is a value, it does not reshape it, so unlike the text
+transforms it lets a mapping or a list through whole. That is what makes it useful for
+whole list items like the toggle above. Several conditions in one chain must all hold, and
+where they sit in it makes no difference.
+
+The variable a condition reads is read as it will end up, so a `let:` value built from
+other variables is worked out first. Without `?` or a stand-in, a failed condition leaves
+the placeholder visible, and the console says it was the condition, since the variable
+itself is set.
 
 ---
 
@@ -629,11 +760,14 @@ reported.
 | Another variable | `'[[n\|or:label]]'` | the value of `label` |
 | Chained | `'[[n\|or:label\|default:x\|title]]'` | the first of those that has a value, titled |
 | A mapping as text | `'[[tap\|json]]'` | `{"action":"toggle"}` |
+| A real yes or no *(v1.12.0+)* | `hide_state: '[[c\|bool]]'` | `true` or `false`; unset is `false` |
+| Only while another says so *(v1.12.0+)* | `'[[n\|if:other]]'`, `'[[n\|if:mode=night]]'` | the value, or treated as unset |
 
 | Optional and escaped *(v1.1.0+)* | Example | Result |
 | --- | --- | --- |
 | Optional, unset | `name: '[[n?]]'` | the `name` key is removed |
 | Optional, set | `name: '[[n?]]'` with `n: Hall` | `Hall` |
+| Optional, emptying its block *(v1.12.0+)* | `features: [{type: '[[f?]]'}]` | `features` is removed |
 | Escaped | `content: '[[!n]]'` | the text `[[n]]` |
 
 | Shape | Read as |

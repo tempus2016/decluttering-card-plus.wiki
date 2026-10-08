@@ -61,6 +61,10 @@ This holds however the card hides itself, not just for `visibility`: a condition
 with no matching condition, a card that sets `display: none` on itself, a stylesheet rule,
 or the `hidden` attribute all collapse the wrapper the same way.
 
+In a sections view the card's grid cell goes with it *(v1.12.0+)*, the same as for a card
+written inline, and a section whose cards are all hidden disappears so the others close up.
+Before v1.12.0 the cell stayed empty and a section of hidden cards kept its place on the page.
+
 ## Editing stays visible
 
 While the dashboard is **in edit mode**, templated cards render regardless of their

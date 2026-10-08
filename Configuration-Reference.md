@@ -116,6 +116,7 @@ Uses a template.
 | `style` | string | — | Extra CSS, appended after the template's |
 | `style` | mapping | — | **In a Picture Elements card only**, this is the element's position. See [Elements](Elements). |
 | `visibility` | list | — | Standard Home Assistant conditions, applied to this card |
+| `card` / `badge` / `row` / `element` *(v1.12.0+)* | mapping | — | Laid over what the template builds. See [Using Templates](Using-Templates#changing-one-card-without-a-new-template-v1120) |
 
 ```yaml
 type: custom:decluttering-card-plus
@@ -206,7 +207,9 @@ One entry of a template's `variables:` list.
 | `[[name|floor]]`, `[[name\|area_id]]`, `[[name\|device_id]]` *(v1.2.0+)* | The floor, and the ids behind the names |
 | `[[name|default:Text]]` *(v1.2.0+)* | That text when nothing set the variable |
 | `[[name|or:other]]` *(v1.2.0+)* | Another variable's value when nothing set this one |
-| `[[name?]]` *(v1.1.0+)* | The key is removed entirely when nothing set it |
+| `[[name|bool]]` *(v1.12.0+)* | A real `true` or `false` as a whole value; unset is `false` |
+| `[[name|if:other]]` / `[[name|if:other=text]]` *(v1.12.0+)* | Kept only while `other` is a yes, or is that text; otherwise treated as unset |
+| `[[name?]]` *(v1.1.0+)* | The key is removed entirely when nothing set it, and from v1.12.0 a block it leaves empty goes too |
 | `[[!name]]` *(v1.1.0+)* | The literal text `[[name]]` |
 | `[[a.b]]` *(v1.2.0+)* | Reaches into a nested mapping, three levels deep |
 | Any other word after the bar | Not a transform; left in place |
