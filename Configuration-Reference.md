@@ -15,6 +15,9 @@ Keys that go at the top level of a dashboard's configuration, alongside `views:`
 | `decluttering_defaults` *(v1.1.0+)* | mapping, or a list | Values every template on this dashboard falls back on, reached last of all |
 | `views[].decluttering_defaults` *(v1.8.0+)* | mapping, or a list | Values for the cards on one view. Beat the template's own defaults *(v1.9.0+)*; only a section's values and a value on the card beat them |
 | `views[].sections[].decluttering_defaults` *(v1.10.0+)* | mapping, or a list | Values for the cards in one section of a sections view. Beat the view's; only a value on the card beats them |
+| `decluttering_variables` *(v1.13.0+)* | list | Variable declarations a template takes up by declaring just the name. See [Describing Variables](Describing-Variables#declarations-shared-by-many-templates-decluttering_variables-v1130) |
+
+A dashboard at the URL path `decluttering-templates` *(v1.13.0+)* is borrowed from by every other dashboard without being named. See [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards#a-library-every-dashboard-gets-decluttering-templates-v1130).
 
 ```yaml
 decluttering_templates:
@@ -55,6 +58,7 @@ Whether written under `decluttering_templates` or as a `decluttering-template-pl
 | `let` *(v1.7.0+)* | mapping, or a list | — | Values the template computes for itself from the others. A card cannot override one. |
 | `extends` *(v1.8.0+)* | string | — | Another template this one starts from. See [Defining Templates](Defining-Templates#a-template-built-on-another-extends-v180). |
 | `category` *(v1.8.0+)* | string | — | Groups the template in the picker |
+| `suggest_for` *(v1.13.0+)* | mapping | — | Entity filters; the template is offered in the add-card dialog for matching entities. See [Visual Editors](Visual-Editors#offered-in-the-add-card-dialog-suggest_for-v1130) |
 | `style` | string | — | CSS to inject. See [Styling](Styling). |
 
 **Exactly one** of `card`, `badge`, `row`, `element`. Any other combination is an error:
@@ -110,7 +114,8 @@ Uses a template.
 | `gap` *(v1.2.0+)* | number | — | Pixels between repeated copies. Leave out for Home Assistant's own spacing |
 | `empty` *(v1.2.0+)* | card | — | What to render when a repeat produces no copies |
 | `grid_options` *(v1.2.0+)* | mapping | — | How much of a sections grid to ask for. Beats the template's |
-| `debug` *(v1.2.0+)* | boolean | — | Render what the card builds instead of the card. See [Troubleshooting](Troubleshooting#working-out-what-a-card-actually-built-v120) |
+| `debug` *(v1.2.0+)* | boolean, `yaml` or `console` | — | `true` renders what the card builds instead of the card; `yaml` *(v1.13.0+)* does the same as YAML; `console` *(v1.13.0+)* leaves the card alone and logs how it was built. See [Troubleshooting](Troubleshooting#working-out-what-a-card-actually-built-v120) |
+| `inherit_variables` *(v1.13.0+)* | boolean | — | On a card nested inside a template: be handed every variable of the card around it. See [Defining Templates](Defining-Templates#templates-inside-templates-inherit_variables-v1130) |
 | `strict` *(v1.2.0+)* | boolean | — | Refuse rather than render a variable nothing set |
 | `fit` *(v1.1.0+)* | string | — | `box` (default) keeps a box of its own; `contents` gives it up. See [Styling](Styling#when-a-card-comes-out-spread-across-the-row-v110) |
 | `style` | string | — | Extra CSS, appended after the template's |

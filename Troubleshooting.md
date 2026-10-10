@@ -332,6 +332,60 @@ debug: true
 
 Anything still written as `[[name]]` there is a variable nothing gave a value to.
 
+### As YAML: `debug: yaml` (v1.13.0+)
+
+`debug: yaml` shows the same thing as YAML, which is easier to hold up against a card you
+know works, or to paste straight back into a dashboard:
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_tile
+variables:
+  - light: light.living_room
+  - room: Lounge
+  - control: toggle
+debug: yaml
+```
+
+![A card showing the configuration it built as YAML](images/debug-yaml.png)
+
+The text can be selected and copied out of any card now, including one inside a card that
+handles taps itself, such as button-card. On a picture element the debug view covers the
+card from its top-left corner and scrolls, rather than being cut off by the card around it.
+
+### In the browser console: `debug: console` (v1.13.0+)
+
+`debug: console` leaves the card looking as it should and writes how it was built to the
+browser console instead. Open the developer tools (F12) and look for a collapsed
+`decluttering-card-plus:` entry. It lists:
+
+- every variable, and where its value came from: the card, a `let:`, a default, the view,
+  or the card around it
+- what each placeholder turned into
+- which options an empty variable took out
+- the finished config, and how long building it took
+
+A template card nested inside logs an entry of its own, labelled with the templates it sits
+in, so you can see what each level was given. This one is a tile inside a `room_stack`
+template, handed its room and icon with `inherit_variables`:
+
+```text
+▸ decluttering-card-plus: "light_tile" built in 0.4 ms (inside room_stack)
+    Variables, and where each came from:
+      light   light.living_room   this card
+      room    Living Room         handed down
+      icon    mdi:sofa            handed down
+    Placeholders, and what each became:
+      [[light]]        light.living_room
+      [[room|upper]]   LIVING ROOM
+      [[icon]]         mdi:sofa
+      [[control?]]     nothing, so the option is taken out
+    Taken out because a variable was empty: features[0].type ([[control?]] was empty), …
+    Built: {"type":"tile","entity":"light.living_room","name":"LIVING ROOM","icon":"mdi:sofa"}
+```
+
+The time covers building the config, not Home Assistant drawing the card afterwards.
+
 ## Making the warnings stop a card instead (v1.2.0+)
 
 Nothing here normally stops a card rendering — a template can be edited after the cards

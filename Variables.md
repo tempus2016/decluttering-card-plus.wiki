@@ -412,6 +412,18 @@ content: 'In [[entity|area|default:no area]]'
 it is not used — reach for [`json`](#putting-a-mapping-in-on-purpose-v120) if that is what
 you want.
 
+`or:` takes only a variable name — letters, digits, `_` and `-` — so text with a space in
+it belongs in a `default:`. Put `or:` first and `default:` last: a `default:` with text in
+it always fills the gap, so an `or:` after it never gets a turn. `none` is text, not a gap.
+
+An empty `default:` is still a gap *(v1.13.0+)*. With the `?` marker the option goes, the
+same as when an `or:` finds nothing:
+
+```yaml
+name: '[[name|default:?]]'      # no name passed: the key is taken out
+name: '[[name|or:label?]]'      # neither set: the key is taken out
+```
+
 ### How this differs from `?`
 
 They answer different questions. `[[name?]]` removes the key from the card entirely, which

@@ -73,6 +73,44 @@ available everywhere without listing each one. Named sources can sit alongside i
 their place ahead of it — `['dcp-shared', '*']` — so their templates win a name clash, and
 nothing is fetched twice.
 
+### A library every dashboard gets: `decluttering-templates` (v1.13.0+)
+
+Create a dashboard with the URL path `decluttering-templates` (Settings → Dashboards → Add
+dashboard, then set the URL to `decluttering-templates`) and put your templates on it. Every
+other dashboard borrows from it without naming it — no `decluttering_templates_from` needed.
+
+```yaml
+# dashboard: decluttering-templates
+decluttering_defaults:
+  icon: mdi:ceiling-light
+decluttering_templates:
+  house_light:
+    description: A light tile in the house style
+    card:
+      type: tile
+      entity: '[[entity]]'
+      icon: '[[icon]]'
+      features:
+        - type: toggle
+```
+
+```yaml
+# any other dashboard
+type: custom:decluttering-card-plus
+template: house_light
+variables:
+  - entity: light.living_room
+```
+
+The card editor says where the template came from:
+
+![The card editor showing a template borrowed from the library dashboard](images/library-dashboard-editor.png)
+
+The library is read first, so anything else wins a name clash: a dashboard's own templates,
+and any dashboard it names in `decluttering_templates_from`. Its `decluttering_defaults`
+come with its templates, as they do with any dashboard you borrow from. When there is no
+such dashboard nothing is said about it; the card only looks for it.
+
 ---
 
 ## Rules

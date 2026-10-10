@@ -124,6 +124,48 @@ the card editor, instead of a text box that warns after the fact. A `selector:` 
 still wins. Values are compared as text, so `allowed: [1, 2]` accepts the `2` a dropdown
 hands back.
 
+## Declarations shared by many templates: `decluttering_variables` (v1.13.0+)
+
+A variable used by several templates, a light or a colour, needs the same label, selector
+and default written into each of them. Write it once at the top of the dashboard instead,
+in the same shape as a template's `variables:`:
+
+```yaml
+decluttering_variables:
+  - name: light
+    label: Light
+    selector:
+      entity:
+        domain: light
+  - name: colour
+    label: Colour
+    selector:
+      select:
+        options: [amber, blue, red]
+    default: amber
+
+decluttering_templates:
+  coloured_tile:
+    variables:
+      - name: light
+      - name: colour
+        description: The colour of the icon   # this template's own words win
+    card:
+      type: tile
+      entity: '[[light]]'
+      color: '[[colour]]'
+```
+
+A template takes a shared declaration up by declaring just its name, and anything it writes
+beside the name wins. A template that never names one is left alone, so sharing a
+declaration never adds a field to a template that has no use for it. The default is a
+default like any other: a card passing nothing gets `amber`.
+
+![The card editor showing the shared label and selector, with the template's own description](images/shared-declarations.png)
+
+Like `decluttering_defaults`, they apply to the templates on the same dashboard. A template
+borrowed from another dashboard gets this dashboard's declarations ahead of the lender's.
+
 ## Selectors worth knowing
 
 Any Home Assistant selector works. These are the ones that come up most:

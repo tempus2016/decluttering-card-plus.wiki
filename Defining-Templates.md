@@ -200,6 +200,59 @@ The template picker shows it as *Lighting · room_tile — One tile per room.*, 
 category leads the label, alphabetical order brings each category's templates together.
 Worth it once a dashboard has more templates than fit on a screen.
 
+## Templates inside templates: `inherit_variables` (v1.13.0+)
+
+A template can hold decluttering cards of its own, a stack of two lights say. Each of those
+gets only the variables written on it, so a stack that needs the same values in both cards
+has to pass every one down by name.
+
+`inherit_variables: true` on the nested card hands it everything the card around it has:
+what that card was given, what its view sets and what its template defaults to. Anything
+the nested card writes for itself still wins.
+
+```yaml
+decluttering_templates:
+  room_tile:
+    card:
+      type: tile
+      entity: '[[light]]'
+      name: '[[room?]]'
+      features:
+        - type: '[[control?]]'
+  light_pair:
+    card:
+      type: vertical-stack
+      cards:
+        - type: custom:decluttering-card-plus
+          template: room_tile
+          inherit_variables: true
+        - type: custom:decluttering-card-plus
+          template: room_tile
+          inherit_variables: true
+          variables:          # this one differs
+            - light: light.kitchen
+            - room: Kitchen
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: light_pair
+variables:
+  - light: light.living_room
+  - room: Lounge
+  - control: toggle
+```
+
+Both tiles get the toggle; the second keeps its own light and name:
+
+![Two tiles from one card, the second overriding the light and name it was handed](images/inherit-variables.png)
+
+Placeholders in the values are filled in by the outer card before they are handed down, and
+it works through any number of levels as long as each nested card asks. Two things stay
+behind: the outer template's `let:` values, which are its own internals, and the dashboard's
+`decluttering_defaults`, which every card reads for itself anyway. It is off unless asked
+for, because a value handed down beats the nested template's own default for the same name.
+
 ## Rules
 
 **One content type per template.** A template must have exactly one of `card`, `badge`,
@@ -211,7 +264,9 @@ Worth it once a dashboard has more templates than fit on a screen.
 found wins, and which that is depends on config order. Don't do it.
 
 **Templates are per dashboard.** A template defined on dashboard A is not visible to
-dashboard B unless B explicitly borrows it — see
+dashboard B unless B explicitly borrows it, or A is the
+[library dashboard](Sharing-Templates-Between-Dashboards#a-library-every-dashboard-gets-decluttering-templates-v1130)
+every dashboard borrows from — see
 [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards).
 
 **Naming.** Anything valid as a YAML key works. `snake_case` is conventional and easy to

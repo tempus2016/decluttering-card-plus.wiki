@@ -257,6 +257,34 @@ tile it repeats over.
 The second press is the one that does it, and the button says as much rather than leaving
 you to guess whether the first press worked.
 
+## Offered in the add-card dialog: `suggest_for` (v1.13.0+)
+
+Home Assistant's add-card dialog has a **By entity** tab: pick an entity and it suggests
+cards for it. A template with `suggest_for:` is offered there, under **Community**, for
+every entity that matches, as a ready card with the entity filled in:
+
+```yaml
+decluttering_templates:
+  house_light:
+    suggest_for:
+      domain: light
+    card:
+      type: tile
+      entity: '[[entity]]'
+```
+
+![The add-card dialog offering a template for the living room light under Community](images/add-card-suggestions.png)
+
+`suggest_for:` takes the filters a [repeat over entities](Repeating-a-Template) does:
+`domain`, `area`, `floor`, `label`, `device_class`, `integration`, entity id patterns under
+`entities`, and `exclude`. The entity goes in as `entity`, the name a repeat gives it too,
+so a template written for one works for the other. Badge templates are offered in the badge
+dialog the same way.
+
+Templates from this dashboard, the [library dashboard](Sharing-Templates-Between-Dashboards#a-library-every-dashboard-gets-decluttering-templates-v1130)
+and any dashboard named in `decluttering_templates_from` are all offered. Needs Home
+Assistant 2026.6 or later for cards, 2026.7 for badges; older versions simply do not ask.
+
 ## The card editor
 
 Add a **Custom: Decluttering Card Plus** card to use a template:
