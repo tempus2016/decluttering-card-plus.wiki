@@ -48,10 +48,11 @@ Whether written under `decluttering_templates` or as a `decluttering-template-pl
 
 | Key | Type | Required | Description |
 | --- | --- | --- | --- |
-| `card` | mapping | one of these four | A [card](Cards) |
-| `badge` | mapping | one of these four | A [badge](Badges) |
-| `row` | mapping | one of these four | An Entities card [row](Rows) |
-| `element` | mapping | one of these four | A Picture Elements [element](Elements) |
+| `card` | mapping | one of these five | A [card](Cards) |
+| `badge` | mapping | one of these five | A [badge](Badges) |
+| `row` | mapping | one of these five | An Entities card [row](Rows) |
+| `element` | mapping | one of these five | A Picture Elements [element](Elements) |
+| `group` *(v1.14.0+)* | mapping with `cards:` | one of these five | Several cards laid out in the section as if written there. See [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) |
 | `description` | string | — | What the template is for. Shown to whoever uses it. |
 | `variables` | list | — | Descriptions of the variables it takes. See [Describing Variables](Describing-Variables). |
 | `default` | list, or a mapping | — | Fallback variable values. See [Variables](Variables). |
@@ -59,11 +60,17 @@ Whether written under `decluttering_templates` or as a `decluttering-template-pl
 | `extends` *(v1.8.0+)* | string | — | Another template this one starts from. See [Defining Templates](Defining-Templates#a-template-built-on-another-extends-v180). |
 | `category` *(v1.8.0+)* | string | — | Groups the template in the picker |
 | `suggest_for` *(v1.13.0+)* | mapping | — | Entity filters; the template is offered in the add-card dialog for matching entities. See [Visual Editors](Visual-Editors#offered-in-the-add-card-dialog-suggest_for-v1130) |
+| `publish` *(v1.14.0+)* | `true`, or a name | — | Lists the template in the add-card dialog's By card list. See [Visual Editors](Visual-Editors#listed-as-a-card-of-its-own-publish-v1140) |
+| `name` *(v1.14.0+)* | string | — | Labels its cards in `debug` console output; variables are filled in. A card's own `name` wins. |
 | `style` | string | — | CSS to inject. See [Styling](Styling). |
 
-**Exactly one** of `card`, `badge`, `row`, `element`. Any other combination is an error:
+**Exactly one** of `card`, `badge`, `row`, `element`, `group` *(v1.14.0+)*. Any other combination is an error:
 
 > You must define one card, badge, element, or row in the template
+
+A `group:` without a list under `cards:` says so instead:
+
+> group: needs a list of cards, written under cards:
 
 ---
 
@@ -114,7 +121,8 @@ Uses a template.
 | `gap` *(v1.2.0+)* | number | — | Pixels between repeated copies. Leave out for Home Assistant's own spacing |
 | `empty` *(v1.2.0+)* | card | — | What to render when a repeat produces no copies |
 | `grid_options` *(v1.2.0+)* | mapping | — | How much of a sections grid to ask for. Beats the template's |
-| `debug` *(v1.2.0+)* | boolean, `yaml` or `console` | — | `true` renders what the card builds instead of the card; `yaml` *(v1.13.0+)* does the same as YAML; `console` *(v1.13.0+)* leaves the card alone and logs how it was built. See [Troubleshooting](Troubleshooting#working-out-what-a-card-actually-built-v120) |
+| `debug` *(v1.2.0+)* | boolean, `yaml` or `console` | — | `true` renders what the card builds instead of the card; `yaml` *(v1.13.0+)* does the same as YAML; `console` *(v1.13.0+)* leaves the card alone and logs how it was built; from v1.14.0 `true` and `yaml` log too. See [Troubleshooting](Troubleshooting#working-out-what-a-card-actually-built-v120) |
+| `name` *(v1.14.0+)* | string | — | Labels this card in `debug` console output, over the template's `name`. See [Troubleshooting](Troubleshooting#telling-cards-apart-name-v1140) |
 | `inherit_variables` *(v1.13.0+)* | boolean | — | On a card nested inside a template: be handed every variable of the card around it. See [Defining Templates](Defining-Templates#templates-inside-templates-inherit_variables-v1130) |
 | `strict` *(v1.2.0+)* | boolean | — | Refuse rather than render a variable nothing set |
 | `fit` *(v1.1.0+)* | string | — | `box` (default) keeps a box of its own; `contents` gives it up. See [Styling](Styling#when-a-card-comes-out-spread-across-the-row-v110) |

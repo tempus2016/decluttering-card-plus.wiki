@@ -87,6 +87,50 @@ Four rooms, four uses:
 
 ![Four room summary cards, each a heading and a two-tile grid](images/overview.png)
 
+## A set of cards as one card: `group:` (v1.14.0+)
+
+Cards in a stack are sized by the stack, so a template holding a heading and three tiles in
+a `vertical-stack` shows the tiles one under another, not two to a row as the section would.
+`group:` in place of `card:` holds the cards without a stack. Each one gets the place in the
+section it would have had written out on its own, `grid_options` and all:
+
+```yaml
+decluttering_templates:
+  room:
+    default:
+      - room: kitchen
+    group:
+      cards:
+        - type: heading
+          heading: '[[room]]'
+        - type: custom:decluttering-card-plus
+          template: light_tile
+          variables:
+            - entity: 'light.[[room]]'
+        - type: tile
+          entity: 'sensor.[[room]]_temperature'
+        - type: tile
+          entity: 'sensor.[[room]]_humidity'
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: room
+  variables:
+    - room: bedroom
+```
+
+![The same four cards as a vertical-stack and as a group: the stack puts the two sensor tiles one under another, the group puts them side by side](images/group.png)
+
+The group fills the width of its section and lays its cards out on the section's own grid,
+so a wider section gives them more room the same way it would anyway. Variables reach the
+cards in a group like any other content, and the group's `default:` covers the defaults for
+the whole set. `for_each` repeats the whole group, one copy under another.
+
+On the dashboard the group is still one card: it is dragged, edited and deleted as a whole.
+Outside a sections view its cards go one under another, which is where they would be in a
+masonry column anyway.
+
 ## Grid options in sections views
 
 A card's `grid_options` are passed through to the layout, so templated cards size

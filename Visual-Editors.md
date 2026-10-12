@@ -285,6 +285,32 @@ Templates from this dashboard, the [library dashboard](Sharing-Templates-Between
 and any dashboard named in `decluttering_templates_from` are all offered. Needs Home
 Assistant 2026.6 or later for cards, 2026.7 for badges; older versions simply do not ask.
 
+## Listed as a card of its own: `publish` (v1.14.0+)
+
+`publish: true` on a template puts it in the add-card dialog's **By card** list next to
+every other card, under its template name. Give it a name to show instead:
+
+```yaml
+decluttering_templates:
+  house_light:
+    publish: House light
+    suggest_for:
+      domain: light
+    card:
+      type: tile
+      entity: '[[entity]]'
+      features:
+        - type: toggle
+```
+
+![The By card list showing House light, with a preview of the tile it builds](images/publish.png)
+
+Picking it adds an ordinary decluttering card using that template, so nothing saved depends
+on the entry existing. If the template has `suggest_for:`, the first entity it matches is
+filled in as `entity`, which is what the preview shows. Badge templates go in the badge
+dialog's list. Templates from the [library dashboard](Sharing-Templates-Between-Dashboards#a-library-every-dashboard-gets-decluttering-templates-v1130)
+and from dashboards named in `decluttering_templates_from` can be published too.
+
 ## The card editor
 
 Add a **Custom: Decluttering Card Plus** card to use a template:

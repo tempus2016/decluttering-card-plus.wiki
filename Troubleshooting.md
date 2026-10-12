@@ -386,6 +386,31 @@ template, handed its room and icon with `inherit_variables`:
 
 The time covers building the config, not Home Assistant drawing the card afterwards.
 
+#### Telling cards apart: `name:` (v1.14.0+)
+
+Ten cards from one template all log under its name. A card or its template can have a
+`name:`, filled in with the card's own variables; a card's beats its template's. A card
+nested in a logging card also says where it sits. With `name: '[[camera]]'` on a `camera`
+template and `name: '[[ele_name]] button'` on the `ele_button` elements inside it:
+
+```text
+decluttering-card-plus: "back_yard" [camera] built in 0.1 ms
+decluttering-card-plus: "but1 button" [ele_button] built in 0.2 ms (inside "back_yard" [camera], at elements[0])
+decluttering-card-plus: "but2 button" [ele_button] built in 0.1 ms (inside "back_yard" [camera], at elements[1])
+decluttering-card-plus: "back_yard" [camera] in full, with the cards inside it built
+```
+
+#### The whole card at once (v1.14.0+)
+
+Each nested card builds after the card around it, once Home Assistant creates it, so the
+outer entry shows its nested cards as the decluttering cards they are. The outermost card
+waits for them and then logs one more entry, the last line above, with every nested card
+replaced by what it built. A nested card that never builds - hidden, not shown yet, or in
+error - is left as written and listed underneath, after a few seconds.
+
+`debug: true` and `debug: yaml` log too, on top of showing what was built on the card.
+Nothing inside a card showing its debug view is built, so those log only the one level.
+
 ## Making the warnings stop a card instead (v1.2.0+)
 
 Nothing here normally stops a card rendering — a template can be edited after the cards
