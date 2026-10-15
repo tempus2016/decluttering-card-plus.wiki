@@ -131,6 +131,13 @@ On the dashboard the group is still one card: it is dragged, edited and deleted 
 Outside a sections view its cards go one under another, which is where they would be in a
 masonry column anyway.
 
+When every card in a group is hidden by its `visibility`, the group hides too *(v1.15.0+)*,
+so a section with nothing else in it disappears the way it would with the cards written out.
+A group with no cards at all is left in place.
+
+The same template in a view's badges is a set of badges *(v1.15.0+)* — see
+[Badges](Badges#a-set-of-badges-as-one-badge-v1150).
+
 ## Grid options in sections views
 
 A card's `grid_options` are passed through to the layout, so templated cards size

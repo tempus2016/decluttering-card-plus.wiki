@@ -50,7 +50,8 @@ you can use it.
 | Ask Home Assistant what an entity is called, and leave out what nothing sets *(v1.1.0+)* | [Variables](Variables) |
 | Share one template library, and the values every template falls back on, across dashboards | [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards) |
 | Send a template to someone else, and import theirs | [Sharing a Template](Sharing-a-Template) |
-| Several cards from one decluttering card, each laid out by the section *(v1.14.0+)* | [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) |
+| Browse and install templates other people have posted on GitHub *(v1.15.0+)* | [Sharing a Template](Sharing-a-Template#templates-other-people-have-shared-v1150) |
+| Several cards from one decluttering card, each laid out by the section *(v1.14.0+)*, or several badges in the badges row *(v1.15.0+)* | [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) |
 | Show and hide templated cards with `visibility` conditions | [Visibility](Visibility) |
 | Inject CSS, with variables substituted into it | [Styling](Styling) |
 | Point-and-click editors, including what a card actually builds *(v1.1.0+)* | [Visual Editors](Visual-Editors) |

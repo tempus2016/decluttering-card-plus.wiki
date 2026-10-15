@@ -257,6 +257,12 @@ tile it repeats over.
 The second press is the one that does it, and the button says as much rather than leaving
 you to guess whether the first press worked.
 
+### Shared by others (v1.15.0+)
+
+Below the examples, the same picker for templates other people have posted on the project's
+GitHub. Unlike the examples these are fetched, and only when you press **Load shared
+templates** — see [Sharing a Template](Sharing-a-Template#templates-other-people-have-shared-v1150).
+
 ## Offered in the add-card dialog: `suggest_for` (v1.13.0+)
 
 Home Assistant's add-card dialog has a **By entity** tab: pick an entity and it suggests

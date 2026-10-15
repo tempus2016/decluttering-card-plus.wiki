@@ -89,6 +89,50 @@ views:
 
 The template gets each person's `entity` and `name` without being passed them.
 
+## A set of badges as one badge (v1.15.0+)
+
+A [`group:` template](Cards#a-set-of-cards-as-one-card-group-v1140) put in a view's badges
+builds its cards as badges, side by side in the row with the others. Nothing changes in the
+template: the same `group:` is a set of cards in a section and a set of badges in the badges
+row.
+
+```yaml
+decluttering_templates:
+  lights:
+    group:
+      cards:
+        - type: custom:decluttering-card-plus
+          template: light_badge
+          variables:
+            - entity: light.kitchen
+        - type: custom:decluttering-card-plus
+          template: light_badge
+          variables:
+            - entity: light.living_room
+        - type: entity
+          entity: light.bedroom
+          show_name: true
+```
+
+```yaml
+badges:
+  - type: entity
+    entity: sun.sun
+  - type: custom:decluttering-card-plus
+    template: lights
+  - type: entity
+    entity: sensor.living_room_temperature
+```
+
+![The badges row: the sun, then the kitchen, living room and bedroom lights from one group template, then the temperature](images/group-badges.png)
+
+Everything in the group has to be something that works as a badge, the same as anything else
+in the badges row; a card that is not a badge gets Home Assistant's own badge error. A badge
+with `visibility` hides on its own and the row closes up around it, and a group whose badges
+are all hidden takes no room at all. The group still wraps as one: when it does not fit at
+the end of a line, the whole set moves to the next. In edit mode it is one badge, dragged and
+edited as a whole.
+
 ## Any badge type
 
 `badge:` takes any badge configuration Home Assistant supports, including custom badges
