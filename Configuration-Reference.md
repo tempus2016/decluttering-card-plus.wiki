@@ -2,6 +2,21 @@
 
 Every option, in one place.
 
+On this page:
+
+- [Dashboard root](#dashboard-root)
+- [Template definition](#template-definition)
+- [`custom:decluttering-template-plus`](#customdecluttering-template-plus)
+- [`custom:decluttering-card-plus`](#customdecluttering-card-plus)
+- [Inside `for_each_from`](#inside-for_each_from-v110)
+- [What every copy is given](#what-every-copy-is-given)
+- [Variable declaration](#variable-declaration)
+- [Variable syntax](#variable-syntax)
+- [Host classes](#host-classes)
+- [The view strategy](#the-view-strategy-v1110)
+- [Registered card types](#registered-card-types)
+- [Error messages](#error-messages)
+
 ---
 
 ## Dashboard root
@@ -205,23 +220,23 @@ One entry of a template's `variables:` list.
 | --- | --- |
 | `'[[name]]'` as an entire value | Substituted with the value, type preserved (number, boolean, mapping, list, `null`) |
 | `[[name]]` inside a longer string | Substituted as text |
-| `[[name|slug]]` | Lower case, non-alphanumeric runs become `_` |
-| `[[name|upper]]` / `[[name|lower]]` | Case changed |
-| `[[name|title]]` | Each word capitalised |
-| `[[name|kebab]]` *(v1.1.0+)* | Lower case, non-alphanumeric runs become `-` |
-| `[[name|trim]]` *(v1.3.0+)* | Whitespace removed from both ends |
-| `[[name|capitalize]]` *(v1.3.0+)* | First character upper-cased, the rest left alone |
-| `[[name|replace:from:to]]` *(v1.4.0+)* | Every `from` swapped for `to`; no `to` deletes |
-| `[[name|prefix:text]]` / `[[name|suffix:text]]` *(v1.4.0+)* | Text put in front or after; an empty value stays empty |
-| `[[name|max:12]]` *(v1.4.0+)* | Shortened to that many characters, ending with `…` |
-| `[[name|map:a=1,b=2]]` *(v1.4.0+)* | Looked up in the pairs; `*=` catches the rest |
-| `[[name|json]]` *(v1.2.0+)* | The value as its JSON text. The one step that takes a mapping or a list |
-| `[[name|friendly_name]]` etc *(v1.1.0+)* | Asks Home Assistant. Also `area`, `device`, `attr:<name>` |
-| `[[name|floor]]`, `[[name\|area_id]]`, `[[name\|device_id]]` *(v1.2.0+)* | The floor, and the ids behind the names |
-| `[[name|default:Text]]` *(v1.2.0+)* | That text when nothing set the variable |
-| `[[name|or:other]]` *(v1.2.0+)* | Another variable's value when nothing set this one |
-| `[[name|bool]]` *(v1.12.0+)* | A real `true` or `false` as a whole value; unset is `false` |
-| `[[name|if:other]]` / `[[name|if:other=text]]` *(v1.12.0+)* | Kept only while `other` is a yes, or is that text; otherwise treated as unset |
+| `[[name\|slug]]` | Lower case, non-alphanumeric runs become `_` |
+| `[[name\|upper]]` / `[[name\|lower]]` | Case changed |
+| `[[name\|title]]` | Each word capitalised |
+| `[[name\|kebab]]` *(v1.1.0+)* | Lower case, non-alphanumeric runs become `-` |
+| `[[name\|trim]]` *(v1.3.0+)* | Whitespace removed from both ends |
+| `[[name\|capitalize]]` *(v1.3.0+)* | First character upper-cased, the rest left alone |
+| `[[name\|replace:from:to]]` *(v1.4.0+)* | Every `from` swapped for `to`; no `to` deletes |
+| `[[name\|prefix:text]]` / `[[name\|suffix:text]]` *(v1.4.0+)* | Text put in front or after; an empty value stays empty |
+| `[[name\|max:12]]` *(v1.4.0+)* | Shortened to that many characters, ending with `…` |
+| `[[name\|map:a=1,b=2]]` *(v1.4.0+)* | Looked up in the pairs; `*=` catches the rest |
+| `[[name\|json]]` *(v1.2.0+)* | The value as its JSON text. The one step that takes a mapping or a list |
+| `[[name\|friendly_name]]` etc *(v1.1.0+)* | Asks Home Assistant. Also `area`, `device`, `attr:<name>` |
+| `[[name\|floor]]`, `[[name\|area_id]]`, `[[name\|device_id]]` *(v1.2.0+)* | The floor, and the ids behind the names |
+| `[[name\|default:Text]]` *(v1.2.0+)* | That text when nothing set the variable |
+| `[[name\|or:other]]` *(v1.2.0+)* | Another variable's value when nothing set this one |
+| `[[name\|bool]]` *(v1.12.0+)* | A real `true` or `false` as a whole value; unset is `false` |
+| `[[name\|if:other]]` / `[[name\|if:other=text]]` *(v1.12.0+)* | Kept only while `other` is a yes, or is that text; otherwise treated as unset |
 | `[[name?]]` *(v1.1.0+)* | The key is removed entirely when nothing set it, and from v1.12.0 a block it leaves empty goes too |
 | `[[!name]]` *(v1.1.0+)* | The literal text `[[name]]` |
 | `[[a.b]]` *(v1.2.0+)* | Reaches into a nested mapping, three levels deep |

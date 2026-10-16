@@ -30,6 +30,28 @@ Four tiles, two columns, from one card.
 
 ---
 
+On this page:
+
+- [Items](#items)
+- [Sharing values between copies with `variables:`](#sharing-values-between-copies-with-variables)
+- [Repeating over what Home Assistant knows](#repeating-over-what-home-assistant-knows-v110)
+- [Repeating over devices, floors and labels: `devices:`, `floors:`, `labels:`](#repeating-over-devices-floors-and-labels-devices-floors-labels-v180)
+- [Narrowing what it matches](#narrowing-what-it-matches-v120)
+- [Order, and how many: `sort:`, `reverse:`, `limit:`](#order-and-how-many-sort-reverse-limit-v120)
+- [Copies that must have a value: `require:`](#copies-that-must-have-a-value-require-v150)
+- [Different variables for one copy: `overrides:`](#different-variables-for-one-copy-overrides-v150)
+- [Repeating a fixed number of times with `range:`](#repeating-a-fixed-number-of-times-with-range-v120)
+- [When nothing matches: `empty:`](#when-nothing-matches-empty-v120)
+- [A card per area, listing what is in it](#a-card-per-area-listing-what-is-in-it-v120)
+- [One copy per group: `group_by:`](#one-copy-per-group-group_by-v180)
+- [Numbering the copies](#numbering-the-copies-v110)
+- [Leaving out a copy that has nothing to show](#leaving-out-a-copy-that-has-nothing-to-show-v110)
+- [Layout](#layout)
+- [What it needs](#what-it-needs)
+- [In the editor](#in-the-editor)
+- [When not to use it](#when-not-to-use-it)
+- [Reference](#reference)
+
 ## Items
 
 An item is a set of values for one copy. It can carry a nested mapping, and each piece of

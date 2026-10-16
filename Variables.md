@@ -22,6 +22,25 @@ variables:
 
 ---
 
+On this page:
+
+- [Writing placeholders](#writing-placeholders)
+- [Passing values](#passing-values)
+- [Default values: `default:`](#default-values-default)
+- [Defaults that reference other variables](#defaults-that-reference-other-variables)
+- [Values the template works out for itself: `let:`](#values-the-template-works-out-for-itself-let-v170)
+- [Asking for a variable in a different shape](#asking-for-a-variable-in-a-different-shape)
+- [Asking Home Assistant for a value](#asking-home-assistant-for-a-value-v110)
+- [Standing in for what nothing set: `|default:`](#standing-in-for-what-nothing-set-default-v120)
+- [Putting a mapping in on purpose](#putting-a-mapping-in-on-purpose-v120)
+- [Switching an option on and off: `bool`](#switching-an-option-on-and-off-bool-v1120)
+- [A variable the template can do without](#a-variable-the-template-can-do-without-v110)
+- [Keeping a value only while another variable says so: `if:`](#keeping-a-value-only-while-another-variable-says-so-if-v1120)
+- [Writing `[[` and meaning it](#writing--and-meaning-it-v110)
+- [Value types](#value-types)
+- [Unresolved placeholders](#unresolved-placeholders)
+- [Reference](#reference)
+
 ## Writing placeholders
 
 A placeholder is a name in double square brackets: `[[light]]`, `[[room]]`, `[[accent]]`.
@@ -784,21 +803,21 @@ reported.
 
 | Transform | Example | Result |
 | --- | --- | --- |
-| `slug` | `'light.[[r|slug]]'` with `r: Back Garden` | `light.back_garden` |
-| `upper` / `lower` | `'[[r|upper]]'` with `r: Hall` | `HALL` |
-| `title` | `'[[r|title]]'` with `r: back garden` | `Back Garden` |
-| `kebab` | `'[[r|kebab]]'` with `r: Back Garden` | `back-garden` |
-| `trim` *(v1.3.0+)* | `'[[r|trim]]'` with `r: '  Hall  '` | `Hall` |
-| `capitalize` *(v1.3.0+)* | `'[[r|capitalize]]'` with `r: hall light` | `Hall light` |
-| Chained | `'[[r|slug|upper]]'` with `r: Back Garden` | `BACK_GARDEN` |
-| Not a transform | `'[[r|shout]]'` | left as `[[r|shout]]` |
+| `slug` | `'light.[[r\|slug]]'` with `r: Back Garden` | `light.back_garden` |
+| `upper` / `lower` | `'[[r\|upper]]'` with `r: Hall` | `HALL` |
+| `title` | `'[[r\|title]]'` with `r: back garden` | `Back Garden` |
+| `kebab` | `'[[r\|kebab]]'` with `r: Back Garden` | `back-garden` |
+| `trim` *(v1.3.0+)* | `'[[r\|trim]]'` with `r: '  Hall  '` | `Hall` |
+| `capitalize` *(v1.3.0+)* | `'[[r\|capitalize]]'` with `r: hall light` | `Hall light` |
+| Chained | `'[[r\|slug\|upper]]'` with `r: Back Garden` | `BACK_GARDEN` |
+| Not a transform | `'[[r\|shout]]'` | left as `[[r\|shout]]` |
 
 | Asking Home Assistant *(v1.1.0+)* | Example | Result |
 | --- | --- | --- |
-| `friendly_name` | `'[[e|friendly_name]]'` | the entity's name |
-| `area` / `device` | `'[[e|area]]'` | the area or device name |
-| `attr:<name>` | `'[[e|attr:brightness]]'` | that attribute |
-| Nothing to give | `'[[e|area]]'` with no area | left as `[[e|area]]` |
+| `friendly_name` | `'[[e\|friendly_name]]'` | the entity's name |
+| `area` / `device` | `'[[e\|area]]'` | the area or device name |
+| `attr:<name>` | `'[[e\|attr:brightness]]'` | that attribute |
+| Nothing to give | `'[[e\|area]]'` with no area | left as `[[e\|area]]` |
 
 | Standing in *(v1.2.0+)* | Example | Result |
 | --- | --- | --- |
