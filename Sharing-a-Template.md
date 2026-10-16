@@ -86,7 +86,7 @@ The project's GitHub has a discussion category,
 [Share your templates](https://github.com/tempus2016/decluttering-card-plus/discussions/categories/share-your-templates),
 for posting templates. The bottom of the Share tab reads it.
 
-![Shared by others, with a room card picked: what it is, a link to the post, the template it brings with it, and the custom card it needs](images/share-community.png)
+![Shared by others, with a front-door template picked: what it is, a link to the post, a warning that it calls lock.unlock, reaches an outside address and embeds a web page, and the whole template open underneath](images/share-community.png)
 
 - **Nothing is fetched until you press Load shared templates.** Opening the editor, or the
   Share tab, never reaches the internet. The list is kept for six hours after that; **Check
@@ -94,9 +94,18 @@ for posting templates. The bottom of the Share tab reads it.
 - **Pick one and it says what it needs** before anything happens: the templates it carries
   with it under `includes:`, which are installed alongside it, any custom cards you need to
   install yourself, and any template it calls that it does not bring and you do not have.
-- **What it defines** opens the whole template. Nobody reviews what is posted, so read it
-  before installing — **Read the post** goes to the discussion, where the author explains it
-  and anyone who tried it may have said how it went.
+- **It says what the template would do once installed** *(v1.15.1+)*: the services it
+  calls when something on it is pressed, any address outside Home Assistant it reaches,
+  whether it embeds a web page, and whether it carries JavaScript or Jinja, which run with
+  your login. A template that does none of those shows no warning. The list is read off the
+  YAML, so it is a prompt to look, not a verdict - a lock template calls `lock.unlock`
+  because that is its job.
+- **What it defines** opens the whole template, open from the start *(v1.15.1+)*. Nobody
+  reviews what is posted, so read it before installing — **Read the post** goes to the
+  discussion, where the author explains it and anyone who tried it may have said how it went.
+- **A template it brings cannot take over one you borrow** *(v1.15.1+)*: `includes:` that
+  clash with a name from a [dashboard you borrow from](Sharing-Templates-Between-Dashboards)
+  are left out, as ones you already have here always were.
 - **Install into** and the second press work as they do for the
   [built-in examples](Visual-Editors#starting-from-something-v120): a template card on this
   view, or the dashboard's `decluttering_templates:`.
@@ -105,7 +114,8 @@ for posting templates. The bottom of the Share tab reads it.
   that you already have are left exactly as they are.
 
 A post only appears if its first YAML block is a template the Import box would accept. If it
-is not in the list, that is usually why.
+is not in the list, that is usually why. A post over 64 KB, or one whose YAML uses anchors
+and aliases to balloon when read, is left out too *(v1.15.1+)*.
 
 GitHub allows 60 requests an hour from one address without signing in, shared with anything
 else on your network that asks. If you hit that, the editor says when to try again and keeps

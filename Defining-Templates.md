@@ -145,6 +145,10 @@ decluttering_templates:
 
 - **Mappings merge key by key, child over parent**, all the way down. Lists and single
   values are the child's outright.
+- **A `null` takes the parent's key away** *(v1.15.1+)*: `images: null` in the child
+  removes `images` rather than setting it to nothing - the same rule a card's own
+  [`card:` block](Using-Templates#changing-one-card-without-a-new-template-v1120) follows, so
+  the one spelling means the one thing wherever it is written. (From discussion #193.)
 - **Declarations merge by name** — a child declaration of the same name replaces the
   parent's in place, new ones follow on after.
 - **Defaults and `let:` stack**, the child's first, so its values win.

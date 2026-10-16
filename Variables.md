@@ -141,6 +141,32 @@ default:
   - name: Sensor
 ```
 
+### Looking a value up by another variable (v1.15.1+)
+
+A placeholder can sit inside another placeholder's name. `[[colours.[[level]]]]` reads
+`level` first, then picks that key out of the `colours` mapping - which is how a template
+keeps a table of options in one place and lets each card choose a row from it:
+
+```yaml
+decluttering_templates:
+  status_tile:
+    default:
+      - colours: { error: red, warning: amber, good: green }
+      - modes:
+          live: { provider: go2rtc, link: 'http://cam/[[name]]' }
+          image: { provider: image }
+    card:
+      type: tile
+      entity: '[[entity]]'
+      color: '[[colours.[[level]]|default:grey]]'   # level: error -> red; level: meh -> grey
+      camera: '[[modes.[[mode]]]]'                 # mode: live -> the whole live mapping
+```
+
+A key the mapping does not have is an unset variable like any other: `|default:` stands in,
+`?` takes the option out, and anything else is
+[left visible](Troubleshooting#something-appears-on-the-card). A looked-up mapping goes in
+whole, with its own placeholders filled. (From discussion #192.)
+
 ### Loops
 
 A variable that refers to itself can never be resolved. Substitution gives up after **10
@@ -328,6 +354,14 @@ decluttering_templates:
 | `domain` *(v1.7.0+)* | The half before the dot — `light`, `sensor` | The entity id itself |
 | `object_id` *(v1.7.0+)* | The half after the dot | The entity id itself |
 | `labels` *(v1.7.0+)* | The labels it carries, comma separated | Its own labels, and its device's |
+
+**What Home Assistant gives back is text, never template code** *(v1.15.1+)*. A device,
+entity or attribute whose name happens to contain `[[...]]` is shown with those brackets in
+it, exactly as written: it is not read as a placeholder on the next pass, cannot take an
+optional option out, and cannot change the card. The same goes for every value a
+[`for_each_from`](Repeating-a-Template) copy is given. Attributes that carry a token -
+`access_token`, `entity_picture`, `entity_picture_local`, or any value with `token=` in it -
+are refused rather than handed out.
 
 The two `_id` ones are for building rather than showing. A name is what you put on a card;
 an id is what you put in another entity id:

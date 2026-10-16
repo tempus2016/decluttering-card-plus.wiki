@@ -43,7 +43,7 @@ you can use it.
 
 | Feature | Page |
 | --- | --- |
-| Variables, default values, and defaults that reference other variables | [Variables](Variables) |
+| Variables, default values, defaults that reference other variables, and a value looked up by another variable *(v1.15.1+)* | [Variables](Variables) |
 | Describe your variables so cards get entity pickers instead of YAML | [Describing Variables](Describing-Variables) |
 | Render one template once per item in a list, or per thing Home Assistant knows about | [Repeating a Template](Repeating-a-Template) |
 | A whole section, or a badge, per item, laid out by Home Assistant *(v1.11.0+)* | [Repeating Sections and Badges](Repeating-Sections) |
