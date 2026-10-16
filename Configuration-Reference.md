@@ -52,7 +52,7 @@ Whether written under `decluttering_templates` or as a `decluttering-template-pl
 | `badge` | mapping | one of these five | A [badge](Badges) |
 | `row` | mapping | one of these five | An Entities card [row](Rows) |
 | `element` | mapping | one of these five | A Picture Elements [element](Elements) |
-| `group` *(v1.14.0+)* | mapping with `cards:` | one of these five | Several cards laid out in the section as if written there, or several badges in a view's badges *(v1.15.0+)*. See [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) |
+| `group` *(v1.14.0+)* | mapping with `cards:` | one of these five | Several cards laid out in the section as if written there, or several badges in a view's badges *(v1.15.0+)*. `grid_options` beside `cards:` sizes the group itself *(v1.15.2+)*. See [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) |
 | `description` | string | — | What the template is for. Shown to whoever uses it. |
 | `variables` | list | — | Descriptions of the variables it takes. See [Describing Variables](Describing-Variables). |
 | `default` | list, or a mapping | — | Fallback variable values. See [Variables](Variables). |

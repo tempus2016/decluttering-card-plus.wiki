@@ -122,8 +122,9 @@ decluttering_templates:
 
 ![The same four cards as a vertical-stack and as a group: the stack puts the two sensor tiles one under another, the group puts them side by side](images/group.png)
 
-The group fills the width of its section and lays its cards out on the section's own grid,
-so a wider section gives them more room the same way it would anyway. Variables reach the
+The group fills the width of its section, unless it [says otherwise](#sizing-the-group-itself-v1152),
+and lays its cards out on the section's own grid, so a wider section gives them more room
+the same way it would anyway. Variables reach the
 cards in a group like any other content, and the group's `default:` covers the defaults for
 the whole set. `for_each` repeats the whole group, one copy under another.
 
@@ -137,6 +138,48 @@ A group with no cards at all is left in place.
 
 The same template in a view's badges is a set of badges *(v1.15.0+)* — see
 [Badges](Badges#a-set-of-badges-as-one-badge-v1150).
+
+### Sizing the group itself (v1.15.2+)
+
+`grid_options` on the `group:` sizes the group in its section, the same way it sizes any
+card. It can take variables, so a repeated group can give each copy its own width:
+
+```yaml
+decluttering_templates:
+  room_tile:
+    default:
+      - width: 6
+    group:
+      grid_options:
+        columns: '[[width]]'
+      cards:
+        - type: tile
+          entity: '[[entity]]'
+          grid_options:
+            columns: full
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: room_tile
+  for_each_from:
+    domain: light
+    overrides:
+      light.bedroom:
+        width: 12
+```
+
+![A section of light tiles from one repeated group: Bedroom takes the whole row, and Hallway, Kitchen and Living Room sit two to a row](images/group-grid-options.png)
+
+Each copy takes half the section, two to a row, and the one overridden to 12 takes the whole
+row. The `grid_options` of the cards inside the group still size them within the group.
+
+- A group used once is sized the same way: `grid_options: { columns: 6 }` makes it half the
+  section rather than all of it.
+- A `grid_options` written at the top of the template, or on the card using it, sizes the
+  whole card and is the same for every copy.
+- Copies laid out with `columns:` go in a grid card of their own, which leaves the group's
+  `grid_options` unread.
 
 ## Grid options in sections views
 
