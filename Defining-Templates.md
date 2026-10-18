@@ -66,6 +66,9 @@ decluttering_templates:
       # optional CSS
 ```
 
+A template can also carry `description:`, `category:`, `extends:`, `deprecated:`,
+`examples:` and `on_error:`, all described below or in [Using Templates](Using-Templates).
+
 If you keep your dashboard in YAML mode, this goes in your `ui-lovelace.yaml` (or whichever
 file that dashboard uses) and you can split it out with `!include`:
 
@@ -144,7 +147,8 @@ decluttering_templates:
 `dim_tile` is `room_tile` with a different default colour and one extra key on the card.
 
 - **Mappings merge key by key, child over parent**, all the way down. Lists and single
-  values are the child's outright.
+  values are the child's outright, unless the child edits the parent's list *(v2.0.0+)* -
+  see below.
 - **A `null` takes the parent's key away** *(v1.15.1+)*: `images: null` in the child
   removes `images` rather than setting it to nothing - the same rule a card's own
   [`card:` block](Using-Templates#changing-one-card-without-a-new-template-v1120) follows, so
@@ -161,6 +165,77 @@ The parent can be a template card, in `decluttering_templates:`, or
 
 A template that is only ever extended counts as used, so
 [dashboard health](Visual-Editors#dashboard-health-v160) does not call it unused.
+
+### Several parents at once (v2.0.0+)
+
+![Three tiles: tile_base on its own, then with with_toggle added in amber, then with teal added as well, which turns the colour and icon teal](images/v200-extends-several.png)
+
+*`tile_base` alone, `[tile_base, with_toggle]`, and `[tile_base, with_toggle, teal]` with
+`vertical: true`.*
+
+`extends:` also takes a list, so a template can be put together from small pieces that each
+add one thing:
+
+```yaml
+decluttering_templates:
+  tile_base:
+    card:
+      type: tile
+      entity: '[[entity]]'
+      name: '[[name]]'
+  with_toggle:
+    card:
+      color: amber
+      features:
+        - type: toggle
+  teal:
+    card:
+      color: teal
+      icon: mdi:lamp
+  toggle_tile:
+    extends: [tile_base, with_toggle]
+  lamp_tile:
+    extends: [tile_base, with_toggle, teal]
+    card:
+      vertical: true
+```
+
+The parents fold left to right, and the child goes on top of them all. In `lamp_tile` that
+is `tile_base`, then `with_toggle` over it, then `teal` over both, then the template's own
+`card:`. So a name later in the list has the last word over the ones before it: both
+`with_toggle` and `teal` set `color`, and `teal` wins because it comes later.
+
+Each parent resolves its own `extends:` first, and the usual rules hold in every one of
+them: mappings merge, a `null` takes a key away, defaults stack. If any name in the list is
+a template nobody defines, the child is left exactly as written rather than built from the
+parents that are there, because folding a missing parent in later would put it on top of
+ones written after it. Renaming a template in the editor rewrites the lists that name it,
+and [dashboard health](Visual-Editors#dashboard-health-v160) says when templates extend each
+other in a loop, naming the path round it.
+
+A child that wants one more row in an Entities card, or one item fewer, does not have to
+copy out the parent's whole list. From v2.0.0 it can edit it with `__append__`,
+`__prepend__`, `__update__` and `__remove__`:
+
+```yaml
+decluttering_templates:
+  room_list:
+    card:
+      type: entities
+      entities:
+        - entity: light.living_room
+        - entity: light.kitchen
+        - entity: light.bedroom
+  room_list_more:
+    extends: room_list
+    card:
+      entities:
+        __append__:
+          - entity: light.hallway
+```
+
+These are the same list edits a card's own `card:` block understands, described in
+[Using Templates](Using-Templates#editing-a-list-instead-of-replacing-it-v200).
 
 ### Template cards that extend another (v1.10.0+)
 
@@ -256,6 +331,106 @@ it works through any number of levels as long as each nested card asks. Two thin
 behind: the outer template's `let:` values, which are its own internals, and the dashboard's
 `decluttering_defaults`, which every card reads for itself anyway. It is off unless asked
 for, because a value handed down beats the nested template's own default for the same name.
+
+## Retiring a template: `deprecated:` (v2.0.0+)
+
+![The card editor for a card using room_tile, with a warning above the form: This template is deprecated: Use room_tile_v2, which has the toggle](images/v200-deprecated.png)
+
+*The card still renders as it always did; the note is in the editor.*
+
+When a template has been replaced but cards still use it, mark it rather than delete it:
+
+```yaml
+decluttering_templates:
+  room_tile:
+    deprecated: Use room_tile_v2, which has the toggle
+    card:
+      type: tile
+      entity: '[[entity]]'
+```
+
+`deprecated: true` works too, without a message. Nothing about the cards using it changes,
+they render exactly as before. The note goes where whoever keeps the dashboard will see it:
+
+- the browser console, once per template per page load, with the message;
+- [dashboard health](Visual-Editors#dashboard-health-v160), which lists each deprecated
+  template that is still used, the views those cards are on, any template extending it, and
+  the message;
+- the template picker, which marks it *(deprecated)* and puts it after all the others so a
+  new card is not started on it;
+- the card editor of a card using it, above the form, as in the screenshot.
+
+![Dashboard health: room_tile is deprecated (Use room_tile_v2, which has the toggle) and still used by: Deprecated (1), the template room_tile_child](images/v200-health-deprecated.png)
+
+*The same template in dashboard health, used by one card on the Deprecated view and by a
+template that extends it.*
+
+A template that `extends:` a deprecated one is not deprecated itself. It can say so for
+itself if it is.
+
+## Showing how it is used: `examples:` (v2.0.0+)
+
+`examples:` is a list of variable sets the template is meant to work with, each written the
+way a card writes its `variables:`:
+
+```yaml
+decluttering_templates:
+  climate_tile:
+    description: Temperature and humidity for one room
+    examples:
+      - room: Living Room
+        temperature: sensor.living_room_temperature
+        humidity: sensor.living_room_humidity
+      - room: Bedroom
+        temperature: sensor.bedroom_temperature
+        humidity: sensor.bedroom_humidity
+    card:
+      type: entities
+      title: '[[room]]'
+      entities:
+        - entity: '[[temperature]]'
+          name: Temperature
+        - entity: '[[humidity]]'
+          name: Humidity
+```
+
+Each entry of the list is one whole example. To write one in the list form, it is a list
+inside the list:
+
+```yaml
+examples:
+  - - room: Bedroom
+    - temperature: sensor.bedroom_temperature
+```
+
+They are used in three places. The template editor gets a *Preview with* dropdown listing
+the defaults and each example, and draws its preview with the one you pick. The pick is not
+saved, it only changes the preview:
+
+![The template editor with Preview with set to Example 2, and the preview showing the Bedroom temperature and humidity](images/v200-template-examples.png)
+
+*Preview with set to Example 2 draws the Bedroom.*
+
+The card editor offers *Start from example 1*, *2* and so on for a card that sets no
+variables yet, filling them in from that example for you to change:
+
+![The card editor for a card using climate_tile with no variables yet, offering Start from example 1 and Start from example 2](images/v200-start-from-example.png)
+
+*A card with no variables yet, offered both examples.*
+
+And [dashboard health](Visual-Editors#dashboard-health-v160) builds every example of every
+template on the dashboard and reports the ones that do not build cleanly, saying why: a
+nested template that does not exist, templates using each other in a loop, a variable left
+unset, a value its [declaration](Describing-Variables) will not take, or a template
+defining two things or none. That makes the examples a small test of the template, run
+every time you open the panel.
+
+![Dashboard health: Example 2 of door_tile does not build cleanly: Leaves [[entity]] unset, so it shows as written and a strict card refuses it](images/v200-health-examples.png)
+
+*An example that leaves out a value the template needs.*
+
+A template made with `extends:` does not take its parent's examples, since they were never
+checked against what the child builds.
 
 ## Rules
 

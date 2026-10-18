@@ -36,7 +36,10 @@ On this page:
 - [Sharing values between copies with `variables:`](#sharing-values-between-copies-with-variables)
 - [Repeating over what Home Assistant knows](#repeating-over-what-home-assistant-knows-v110)
 - [Repeating over devices, floors and labels: `devices:`, `floors:`, `labels:`](#repeating-over-devices-floors-and-labels-devices-floors-labels-v180)
+- [Repeating over the dashboard's views: `views:`](#repeating-over-the-dashboards-views-views-v200)
+- [Repeating over a list a Jinja template works out: `template:`](#repeating-over-a-list-a-jinja-template-works-out-template-v200)
 - [Narrowing what it matches](#narrowing-what-it-matches-v120)
+- [Hidden, diagnostic and config entities](#hidden-diagnostic-and-config-entities-v200)
 - [Order, and how many: `sort:`, `reverse:`, `limit:`](#order-and-how-many-sort-reverse-limit-v120)
 - [Copies that must have a value: `require:`](#copies-that-must-have-a-value-require-v150)
 - [Different variables for one copy: `overrides:`](#different-variables-for-one-copy-overrides-v150)
@@ -47,6 +50,7 @@ On this page:
 - [Numbering the copies](#numbering-the-copies-v110)
 - [Leaving out a copy that has nothing to show](#leaving-out-a-copy-that-has-nothing-to-show-v110)
 - [Layout](#layout)
+- [Long repeats: `lazy:`](#long-repeats-lazy-v200)
 - [What it needs](#what-it-needs)
 - [In the editor](#in-the-editor)
 - [When not to use it](#when-not-to-use-it)
@@ -120,6 +124,10 @@ the list is worked out again when the registry changes, not on every state chang
 A written-out `for_each` wins over `for_each_from` if a card somehow has both: it is the
 more particular of the two.
 
+An entity id written out in full under `entities:` is always kept *(v2.0.0+)*, even one
+with a state but no registry entry, like `sun.sun`. See
+[Hidden, diagnostic and config entities](#hidden-diagnostic-and-config-entities-v200).
+
 ---
 
 ## Repeating over devices, floors and labels: `devices:`, `floors:`, `labels:` (v1.8.0+)
@@ -155,6 +163,104 @@ how `with:` works.
 Home Assistant does not hand the label registry to cards the way it does the others, so the
 card fetches it once per page to show a label's name rather than its id *(v1.8.0+)*.
 
+## Repeating over the dashboard's views: `views:` (v2.0.0+)
+
+![A row of four buttons, one per view of the dashboard, matching the view tabs above them](images/v200-repeat-views.png)
+
+`views: true` makes one copy per view of the dashboard the card is on, in the dashboard's
+own order. That is the makings of a navigation bar that stays true when a view is added,
+renamed or moved:
+
+```yaml
+type: custom:decluttering-card-plus
+template: view_button
+columns: 4
+for_each_from:
+  views: true
+```
+
+```yaml
+decluttering_templates:
+  view_button:
+    card:
+      type: button
+      name: '[[name]]'
+      icon: '[[icon]]'
+      tap_action:
+        action: navigate
+        navigation_path: '[[navigation_path]]'
+```
+
+Each copy is given:
+
+| Name | Is |
+| --- | --- |
+| `name` | The view's title, or its path when it has none |
+| `path` | The view's path, or its position when it has none |
+| `navigation_path` | `/<dashboard>/<path>`, ready for a navigate action |
+| `icon` | The view's icon, empty when it has none |
+| `view_index` | Its position among all the views, counting from 0 |
+
+Subviews are left out, since they are reached from a card rather than from a bar;
+`subviews: true` brings them in. `views:` can also be a pattern or a list of them, matched
+against a view's title or path, and `exclude:` patterns match the same way. `sort:`,
+`limit:`, `offset:`, `require:` and `overrides:` (keyed by path or title) work as they do
+for any other source, except that with no `sort:` the dashboard's order is kept rather than
+sorting by name.
+
+The views come from the dashboard's configuration, so editing the dashboard rebuilds the
+card.
+
+## Repeating over a list a Jinja template works out: `template:` (v2.0.0+)
+
+![Three tiles for the lights that were on, and four markdown cards each naming a room and its temperature](images/v200-repeat-jinja.png)
+
+Some lists no filter here can describe. `template:` hands the job to Home Assistant's own
+templating and repeats over the list it renders:
+
+```yaml
+for_each_from:
+  template: >-
+    {{ states.light | selectattr('state', 'eq', 'on')
+       | map(attribute='entity_id') | list }}
+```
+
+The template is rendered **once**, when the card is built, and not again as states change.
+"The lights that are on" means the lights that were on when the dashboard was opened;
+reload it to render the list afresh. That is deliberate, since following every state change
+would rebuild the card each time, which is what this card is built to avoid. Until the
+first render arrives the card shows nothing rather than flashing its `empty:` card.
+
+What the list holds decides what each copy is given:
+
+| The list holds | Each copy gets |
+| --- | --- |
+| Entity ids, every one of them known | The same values an `entities:` sweep gives: `entity`, `name`, `domain`, `area`, `area_id` |
+| Mappings | That mapping, as its variables |
+| Anything else | The value, as `item` |
+
+```yaml
+for_each_from:
+  template: >-
+    {% set ns = namespace(rooms=[]) %}
+    {% for s in states.sensor if s.attributes.device_class == 'temperature' %}
+    {% set ns.rooms = ns.rooms + [{'name': s.name | replace(' Temperature', ''), 'temp': s.state}] %}
+    {% endfor %}{{ ns.rooms }}
+```
+
+gives each copy a `name` and a `temp`.
+
+A list of entities can still be narrowed by `domain`, `area`, `exclude` and the rest, but
+hidden and diagnostic entities are kept: the template picked them. The template's own order
+is kept unless there is a `sort:`; `limit:`, `offset:`, `reverse:`, `require:` and
+`overrides:` work as usual. A list that arrives as text, in JSON or with Python's quotes, is
+read as a list. A template that fails, or renders something that is not a list, says so in
+the browser console and repeats nothing, which shows the `empty:` card if there is one. A
+url carrying an access token, such as a camera's proxied picture, is dropped from the copies.
+
+The card editor's match preview renders the template too, and shows what it listed or why
+it listed nothing.
+
 ## Narrowing what it matches (v1.2.0+)
 
 A sweep that takes everything is rarely what you want. These narrow it, and can be combined:
@@ -167,6 +273,9 @@ A sweep that takes everything is rarely what you want. These narrow it, and can 
 | `area` | entities in an area | its name or its id |
 | `floor` | entities on a floor | its name or its id |
 | `label` | things carrying a label | its name or its id |
+| `unit` *(v2.0.0+)* | entities measured in a unit | `kWh`, `°C`, `%`, … exactly as the state reports it |
+| `state_class` *(v2.0.0+)* | entities with a state class | `measurement`, `total`, `total_increasing` |
+| `category` *(v2.0.0+)* | entities filed under a category | its name or its id |
 
 A domain on its own is usually too coarse — nobody wants motion, door and smoke sensors on
 the same card:
@@ -179,6 +288,59 @@ for_each_from:
 
 A label put on a **device** counts for all of that device's entities, which is how labels
 are normally used.
+
+### Narrowing by unit and state class (v2.0.0+)
+
+![Four temperature tiles picked by unit, and two humidity tiles picked by unit and state class](images/v200-repeat-units.png)
+
+`unit:` keeps entities whose state reports that `unit_of_measurement`, and `state_class:`
+those with that state class. Either takes a list:
+
+```yaml
+for_each_from:
+  unit: '%'
+  state_class: measurement
+```
+
+```yaml
+for_each_from:
+  unit: [kWh, Wh]
+  state_class: total_increasing     # every energy meter
+```
+
+A unit is compared exactly, case and all, because `mW` and `MW` are a milliwatt and a
+megawatt. `state_class:` takes the usual patterns. Both are read when the copies are worked
+out, not watched, since neither changes while an entity exists. They work wherever the other
+filters do: an `entities:` sweep, an area's `with:`, `group_by:` and an `exclude:` mapping.
+
+### Narrowing by category (v2.0.0+)
+
+![Three button tiles, the helpers filed under the Lighting category](images/v200-repeat-category.png)
+
+Home Assistant lets you file automations, scripts, scenes and helpers into categories on
+their settings pages. `category:` keeps what is filed under one, by its name or its id, so
+one card can carry a button per automation in your Lighting folder and keep up with the
+folder:
+
+```yaml
+type: custom:decluttering-card-plus
+template: entity_tile
+columns: 3
+for_each_from:
+  category: Lighting
+```
+
+This is Home Assistant's category on an entity, not the `category:` a template can be filed
+under in the [library](Defining-Templates#grouping-a-big-collection-category-v180).
+
+Each list has categories of its own; any of them counts, so a category called Lighting
+among the automations and one among the helpers both match. Patterns and lists work as they
+do for `label:`. Each copy is also given `category`, the name of the category it matched.
+
+Cards are not handed the categories the way they are handed areas and labels, so the card
+fetches them once per page, and only when something on the page narrows by category. Until
+they arrive a category matches nothing; the card fills in a moment later. Filing an entity
+under a category, or renaming one, reaches the card straight away.
 
 ### Leaving things out with `exclude:`
 
@@ -201,6 +363,40 @@ for_each_from:
 
 What is left out wins over what is taken in, so "all of these except those" is one line
 rather than a list of everything you did want.
+
+## Hidden, diagnostic and config entities (v2.0.0+)
+
+![Three columns: a sweep of the sun integration finds nothing, the same sweep with entity_category diagnostic finds its sensors, and sun.sun named outright is kept](images/v200-repeat-hidden.png)
+
+**This changed in v2.0.0.** A repeat over the registry (an `entities:` sweep, an area's or
+device's `with:`, `group_by:`) now leaves out the entities Home Assistant hides *and* its
+diagnostic and config entities: the signal-strength sensor, the identify button, the
+firmware switch that integrations hang off a device. Home Assistant's own automatic
+dashboards leave those out too. Before v2.0.0 only hidden entities were left out, so a sweep
+that used to show diagnostic or config entities shows fewer copies after the update.
+
+Two options bring them back:
+
+```yaml
+for_each_from:
+  integration: sun
+  entity_category: diagnostic    # or config, [diagnostic, config], or all
+  include_hidden: true           # hidden entities too
+```
+
+`entity_category:` adds those entities to the sweep alongside the ordinary ones; it does not
+narrow it to only them.
+
+An entity id written out in full under `entities:` is never dropped by either rule, because
+somebody typed that id and so wants it. That includes an entity with a state but no registry
+entry, like `sun.sun`, which a sweep never found before; those come after the registry's,
+in the order written, and the other filters still apply to them. A pattern (`sun.*`) still
+only sweeps the registry.
+
+```yaml
+for_each_from:
+  entities: [sun.sun, sensor.sun_next_dawn]   # both kept
+```
 
 ## Order, and how many: `sort:`, `reverse:`, `limit:` (v1.2.0+)
 
@@ -506,6 +702,39 @@ behave exactly like any other card in your layout — including in the
 
 ---
 
+## Long repeats: `lazy:` (v2.0.0+)
+
+![The card editor's two lazy settings: the switch to build copies as they scroll into view, and the number built at once](images/v200-repeat-lazy-editor.png)
+
+A repeat over half the house can be a hundred copies, and each one is a real card Home
+Assistant creates when the page opens, most of them far below the fold. `lazy: true` builds
+the first few straight away and the rest as they come within a few hundred pixels of the
+screen:
+
+```yaml
+type: custom:decluttering-card-plus
+template: entity_tile
+lazy: true
+lazy_eager: 4         # built at once; 6 if left out
+for_each_from:
+  domain: sensor
+```
+
+A copy that is waiting holds its place at the height of the first copy, so the page does not
+jump as they fill in, and once built it stays built. Which copies there are is still worked
+out up front; only creating the cards waits.
+
+The editor's preview and any [debug](Troubleshooting#working-out-what-a-card-actually-built-v120) setting build every copy, since both are
+there to show everything. A [group](Cards#a-set-of-cards-as-one-card-group-v1140) template is never lazy. The card editor offers
+both settings with the other repeat options.
+
+A repeat of more than 50 copies gets a note in the browser console: one that is not lazy is
+pointed at `lazy: true`, and one that already is is told the list is still a long way to
+scroll. See also
+[Troubleshooting](Troubleshooting#-is-being-repeated-50-times-on-one-card-v120).
+
+---
+
 ## What it needs
 
 A repeat only works on a template that defines a **card**. Home Assistant gives a row, a
@@ -558,6 +787,8 @@ thing that changes is what you pass in.
 | `for_each_from` *(v1.1.0+)* | mapping | What to repeat over, read from Home Assistant instead of written out |
 | `empty` *(v1.2.0+)* | card | What to render when the repeat produces no copies |
 | `gap` *(v1.2.0+)* | number | Pixels between the copies. Leave it out for Home Assistant's own spacing |
+| `lazy` *(v2.0.0+)* | boolean | Build copies only as they come near the screen |
+| `lazy_eager` *(v2.0.0+)* | number | How many copies a lazy repeat builds straight away. Defaults to 6 |
 
 ---
 

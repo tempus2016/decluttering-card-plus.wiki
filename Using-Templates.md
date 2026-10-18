@@ -16,10 +16,12 @@ That is the whole syntax. `template:` names the template, `variables:` fills in 
 | Option | Type | Required | Description |
 | --- | --- | --- | --- |
 | `type` | string | ✅ | `custom:decluttering-card-plus` |
-| `template` | string | ✅ | Name of the template to use |
+| `template` | string | ✅, unless `template_by_domain` is set | Name of the template to use. Beside `template_by_domain` it is the fallback for a domain with no entry. |
 | `variables` | list | — | Values to substitute. See [Variables](Variables). |
 | `style` | string | — | CSS to inject. See [Styling](Styling). |
 | `card` *(v1.12.0+)* | mapping | — | Laid over what the template builds. See [below](#changing-one-card-without-a-new-template-v1120). |
+| `template_by_domain` *(v2.0.0+)* | mapping | — | A template per entity domain, plus `default`. See [below](#a-template-per-domain-template_by_domain-v200). |
+| `on_error` *(v2.0.0+)* | mapping, or `hide` | — | What to show instead of the error card. See [below](#when-a-card-cannot-be-built-on_error-v200). |
 
 > **`variables` is a list of single-key mappings**, each starting with `-`:
 >
@@ -196,6 +198,146 @@ it.
 The block is named after the template's kind: `card:` for a card template, `badge:`,
 `row:` or `element:` for the others. A block that does not match, `badge:` on a card
 template say, is ignored with a warning in the console and the editor.
+
+### Editing a list instead of replacing it (v2.0.0+)
+
+A list in the `card:` block replaces the template's list outright, so adding one row to an
+Entities card used to mean copying out every row. Write a mapping of list edits in its
+place and the template's list is changed instead:
+
+```yaml
+decluttering_templates:
+  room_list:
+    card:
+      type: entities
+      title: '[[title]]'
+      entities:
+        - entity: light.living_room
+        - entity: light.kitchen
+        - entity: light.bedroom
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: room_list
+  variables:
+    - title: With list edits
+  card:
+    entities:
+      __update__:
+        0: { name: Lounge lamp, icon: 'mdi:lamp' }
+      __remove__: [1]
+      __append__:
+        - entity: sensor.living_room_temperature
+```
+
+![The template's three lights; the same list with the first renamed, the kitchen removed and a temperature added; and a child template that appends a hallway light](images/v200-list-edits.png)
+
+*Left to right: the list as the template has it, the card above, and an `extends:` child
+that appends a fourth light.*
+
+- `__append__` and `__prepend__` take a list of items to add at the end or the start.
+- `__update__` takes index-to-value pairs. A mapping merges into the item there the way the
+  rest of the block does, anything else replaces it, and `null` removes it. An index past
+  the end adds the item, and a negative index counts from the end, so `-1` is the last.
+- `__remove__` takes a list of indexes to take out.
+
+Every index means a place in the list as the template had it, so the edits do not shift
+each other: in the card above, `__remove__: [1]` is the kitchen whatever `__update__` did
+to item 0. The mapping is only read as edits when every key in it is one of the four and
+the template has a list there (or nothing). Over a mapping they are ordinary keys.
+
+The same edits work in a template that [`extends:`](Defining-Templates#a-template-built-on-another-extends-v180)
+another, on the parent's lists. (From issue #209.)
+
+## A template per domain: `template_by_domain` (v2.0.0+)
+
+`template_by_domain:` picks the template from the domain of the card's `entity` variable.
+Its point is a repeat: one card over a room's entities can give the lights a light tile and
+the sensors a graph, rather than one card per domain.
+
+```yaml
+type: custom:decluttering-card-plus
+template_by_domain:
+  light: light_tile
+  sensor: sensor_graph
+  default: plain_tile
+columns: 2
+for_each:
+  - entity: light.living_room
+  - entity: light.kitchen
+  - entity: sensor.living_room_temperature
+  - entity: sensor.kitchen_temperature
+  - entity: binary_sensor.hallway_motion
+  - entity: binary_sensor.front_door
+```
+
+![Two light tiles with toggles, two temperature graphs and two plain tiles for the binary sensors, all from one repeated card](images/v200-template-by-domain.png)
+
+*One card, six copies, three templates: each copy chose its own by its entity's domain.*
+
+Each copy chooses for itself. A domain with no entry takes `default:`, and with no
+`default:` the card's own `template:`, which can be written alongside the mapping. With
+neither, the card says which domain had nothing to use. The entity is read as the copy ends
+up with it, from the item, the card's variables, `overrides` or a default, and one built
+from other variables such as `light.[[room]]` is worked out first. The defaults read at that
+point are those of the template the card falls back on, the only one known before choosing,
+and an entity that came from there is handed on to the template picked.
+
+A card that is not repeated chooses once and is then built as if it had named that template,
+so it works for badges and rows too. A repeat can only hold cards, as before.
+[Where used](Visual-Editors) and dashboard health count the card as a use of every template
+it names, and renaming one in the editor follows into the mapping. The card editor says the
+card picks by domain and edits what the copies share; the mapping itself is changed in the
+code editor.
+
+## When a card cannot be built: `on_error` (v2.0.0+)
+
+A card that cannot be built shows Home Assistant's red error card. `on_error:` shows
+something of your choosing instead, or nothing at all. It can go on the card, or on the
+template for every card using it, and the card's wins.
+
+```yaml
+decluttering_templates:
+  weather_panel:
+    on_error:
+      type: markdown
+      content: The weather card for **[[place]]** is not installed yet.
+    card:
+      type: custom:not-a-real-weather-card
+      entity: '[[entity]]'
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: weather_panel
+  variables:
+    - place: Inverness
+- type: custom:decluttering-card-plus
+  template: weather_panel
+  on_error: hide
+  variables:
+    - place: Inverness
+```
+
+![The red error for a misspelled template name, the markdown stand-in for the missing custom card, and a section where the hidden card leaves no gap above a tile](images/v200-on-error.png)
+
+*Without `on_error`, with it on the template, and `on_error: hide`, which leaves only the
+tile written after it.*
+
+It applies when the template does not exist, templates use each other in a loop or nest too
+deep, `strict: true` refuses, the template defines two things or none, a repeat cannot be
+built, or the card it builds is a `custom:` card whose element is not defined. That last one
+is decided the way Home Assistant decides it, after waiting two seconds for the resource to
+load, and if the card turns up later it is built as meant.
+
+The value is a config of the same kind the template builds, a badge for a badge template
+and so on, or `hide`, which shows nothing and gives the place back the way a hidden card
+does. It gets the card's variables substituted, with the template's defaults when there is
+a template; when the template is the thing that is missing, only the card's own variables
+are there to use, and the stand-in is shown as a badge in a view's badges and as a card
+anywhere else. The original error still goes to the browser console, saying `on_error` was
+shown instead, and a stand-in that fails too shows the normal error.
 
 ## Using a template in a place it was not meant for
 

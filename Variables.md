@@ -29,8 +29,10 @@ On this page:
 - [Default values: `default:`](#default-values-default)
 - [Defaults that reference other variables](#defaults-that-reference-other-variables)
 - [Values the template works out for itself: `let:`](#values-the-template-works-out-for-itself-let-v170)
+- [Values worked out for a whole dashboard, view or section: `decluttering_let`](#values-worked-out-for-a-whole-dashboard-view-or-section-decluttering_let-v200)
 - [Asking for a variable in a different shape](#asking-for-a-variable-in-a-different-shape)
 - [Asking Home Assistant for a value](#asking-home-assistant-for-a-value-v110)
+- [Following an entity's state: `rebuild_on`](#following-an-entitys-state-rebuild_on-v200)
 - [Standing in for what nothing set: `|default:`](#standing-in-for-what-nothing-set-default-v120)
 - [Putting a mapping in on purpose](#putting-a-mapping-in-on-purpose-v120)
 - [Switching an option on and off: `bool`](#switching-an-option-on-and-off-bool-v1120)
@@ -137,6 +139,35 @@ only that one changes:
 The `default` values are also what the [visual editor](Visual-Editors) uses to draw its
 preview, so giving every variable a sensible default makes templates much nicer to work on.
 
+### Written as `defaults:` (v2.0.0+)
+
+The dashboard-wide key is `decluttering_defaults`, so `defaults:` on a template is an easy
+thing to write. It used to be ignored without a word, leaving the brackets on the card. Now
+both spellings mean the same thing, on a template and inside a
+[declaration](Describing-Variables):
+
+```yaml
+decluttering_templates:
+  area_sensor:
+    defaults:
+      - label: '[[area]] temperature'
+      - area: Living Room
+      - entity: sensor.living_room_temperature
+    card:
+      type: tile
+      entity: '[[entity]]'
+      name: '[[label]]'
+      icon: mdi:thermometer
+```
+
+![Two tiles from one template, one on its defaults, one with the area and entity passed](images/v200-defaults-plural.png)
+
+A template that writes both has the two lists merged, and `default:` wins a name they both
+set. In a declaration, `default:` wins too. Everything that reads a template's defaults reads
+either spelling: `extends`, `inherit_variables`, `debug`, the editors and the health panel.
+An exported template has `defaults:` folded into `default:`, so whoever imports it gets the
+values whichever version they run. (From discussion #175.)
+
 > A template can go further and **describe** each variable — a label, a helper line and a
 > Home Assistant selector — so that cards using it get a real entity picker or dropdown
 > instead of a YAML box, and so the editors can warn about variables that are missing or
@@ -224,6 +255,82 @@ One `let:` can build on another, as `motion` does above. The difference from a `
 who owns it: **a card cannot override a `let:`**. A default is a fallback the caller may
 replace, while a `let:` is template internals — passing `room_slug:` from a card changes
 nothing, which is the point of it.
+
+## Values worked out for a whole dashboard, view or section: `decluttering_let` (v2.0.0+)
+
+A `let:` lives in one template. When the same worked-out value is wanted by every template
+on a dashboard, a view or a section, write it once there instead, anywhere
+`decluttering_defaults` can go:
+
+```yaml
+decluttering_let:
+  room_slug: '[[room|slug]]'
+
+decluttering_templates:
+  room_pair:
+    card:
+      type: grid
+      columns: 2
+      square: false
+      cards:
+        - type: tile
+          entity: '[[light]]'
+          name: '[[room]]'
+          color: '[[accent]]'
+        - type: tile
+          entity: '[[temperature]]'
+          name: Temperature
+          color: '[[accent]]'
+
+views:
+  - type: sections
+    decluttering_let:
+      light: 'light.[[room_slug]]'
+      temperature: 'sensor.[[room_slug]]_temperature'
+    sections:
+      - type: grid
+        decluttering_let:
+          accent: indigo
+        cards:
+          - type: heading
+            heading: Downstairs
+          - type: custom:decluttering-card-plus
+            template: room_pair
+            variables:
+              - room: Living Room
+          - type: custom:decluttering-card-plus
+            template: room_pair
+            variables:
+              - room: Kitchen
+      - type: grid
+        decluttering_let:
+          accent: amber
+        cards:
+          - type: heading
+            heading: Upstairs
+          - type: custom:decluttering-card-plus
+            template: room_pair
+            variables:
+              - room: Bedroom
+              - accent: red        # changes nothing: the section's let wins
+```
+
+![Living room and kitchen tiles in indigo, the bedroom in amber, each with its own light and temperature](images/v200-decluttering-let.png)
+
+Each card passes only `room`. The dashboard works out the slug, the view builds the two
+entity ids from it, and the section picks the colour. The values are worked out per card,
+from that card's own variables, exactly as a template's `let:` is, and a card cannot
+override them: the bedroom passes `accent: red` and still comes out amber.
+
+When more than one level sets a name, the template's own `let:` wins, then the section's,
+then the view's, then the dashboard's. They also work inside the
+[view strategy](Repeating-Sections). `inherit_variables` does not hand them down, the same as
+`let:`; a nested card works them out again where it sits. A template borrowed from another
+dashboard gets this dashboard's `decluttering_let` first and its own dashboard's underneath.
+
+The card editor, its preview and the health panel build each card for the view and section
+it sits in, so they see these values too, rather than showing `[[light]]` or warning that it
+has no value. `debug: console` names the level each value came from. (From discussion #162.)
 
 ## Asking for a variable in a different shape
 
@@ -336,14 +443,103 @@ The same variable can be used raw and transformed in the same template.
 A transform is a way of **writing a value out**, not a way of choosing it, so a transformed
 placeholder is always text. That makes it a tool for scalars: a number transforms as its
 digits, but a mapping or a list under a transform is left unsubstituted — slugging or
-uppercasing its JSON would only garble it, so the placeholder stays visible instead.
+uppercasing its JSON would only garble it, so the placeholder stays visible instead. The
+[sums](#sums-add-sub-mul-div-mod-round-and-pad-v200) and
+[list steps](#lists-join-split-first-last-and-count-v200) below are the exceptions.
 
-> **Only those twelve are transforms**, alongside the steps covered further down (`json`,
-> `bool`, `if:`, `default:`, `or:` and the ones that ask Home Assistant). A word after the bar
+> **Only those twelve are transforms**, alongside the steps covered further down (the sums
+> and list steps, `json`, `bool`, `if:`, `exists`, `contains:`, `find:`, `default:`, `or:`
+> and the ones that ask Home Assistant). A word after the bar
 > that is none of those is not recognised, so nothing is substituted and you are left looking at `[[room|shout]]` in the
 > card. That is deliberate: a silent empty string would be far harder to spot. The same goes
 > for a chain: one unknown word in it leaves the whole placeholder alone rather than
 > applying half of it.
+
+### Sums: `add`, `sub`, `mul`, `div`, `mod`, `round` and `pad` (v2.0.0+)
+
+A placeholder can do a little arithmetic, which saves a helper entity or a Jinja template
+for something as small as placing the nth icon of a row or showing a reading to two places:
+
+```yaml
+decluttering_templates:
+  row_icon:
+    element:
+      type: state-icon
+      entity: '[[entity]]'
+      style:
+        top: 50%
+        left: '[[index|sub:1|mul:12|add:4]]%'   # 4%, 16%, 28%...
+```
+
+![A markdown card listing each sum and what it gave for index 3, reading 21.456, hour 7 and offset 2](images/v200-arithmetic.png)
+
+| Step | Does | `21.456` becomes |
+| --- | --- | --- |
+| `add:n`, `sub:n` | Adds or takes away a number | `add:1` gives `22.456` |
+| `mul:n`, `div:n` | Multiplies or divides | `mul:2` gives `42.912` |
+| `mod:n` | The remainder after dividing | `mod:5` gives `1.456` |
+| `round` | Rounds to a whole number | `21` |
+| `round:n` | Rounds to that many places, and writes them all | `round:2` gives `21.46`; `2.5` gives `2.50` |
+| `pad:n` | Writes a whole number with zeros in front, to that many digits | `7` with `pad:2` gives `07` |
+
+They chain with each other and with every other step, left to right, so
+`[[reading|mul:9|div:5|add:32|round:1]]` turns Celsius into Fahrenheit. When a chain ends in
+a sum and the placeholder is the whole value, the card gets a real number, the way `bool`
+puts in a real `true` or `false`, so `columns: '[[size|mul:3]]'` works in `grid_options`.
+Inside a longer string the number is written as text. `pad` always gives text, since the
+leading zeros are the point of it. Results are tidied to fifteen significant digits, so
+`0.1` with `add:0.2` is `0.3`.
+
+The number after the colon can come from another variable: `[[index|add:[[offset]]]]` waits
+for `offset` and then adds what it became.
+
+A value that is not a number, a decimal handed to `pad`, or an argument that cannot be used
+(`div:0`, `mod:0`, `round` beyond 15 places, a word where a number should be) leaves the
+value exactly as it was, and the browser console says why.
+
+### Lists: `join`, `split`, `first`, `last` and `count` (v2.0.0+)
+
+A list variable could only go into a card whole, or as JSON through `json`. These steps
+show it as words, pick one item out, count it, or turn comma-separated text into a real
+list:
+
+| Step | Does | `[Kitchen, Living Room, Hall]` becomes |
+| --- | --- | --- |
+| `join` | Writes the items as text, with `, ` between them | `Kitchen, Living Room, Hall` |
+| `join:<sep>` | The same with your own separator; `join:` alone runs them together | `join: / ` gives `Kitchen / Living Room / Hall` |
+| `split` | Turns text into a list, on commas | (text in, list out) |
+| `split:<sep>` | Splits on your own separator | |
+| `first`, `last` | One item | `Kitchen`, `Hall` |
+| `count` | How many | `3` |
+
+![A markdown card listing the list steps and their results, and an entities card built from comma-separated text](images/v200-list-transforms.png)
+
+Text is read as a comma-separated list wherever a list is wanted, with each item trimmed and
+empty ones dropped, so these mesh with [`labels`](#domain-object_id-and-labels-v170), which
+gives the label names joined by commas: `[[entity|labels|count]]`. A step that shapes text,
+put after `split`, shapes every item: `[[rooms|split|slug|join:,]]` turns
+`Back Garden, Front Door` into `back_garden,front_door`.
+
+`split` as the whole value puts a real list in the card, which is how a comma-separated
+string becomes an option that wants a list:
+
+```yaml
+decluttering_templates:
+  light_list:
+    default:
+      - lights: light.living_room, light.kitchen, light.bedroom
+    card:
+      type: entities
+      title: Lights
+      entities: '[[lights|split]]'
+```
+
+A `default:` or `or:` reached after a `split` is split the same way, so
+`[[rows|split|or:name]]` splits `name` when `rows` is not set, and the result is always a
+list. `count` as the whole value is a real number. It also counts a mapping's keys, and an
+unset variable, a `null` or an empty string counts as `0`, so `count` never leaves its
+placeholder showing. `join`, `first` and `last` of an empty list give the empty string, so a
+`default:` after them can stand in.
 
 ---
 
@@ -373,6 +569,14 @@ decluttering_templates:
 | `domain` *(v1.7.0+)* | The half before the dot — `light`, `sensor` | The entity id itself |
 | `object_id` *(v1.7.0+)* | The half after the dot | The entity id itself |
 | `labels` *(v1.7.0+)* | The labels it carries, comma separated | Its own labels, and its device's |
+| `icon` *(v2.0.0+)* | The icon it shows, or the empty string when it has none of its own | The icon set on it, then its state's `icon` attribute |
+| `manufacturer` *(v2.0.0+)* | Who made its device | Its device |
+| `model` *(v2.0.0+)* | Its device's model | Its device |
+| `area_icon` *(v2.0.0+)* | The icon of its area, or the empty string | Its own area, or its device's |
+| `floor_icon` *(v2.0.0+)* | The icon of that area's floor, or the empty string | The area's floor |
+| `device_class` *(v2.0.0+)* | What kind of sensor it is — `temperature`, `motion` | Its state, then its registry entry |
+| `translate` *(v2.0.0+)* | Home Assistant's own word for it, in the dashboard's language | Home Assistant's translations. See [below](#home-assistants-own-words-translate-v200) |
+| `state` *(v2.0.0+)* | Its state, for an entity the card lists in `rebuild_on` only | See [Following an entity's state](#following-an-entitys-state-rebuild_on-v200) |
 
 **What Home Assistant gives back is text, never template code** *(v1.15.1+)*. A device,
 entity or attribute whose name happens to contain `[[...]]` is shown with those brackets in
@@ -424,11 +628,123 @@ and then go looking for an entity by that name.
 > resolving state would mean rebuilding the whole card every time anything changed. What is
 > here comes from the registry, which changes about as often as the dashboard does — and a
 > template that uses it is rebuilt when it does, so a name that was not known yet when the
-> page first painted still turns up.
+> page first painted still turns up. The one way to read a state is to name the entity in
+> [`rebuild_on`](#following-an-entitys-state-rebuild_on-v200) *(v2.0.0+)*.
 
 When Home Assistant has nothing to give — an entity that does not exist, an attribute it
 does not carry, no area on it — the placeholder is left in the card and the browser console
 says which and why.
+
+### `icon`, `manufacturer`, `model`, `area_icon`, `floor_icon` and `device_class` (v2.0.0+)
+
+More of what people write into templates by hand comes straight from the registry: the icon
+an entity shows, what its device is, the icon of the room or floor it is in, and what kind
+of sensor it is.
+
+```yaml
+decluttering_templates:
+  room_tile:
+    card:
+      type: tile
+      entity: '[[entity]]'
+      icon: '[[entity|area_icon|default:mdi:home]]'
+      name: '[[entity|manufacturer]] [[entity|model]]'
+```
+
+![A markdown card listing each resolver and what it gave, with the icons drawn beside their names](images/v200-resolvers.png)
+
+`icon` is the icon chosen for the entity in Home Assistant, else the one its state carries.
+An entity with neither shows its domain's icon, which is not something to write in, so it
+gives the empty string and a `default:` can stand in. `area_icon` and `floor_icon` find the
+area the way `area` does, the entity's own or else its device's, and an area or floor with no
+icon chosen also gives the empty string. `manufacturer` and `model` are the device's.
+`device_class` reads the state first and the registry after.
+
+An entity Home Assistant does not know, one with no device, or one in no area leaves the
+placeholder visible like every other resolver here.
+
+### Home Assistant's own words: `translate` (v2.0.0+)
+
+A template that shows an integration's name or a weather attribute had to hard-code the
+English word. `translate` asks Home Assistant for its own word, in the language the
+dashboard is being shown in:
+
+```yaml
+decluttering_templates:
+  weather_line:
+    default:
+      - key: ui.card.weather.attributes.humidity
+    card:
+      type: markdown
+      content: >-
+        [[entity|domain|translate]]:
+        [[key|translate]] [[entity|attr:humidity]] %
+```
+
+![A markdown card showing light translated to Light, met to the Met.no integration's full name, and the humidity key to Humidity](images/v200-translate.png)
+
+A value with no dot in it is an integration, `light` or `met`, and gives the integration's
+name as Home Assistant's own interface shows it. A value with a dot is a whole translation
+key, such as `ui.card.weather.attributes.humidity`. Whatever Home Assistant has no
+translation for gives the value back exactly as written, never an empty string.
+
+Integration names are not always loaded on a dashboard, so the first card that translates
+asks Home Assistant for them, once per page and language, and the cards that translate are
+built again when they arrive. Change your language in your profile and they are asked for
+again in the new one. Like everything else here, the word is the one in use when the card
+was built.
+
+## Following an entity's state: `rebuild_on` (v2.0.0+)
+
+A card's configuration is built once, which is what keeps a dashboard full of these cheap,
+and it is why a placeholder cannot simply read a state: the card would have to be rebuilt on
+every state change in the house. Some cards do want to change shape with something, a layout
+picked from an `input_select` say, so a card can name the entities it follows:
+
+```yaml
+decluttering_templates:
+  layout_tile:
+    default:
+      - layout: '[[input_select.layout|state]]'
+      - looks:
+          compact: []
+          full:
+            - type: light-brightness
+    card:
+      type: tile
+      entity: '[[light]]'
+      name: '[[light|friendly_name]] ([[layout]])'
+      features: '[[looks.[[layout]]]]'
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: layout_tile
+rebuild_on: input_select.layout
+variables:
+  - light: light.kitchen
+```
+
+![The same card with the layout on compact, a plain tile, and on full, with a brightness slider](images/v200-rebuild-on.png)
+
+Pick `full` and the card builds itself again with the slider; pick `compact` and it goes.
+
+`rebuild_on:` takes one entity or a list. The card builds again whenever the state of one
+of them changes, and only then: their attributes and every other entity are ignored, and a
+burst of changes waits a quarter of a second and builds once.
+
+`|state` reads the state of those entities and no others. The placeholder can name a
+variable holding the entity id, `[[layout_entity|state]]`, or the entity itself,
+`[[input_select.layout|state]]`, which stands for itself unless a variable has that name.
+For any entity the card does not list, `|state` keeps its brackets and the console says it
+has to be in `rebuild_on`. A `default:` after it does not cover that up on purpose: a state
+read once and never again would be worse than a placeholder you can see.
+
+This is opt-in on purpose. A card without `rebuild_on` behaves exactly as it always has, and
+a card with it says in its own configuration exactly what it reacts to. The card editor's
+Result preview reads the listed states too, and the editors do not call a listed entity an
+unset variable. Anything in `rebuild_on` that is not an entity id is never followed, and the
+console says so.
 
 ---
 
@@ -609,6 +925,8 @@ holds:
 | --- | --- |
 | `[[name\|if:other]]` | `other` is a yes, read the way [`bool`](#switching-an-option-on-and-off-bool-v1120) reads it |
 | `[[name\|if:other=text]]` | `other` is exactly that text |
+| `[[name\|if:!other]]` *(v2.0.0+)* | `other` is a no, or not set |
+| `[[name\|if:other!=text]]` *(v2.0.0+)* | `other` is anything but that text, an unset `other` included |
 
 When the condition fails, the value is treated as though nothing had set it. That means
 `?` drops it, and a `default:` or `or:` after it still gets its turn:
@@ -657,6 +975,60 @@ The variable a condition reads is read as it will end up, so a `let:` value buil
 other variables is worked out first. Without `?` or a stand-in, a failed condition leaves
 the placeholder visible, and the console says it was the condition, since the variable
 itself is set.
+
+### Turned round, and three more questions: `exists`, `contains:` and `find:` (v2.0.0+)
+
+`if:` can be turned round with a `!`, as in the last two rows of the table above.
+`[[toggle|if:!compact?]]` keeps the toggle unless the card asks to be compact, and
+`[[colour|if:mode!=off|default:grey]]` keeps the colour in every mode but `off`.
+
+Three more steps ask a question about a value:
+
+| Step | Asks | Gives |
+| --- | --- | --- |
+| `exists` | Whether Home Assistant knows the entity the value names | `true` or `false` |
+| `contains:text` | Whether the text is in the value. For a list, whether one of its items is exactly that | `true` or `false` |
+| `find:text` | Where the text starts in the value, counting from 0 | a number, `-1` when it is not there |
+
+`exists` and `contains:` work like `bool`: as the whole value they put a real `true` or
+`false` in the card, and a variable nothing sets is a no. `find:` as the whole value is a real
+number. The most useful pairing is `exists` in a `let:` with `if:` reading it, which leaves out
+a sensor some rooms do not have:
+
+```yaml
+decluttering_templates:
+  room_entities:
+    let:
+      has_motion: '[[motion|exists]]'
+    card:
+      type: entities
+      title: '[[light|friendly_name]]'
+      entities:
+        - '[[light]]'
+        - '[[motion|if:has_motion?]]'
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: room_entities
+  variables:
+    - light: light.hallway
+    - motion: binary_sensor.hallway_motion
+- type: custom:decluttering-card-plus
+  template: room_entities
+  variables:
+    - light: light.bedroom
+    - motion: binary_sensor.bedroom_motion     # no such sensor
+```
+
+![A list of the new steps and their results, then a hallway card with its motion sensor and a bedroom card without one](images/v200-if-exists-contains-find.png)
+
+`contains:` on text looks for a piece of it, so `[[name|contains:door]]` is a yes for
+`Outdoor Lights`. On a list it wants a whole item: `[[tags|contains:Garden]]` is a yes for
+`[Outdoor, Garden]` and `contains:Gar` is a no. Put `split` in front to ask the same of
+comma-separated text, `[[entity|labels|split|contains:Outdoor]]`. There are no pattern
+steps: a step's argument cannot hold `|` or `]`, and a pattern from a shared template could
+hang the browser. (From issue #210.)
 
 ---
 
@@ -810,6 +1182,13 @@ reported.
 | `trim` *(v1.3.0+)* | `'[[r\|trim]]'` with `r: '  Hall  '` | `Hall` |
 | `capitalize` *(v1.3.0+)* | `'[[r\|capitalize]]'` with `r: hall light` | `Hall light` |
 | Chained | `'[[r\|slug\|upper]]'` with `r: Back Garden` | `BACK_GARDEN` |
+| Sums *(v2.0.0+)* | `'[[i\|sub:1\|mul:12\|add:4]]'` with `i: 3` | `28` (number) |
+| Rounded *(v2.0.0+)* | `'[[t\|round:1]]'` with `t: 21.456` | `21.5` |
+| Padded *(v2.0.0+)* | `'[[h\|pad:2]]'` with `h: 7` | `07` |
+| Joined *(v2.0.0+)* | `'[[l\|join]]'` with `l: [a, b]` | `a, b` |
+| Split *(v2.0.0+)* | `'[[l\|split]]'` with `l: 'a, b'` | `[a, b]` (list) |
+| One item, or how many *(v2.0.0+)* | `'[[l\|first]]'`, `'[[l\|last]]'`, `'[[l\|count]]'` | `a`, `b`, `2` |
+| Where text starts *(v2.0.0+)* | `'[[id\|find:car]]'` with `id: camera_1_car` | `9` (number) |
 | Not a transform | `'[[r\|shout]]'` | left as `[[r\|shout]]` |
 
 | Asking Home Assistant *(v1.1.0+)* | Example | Result |
@@ -817,6 +1196,12 @@ reported.
 | `friendly_name` | `'[[e\|friendly_name]]'` | the entity's name |
 | `area` / `device` | `'[[e\|area]]'` | the area or device name |
 | `attr:<name>` | `'[[e\|attr:brightness]]'` | that attribute |
+| `icon`, `area_icon`, `floor_icon` *(v2.0.0+)* | `'[[e\|area_icon]]'` | an icon name, or the empty string |
+| `manufacturer`, `model` *(v2.0.0+)* | `'[[e\|model]]'` | from the entity's device |
+| `device_class` *(v2.0.0+)* | `'[[e\|device_class]]'` | `temperature`, `motion`… |
+| `translate` *(v2.0.0+)* | `'[[e\|domain\|translate]]'` | `Light`, in the dashboard's language |
+| `state` *(v2.0.0+)* | `'[[input_select.x\|state]]'` with `rebuild_on: input_select.x` | its state; left in place for an entity not listed |
+| Does it exist *(v2.0.0+)* | `'[[e\|exists]]'` | `true` or `false` |
 | Nothing to give | `'[[e\|area]]'` with no area | left as `[[e\|area]]` |
 
 | Standing in *(v1.2.0+)* | Example | Result |
@@ -827,6 +1212,8 @@ reported.
 | A mapping as text | `'[[tap\|json]]'` | `{"action":"toggle"}` |
 | A real yes or no *(v1.12.0+)* | `hide_state: '[[c\|bool]]'` | `true` or `false`; unset is `false` |
 | Only while another says so *(v1.12.0+)* | `'[[n\|if:other]]'`, `'[[n\|if:mode=night]]'` | the value, or treated as unset |
+| Turned round *(v2.0.0+)* | `'[[n\|if:!other]]'`, `'[[n\|if:mode!=off]]'` | the value, or treated as unset |
+| Has it in *(v2.0.0+)* | `'[[n\|contains:door]]'` | `true` or `false` |
 
 | Optional and escaped *(v1.1.0+)* | Example | Result |
 | --- | --- | --- |
@@ -843,11 +1230,15 @@ reported.
 
 | Precedence | Winner |
 | --- | --- |
+| a template's `let:` vs any `decluttering_let` *(v2.0.0+)* | the `let:` |
+| a section's `decluttering_let` vs its view's, its view's vs the dashboard's *(v2.0.0+)* | the nearer one |
+| any `let:` or `decluttering_let` vs `variables` on the instance | the let |
 | `variables` on the instance vs any default | `variables` |
 | a section's `decluttering_defaults` vs its view's *(v1.10.0+)* | the section's |
 | a view's `decluttering_defaults` vs any template default *(v1.9.0+)* | the view's |
 | `default` inside a declaration vs the `default:` list | the declaration |
 | the `default:` list vs the dashboard's `decluttering_defaults` | the `default:` list |
+| `default:` vs `defaults:` on the same template *(v2.0.0+)* | `default:` |
 | Same key twice in one list | the first one |
 
 ---

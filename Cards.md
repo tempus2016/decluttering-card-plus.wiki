@@ -181,6 +181,28 @@ row. The `grid_options` of the cards inside the group still size them within the
 - Copies laid out with `columns:` go in a grid card of their own, which leaves the group's
   `grid_options` unread.
 
+## One card, a different template per domain (v2.0.0+)
+
+A repeated card over a mix of entities can give each kind its own template, the lights a
+toggle tile and the sensors a graph, with `template_by_domain:` in place of `template:`:
+
+```yaml
+type: custom:decluttering-card-plus
+template_by_domain:
+  light: light_tile
+  sensor: sensor_graph
+  default: plain_tile
+for_each_from:
+  area: Living Room
+```
+
+![Light tiles with toggles, temperature graphs and plain tiles for binary sensors, all from one repeated card](images/v200-template-by-domain.png)
+
+*Each copy picks its template by the domain of its entity.*
+
+See [Using Templates](Using-Templates#a-template-per-domain-template_by_domain-v200) for how
+the choice is made and what happens to a domain with no entry.
+
 ## Grid options in sections views
 
 A card's `grid_options` are passed through to the layout, so templated cards size
@@ -251,7 +273,13 @@ handled correctly whichever key you put it under.
 | `card:` | template | The card configuration, with `[[variables]]` |
 | `default:` | template | Fallback variable values |
 | `style:` | template | CSS to inject — see [Styling](Styling) |
+| `extends:` | template | A template, or *(v2.0.0+)* a list of them, to start from — see [Defining Templates](Defining-Templates#a-template-built-on-another-extends-v180) |
+| `deprecated:` *(v2.0.0+)* | template | `true`, or a message saying what to use instead — see [Defining Templates](Defining-Templates#retiring-a-template-deprecated-v200) |
+| `examples:` *(v2.0.0+)* | template | Variable sets the template is checked and previewed with — see [Defining Templates](Defining-Templates#showing-how-it-is-used-examples-v200) |
+| `on_error:` *(v2.0.0+)* | template or instance | A card to show, or `hide`, when building fails; the instance's wins — see [Using Templates](Using-Templates#when-a-card-cannot-be-built-on_error-v200) |
 | `template:` | instance | Name of the template |
+| `template_by_domain:` *(v2.0.0+)* | instance | A template per entity domain, plus `default:` — see [Using Templates](Using-Templates#a-template-per-domain-template_by_domain-v200) |
+| `card:` *(v1.12.0+)* | instance | Laid over what the template builds; lists can be edited with `__append__` and co *(v2.0.0+)* — see [Using Templates](Using-Templates#editing-a-list-instead-of-replacing-it-v200) |
 | `variables:` | instance | Values to substitute |
 | `style:` | instance | Extra CSS, appended after the template's |
 

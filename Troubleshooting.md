@@ -50,7 +50,9 @@ Causes, in order of likelihood:
    `|suffix:`, `|max:` and `|map:` with an argument. Anything else after the bar is not
    recognised, and nothing is substituted — one unknown word leaves the whole placeholder
    alone rather than applying half the chain. See
-   [Variables](Variables#asking-for-a-variable-in-a-different-shape).
+   [Variables](Variables#asking-for-a-variable-in-a-different-shape). From v2.0.0 the
+   template editor [says so while you write](Visual-Editors#placeholders-that-will-not-work-v200),
+   with the step you probably meant.
 
 > **Let the editor tell you.** If the template
 > [describes its variables](Describing-Variables), the card editor names the ones with no
@@ -281,6 +283,12 @@ Note that a placeholder sitting inside the value of a variable **nothing refers 
 never substituted, so it does not count as used. See
 [Describing Variables](Describing-Variables#warnings).
 
+To find every card on the dashboard doing this, open a template card's editor and look at
+**Dashboard health** on the Where used tab
+([Variables nothing reads](Visual-Editors#variables-nothing-reads-v200), v2.0.0+). If the
+name changed in the template, [Rename a variable](Visual-Editors#renaming-a-variable-v200)
+changes it in the cards too.
+
 ---
 
 ## The tab stops responding when a dashboard loads (v1.2.0+)
@@ -411,6 +419,43 @@ error - is left as written and listed underneath, after a few seconds.
 `debug: true` and `debug: yaml` log too, on top of showing what was built on the card.
 Nothing inside a card showing its debug view is built, so those log only the one level.
 
+### To send to someone else: `debug: report` (v2.0.0+)
+
+The console entries read well in the developer tools and badly anywhere else, so asking for
+help used to mean screenshots of collapsed objects. `debug: report` leaves the card looking
+as it should, logs the same as `debug: console`, and adds a panel underneath holding all of it
+as one Markdown text, with **Copy** and **Download** buttons, ready to paste into an issue or
+a forum post:
+
+```yaml
+type: custom:decluttering-card-plus
+template: door_camera
+variables:
+  - light: light.hallway
+  - title: Front door
+  - snapshot_url: http://admin:hunter22@192.168.1.40/snapshot.jpg?token=9f8e7d6c5b4a
+  - stream_url: https://my-house.duckdns.org:8443/front
+debug: report
+```
+
+![A card with its debug report underneath: Copy and Download, and the variables table with the address and token replaced](images/v200-debug-report.png)
+
+*The camera address keeps its shape, but the password, IP address and token are replaced.*
+
+It starts with the versions of the card, Home Assistant and your browser, then each template
+as written, then every build with its variables, placeholders, warnings and result, the cards
+inside it included. If `strict:` refuses the card, the reason comes first. **Show the report**
+opens the text on the card. Put it on the outermost card: a card inside it is in its report
+already.
+
+Passwords, tokens, IP addresses, email addresses and hosts that could be recognised are
+replaced before the text is shown: the value of any variable named like a secret
+(`password`, `api_token`, `client_secret`, `webhook_id` and the like) wherever it turns up,
+secret-looking keys in the configs, credentials and hosts in URLs, and the common token
+formats. It cannot know every shape a secret takes, and entity ids, names and everything else
+are left as they are, because they are usually what the problem is about, so read it through
+before you post it.
+
 ## Making the warnings stop a card instead (v1.2.0+)
 
 Nothing here normally stops a card rendering — a template can be edited after the cards
@@ -440,5 +485,6 @@ with:
 
 - your template definition and the card that uses it,
 - what you expected and what you got,
-- anything from the browser console (<kbd>F12</kbd>),
+- anything from the browser console (<kbd>F12</kbd>), or better, the card's
+  [`debug: report`](#to-send-to-someone-else-debug-report-v200),
 - your Home Assistant version and how you installed the card.

@@ -26,6 +26,30 @@ Underneath is a **live preview**, outlined in blue and labelled with the templat
 rendered from the defaults. Give every variable a default and the preview shows you what
 you are building as you type.
 
+#### Placeholders that will not work (v2.0.0+)
+
+![Warnings under the Settings form: an unknown step with a suggestion, an or: after a default:, an unclosed bracket, and names nothing declares](images/v200-lint.png)
+
+*`hall_tile` has a mistyped step, an `or:` that never runs, an unclosed bracket and a mistyped `if:` name.*
+
+A wrong placeholder is never an error. The card renders, the brackets stay visible, and the
+console mentions it once the card is on a dashboard. So the Settings tab lists the mistakes
+under the form while you write, worked out again on every edit:
+
+- a `[[` that is never closed, or a `]]` that closes nothing
+- a step the card does not know, such as `[[room|slgu]]`, with the step it was probably meant
+  to be (`slug`; `defualt:Hall` is `default:Hall`)
+- an `or:` or a second `default:` after a `default:` with text in it, which never gets a turn
+- an `if:` or `or:` naming a variable the template never declares, defaults, works out in
+  `let:` or reads anywhere else, with a did-you-mean from the names it does have
+- as information, the variables read but neither declared nor defaulted, which every card
+  then has to set
+
+Each says where it is, as a path like `card.entities[0].name`. Only the parts that get
+substituted are read, so a description mentioning `[[name]]` is left alone, and names the
+template gets from a parent it `extends` or from `decluttering_defaults` count as known.
+They are warnings only and never stop a save.
+
 ### Card
 
 When the type is **Card**, a second tab gives you Home Assistant's own card editor for the
@@ -144,6 +168,18 @@ them turns into before saving anything.
 It is a preview of the built card's YAML, not a rendered card, and it disappears if the
 template is not used anywhere or the edit in hand cannot be built.
 
+#### As a line diff (v2.0.0+)
+
+![The panel showing the first card's YAML as a diff: the name line changed, a feature and an icon added](images/v200-impact-diff.png)
+
+*The edit renamed the tile and added a feature and an icon; the rest of the card is unchanged.*
+
+The card is built twice, from the template as the dashboard has it saved and again with the
+edits in the editor, and the two are shown as a diff: removed lines on red, added lines on
+green, and long unchanged stretches folded into an "unchanged lines" marker. Both builds take
+in a parent template and the dashboard's shared values. The whole before and after are still
+there under **Before and after in full**.
+
 ### Dashboard health (v1.6.0+)
 
 ![The health panel listing a missing template, an unset variable and an unused template](images/editor-health.png)
@@ -159,11 +195,139 @@ When there is nothing to report it says so. The sweep is cheap, so it simply run
 than asking to be turned on. It looks at this dashboard only, and it never changes anything
 — an unused template is a fact, not a recommendation to delete it.
 
+#### Variables nothing reads (v2.0.0+)
+
+![The health panel saying one card passes "rooom", which the template never reads, and suggesting "room"](images/v200-health-unread.png)
+
+*One card on Rooms passes `rooom`, so the template uses its default room name.*
+
+A card can pass a variable its template has no use for: a typo like `entitiy:`, a name the
+template has since renamed, something copied from a card using another template. Nothing
+breaks, the template falls back on its default, and the card looks almost right. The panel
+lists them, grouped by view, template and name so a hundred copies of one mistake are one
+line, with a did-you-mean from the template's own names.
+
+A name counts as read when the template declares it, defaults it, or a placeholder anywhere
+in it reads it, including through `or:`, `if:`, a lookup, and the card's own `on_error:`
+card. The card's `variables:`, each `for_each` item and each `for_each_from` override are
+checked. A name the template works out in `let:` is reported, because `let:` wins and the
+card's value is ignored. A card using a borrowed template is checked once that template has
+been fetched.
+
+#### Slowest builds (v2.0.0+)
+
+![Slowest builds: most time altogether, the slowest single build, and the biggest repeats](images/v200-health-timings.png)
+
+*Four builds of `room_tile` on this visit, the biggest a repeat of five copies.*
+
+Under the findings, the panel lists where the page has spent its time filling in templates:
+the templates with the most time altogether, with their build count and slowest build, the
+slowest single builds, and the biggest repeats by copies. A card with a
+[`name:`](Troubleshooting#telling-cards-apart-name-v1140) is shown by it.
+
+It covers the last 500 builds since the page was loaded and is kept for this visit only;
+nothing is stored. Use it to find which of forty cards is the heavy one before reaching for
+`debug: console`.
+
 ### Renaming a template (v1.1.0+)
 
 Renaming a template on the Settings tab offers to rename every use of it on the dashboard
 at the same time, so a rename does not leave a trail of cards pointing at a name that no
 longer exists.
+
+### Renaming a variable (v2.0.0+)
+
+![Rename a variable: the counts across dashboards and the diff of the template, waiting for a second press](images/v200-rename-variable.png)
+
+*The first press: three cards here and three on a dashboard that borrows the template, and the template's own diff.*
+
+A variable's name is written in the template and again in every card that uses it, so
+renaming it in the template alone leaves those cards passing a value nothing reads.
+**Rename a variable** on the Where used tab changes it everywhere at once. Pick the variable,
+type the new name, and press **Rename variable**. The first press counts what it would change
+and shows the diff of this template; the second saves.
+
+It rewrites every placeholder reading the variable, its declaration, its `default:` and
+`let:` entries, every template built on this one with `extends:`, and every card using any
+of them: their `variables:`, `for_each` items, `for_each_from` overrides and `name:`. Cards
+on other dashboards are reached too, where they borrow this template through
+`decluttering_templates_from` or from the
+[library dashboard](Sharing-Templates-Between-Dashboards#a-library-every-dashboard-gets-decluttering-templates-v1130),
+as long as they have no template of that name of their own.
+
+The new name can use letters, digits, `_` and `-`, and must not already be a variable of any
+template the rename reaches. A card already passing the new name, which nothing read, loses
+that entry rather than keeping two. A nested card with `inherit_variables: true` inside
+another template, `decluttering_defaults` and strategy repeats are not changed, since they
+belong to every template. The whole rename can be [undone](#undoing-the-last-rewrite-v200)
+as one step.
+
+### Similar cards (v2.0.0+)
+
+![Similar cards: three tiles that differ in entity and name, with the template it would make and what the first card becomes](images/v200-similar.png)
+
+*Three temperature tiles differing only in entity and name, offered as one template.*
+
+The dashboards that most need templates are the ones with thirty copy-pasted tiles. The
+**Similar cards** panel on the Where used tab finds them: sets of two or more plain cards
+with the same type and the same structure that differ only in their values, saying where
+they differ and which cards they are.
+
+**Make a template** turns a set into one. The first card becomes a template with a variable
+in each place the cards differ, it is added under `decluttering_templates`, and every card in
+the set is replaced where it stands by a decluttering card passing its own values. The first
+press shows the template and what the first card becomes; the second saves.
+
+Variables are named after the key the value sits under, such as `entity` or `name`, and the
+template name offered says what it is, such as `light_tile_card`. Where a card sits
+(`grid_options`, `visibility`, `view_layout`) stays on the card that replaces it. A set
+differing in more than eight places is not offered, nor are exact copies or cards inside a
+template.
+
+### Finding cards that pass a value (v2.0.0+)
+
+![Find cards using a value: two cards passing light.landing, then the one template with it written in](images/v200-search.png)
+
+*`light.landing` is passed by a card here and one on a borrowing dashboard, and written straight into one template.*
+
+"Which cards show `light.kitchen`?" is the question a renamed entity or a replaced bulb asks,
+and Home Assistant's own search cannot answer it when the entity is a value passed to a
+template. **Find cards using a value** on the Where used tab reads every dashboard when you
+press **Search**, and only then.
+
+It lists every decluttering card with the value in its variables, its `for_each` items, its
+`for_each_from` overrides or its own `card:` block, with the dashboard, a link to the view,
+the template and the variable. Templates with the value written straight in are listed
+separately, with where inside the template. The match is any part of the value, ignoring
+case, and the first fifty of each are shown.
+
+### Undoing the last rewrite (v2.0.0+)
+
+![The toast after a rewrite, offering Undo](images/v200-undo-toast.png)
+
+*The toast after making a template from similar cards.*
+
+Several tools here save the dashboard straight away, because the cards they change are not
+the one open in the dialog: renaming a template or a variable, replacing a card with a
+template, making a template from similar cards, giving each copy its own section, installing
+from the library or shared templates, updating a shared template, importing, duplicating, and
+moving off the original card's names. Each now keeps the dashboards as they were, and a toast offers
+**Undo** straight away.
+
+![The health panel's Undo button for the last change](images/v200-undo.png)
+
+*The same undo, kept in the health panel.*
+
+The Dashboard health panel keeps an **Undo** button for as long as there is something to
+undo. Only the last operation is kept, for this browser tab; it is a way out of a mistake just
+made, not a history.
+
+![The warning when the dashboard has been saved since, with Undo anyway](images/v200-undo-changed.png)
+
+*The dashboard was saved in another tab since, so undo asks first.*
+
+If a dashboard has been saved since, in another tab, from the edit dialog or by hand, undoing
+would lose that too, so nothing is written until you press **Undo anyway**.
 
 ### Share (v1.1.0+)
 

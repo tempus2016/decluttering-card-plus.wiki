@@ -78,6 +78,21 @@ Paste what you were given into the Import box and press **Import**.
 If the paste is not a template at all, or is not valid YAML, the editor says that instead of
 importing anything.
 
+### A paste is checked like a shared post (v2.0.0+)
+
+![The Import box with a pasted garage template, warning that it calls cover.open_cover, and an Import anyway button](images/v200-import-risks.png)
+
+*A pasted template that opens the garage when pressed: the first press says so, the second imports it.*
+
+A template pasted into the Import box gets the same scan as
+[one picked from the shared list](#templates-other-people-have-shared-v1150): the services it
+calls when pressed, addresses outside Home Assistant, embedded web pages, JavaScript or Jinja.
+When it finds anything, the first press of **Import** lists it, beside any name clash, and
+**Import anyway** goes ahead. A paste with nothing to warn about is still one press.
+
+A `source:` line in a paste, saying which shared post it came from, is taken off before
+anything is kept, so a pasted template cannot claim a post it was never installed from.
+
 ---
 
 ## Templates other people have shared (v1.15.0+)
@@ -93,7 +108,8 @@ for posting templates. The bottom of the Share tab reads it.
   for new ones** asks again.
 - **Pick one and it says what it needs** before anything happens: the templates it carries
   with it under `includes:`, which are installed alongside it, any custom cards you need to
-  install yourself, and any template it calls that it does not bring and you do not have.
+  install yourself *(from v2.0.0 only the ones you do not have, see below)*, and any template
+  it calls that it does not bring and you do not have.
 - **It says what the template would do once installed** *(v1.15.1+)*: the services it
   calls when something on it is pressed, any address outside Home Assistant it reaches,
   whether it embeds a web page, and whether it carries JavaScript or Jinja, which run with
@@ -121,6 +137,39 @@ GitHub allows 60 requests an hour from one address without signing in, shared wi
 else on your network that asks. If you hit that, the editor says when to try again and keeps
 showing the list it last fetched.
 
+### Custom cards you do not have (v2.0.0+)
+
+![A shared graph template warning that it needs mini-graph-card, which isn't installed](images/v200-shared-missing-card.png)
+
+*This shared graph needs mini-graph-card, which this browser does not have.*
+
+Before installing from the shared list or the built-in examples, the custom cards a template
+is built from that this browser has no card for are named in a warning. It never blocks the
+install, since installing may be the first step of setting that card up, but cards using the
+template show an error until the custom card is installed.
+
+### Checking for updates (v2.0.0+)
+
+![Installed from shared templates: front_door has an update, with the diff of what would change and a warning that the new version calls lock.unlock](images/v200-shared-update.png)
+
+*The post was edited after `front_door` was installed, and the new version unlocks the door on a tap.*
+
+A template installed from a post remembers where it came from, under `source:`: the
+discussion, when the post was last edited, the template's name in the post and who posted
+it. Substitution never reads it. The Share tab lists the templates on this dashboard
+installed that way, under **Installed from shared templates**.
+
+**Check for updates** asks GitHub, only when pressed, and marks each one **Up to date**,
+**Update available** or **No longer in the shared list**. It compares when the post was last
+edited, not the content, so a template you changed after installing is not mistaken for a new
+version. A post now under a different account is reported as such and offers no update.
+
+An available update shows what would change as a diff, and the same warnings an install
+gets, narrowed to what is new against your copy when anything is. **Update**, pressed twice,
+replaces the template wherever it is defined. The cards using it are not touched, and any
+change you made to the template itself is lost. It can be
+[undone](Visual-Editors#undoing-the-last-rewrite-v200) like any other rewrite.
+
 ---
 
 ## Posting yours for everyone (v1.15.0+)
@@ -144,7 +193,7 @@ their list refreshes.
 | The template's `type`, name, `default` values and content | Entities it points at — the recipient's `light.kitchen` is not yours |
 | Its `style` block | Custom cards it uses — they install those themselves |
 | The templates it calls, under `includes:` *(v1.6.0+)* | Anything it calls that could not be found — named in a comment instead |
-| A note naming custom cards it needs | |
+| A note naming custom cards it needs | Which shared post it was installed from, its `source:` *(v2.0.0+)* |
 
 ---
 

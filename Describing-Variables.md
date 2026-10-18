@@ -44,7 +44,8 @@ card:
 | `label` | string | — | What the editor calls it. Defaults to the name |
 | `description` | string | — | Helper text under the control |
 | `selector` | mapping | — | Any [Home Assistant selector](https://www.home-assistant.io/docs/blueprint/selectors/). Defaults to a plain text box |
-| `default` | any | — | The value to use when a card does not set one |
+| `type` *(v2.0.0+)* | string | — | A shorter way to ask for a control: `entity`, `number`, `boolean`, `icon`, `color`, `text` or `select`. See [Saying what kind of value it takes](#saying-what-kind-of-value-it-takes-type-v200) |
+| `default` | any | — | The value to use when a card does not set one. `defaults` *(v2.0.0+)* means the same |
 | `required` *(v1.1.0+)* | boolean | — | Whether the template is unusable without it. See [Insisting on a value](#insisting-on-a-value-v110) |
 
 `description:` on the **template itself** is shown above the controls, so whoever uses it
@@ -124,6 +125,67 @@ the card editor, instead of a text box that warns after the fact. A `selector:` 
 still wins. Values are compared as text, so `allowed: [1, 2]` accepts the `2` a dropdown
 hands back.
 
+## Saying what kind of value it takes: `type:` (v2.0.0+)
+
+Spelling out a Home Assistant selector is more than most variables need. A declaration can
+say `type:` instead, and the card editor offers the matching control:
+
+```yaml
+variables:
+  - name: light
+    label: Light
+    type: entity
+    domain: light
+  - name: columns
+    label: Width
+    type: number
+    min: 3
+    max: 12
+    step: 3
+    unit: columns
+  - name: compact
+    label: Compact
+    type: boolean
+  - name: icon
+    label: Icon
+    type: icon
+  - name: accent
+    label: Colour
+    type: color
+  - name: note
+    label: Note
+    type: text
+    multiline: true
+```
+
+![A warning that compact is not yes or no, above an entity picker, a slider, a switch, an icon picker, a colour picker and a text box](images/v200-typed-declarations.png)
+
+| `type:` | Control | Also takes |
+| --- | --- | --- |
+| `entity` | An entity picker | `domain:` and `device_class:`, each one or a list, to narrow it |
+| `number` | A slider when both ends are given, a number box otherwise | `min:`, `max:`, `step:`, `unit:` |
+| `boolean` | A switch | |
+| `icon` | An icon picker | |
+| `color` | Home Assistant's named colours, `red`, `amber`, `primary`…, which is what a tile's `color:` takes | |
+| `text` | A text box | `multiline: true` for a big one |
+| `select` | A dropdown of the `allowed:` values | `allowed:` |
+
+A `selector:` of your own still wins over `type:`, as it does over `allowed:`. A type the card
+does not know falls back to the control it would have had anyway, and the console says so
+once.
+
+The card editor also checks a card's values against their type, the way it checks
+[`pattern:` and `allowed:`](#checking-the-value-pattern-and-allowed-v180), warning without
+blocking: an entity outside its domains or with the wrong device class (when Home Assistant
+knows the entity), a number that is not one or is out of range, an icon not written like
+`mdi:name`, and a boolean that is not one of the words [`bool`](Variables#switching-an-option-on-and-off-bool-v1120)
+reads, `yes`/`no`, `true`/`false`, `on`/`off`, `1`/`0`. A value still holding a placeholder is
+left alone.
+
+A typed boolean holding some other word, `maybe` above, shows its switch off, the way `bool`
+would read it, alongside the warning. The word itself is kept when you edit another field;
+only moving the switch replaces it with a real `true` or `false`.
+
 ## Declarations shared by many templates: `decluttering_variables` (v1.13.0+)
 
 A variable used by several templates, a light or a colour, needs the same label, selector
@@ -198,8 +260,12 @@ Six places can supply a value. They are tried in this order:
 | 2 | the section's `decluttering_defaults` *(v1.10.0+)* | the four below |
 | 3 | the view's `decluttering_defaults` *(v1.9.0+)* | the three below |
 | 4 | `default:` inside a declaration | the `default:` list |
-| 5 | `default:` on the template | the dashboard's |
+| 5 | `default:` (or `defaults:` *(v2.0.0+)*) on the template | the dashboard's |
 | 6 | the dashboard's `decluttering_defaults` | — |
+
+A `let:` or a [`decluttering_let`](Variables#values-worked-out-for-a-whole-dashboard-view-or-section-decluttering_let-v200)
+*(v2.0.0+)* is not in this list: it is worked out from the card's values rather than supplied, and nothing
+here overrides it.
 
 The section, view and dashboard values are covered in
 [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards#defaults-for-one-view-v180).

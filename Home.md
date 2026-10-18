@@ -48,6 +48,9 @@ you can use it.
 | Render one template once per item in a list, or per thing Home Assistant knows about | [Repeating a Template](Repeating-a-Template) |
 | A whole section, or a badge, per item, laid out by Home Assistant *(v1.11.0+)* | [Repeating Sections and Badges](Repeating-Sections) |
 | Ask Home Assistant what an entity is called, and leave out what nothing sets *(v1.1.0+)* | [Variables](Variables) |
+| Sums, list steps, more answers from Home Assistant, translated words, and a card that follows an entity's state when you ask it to *(v2.0.0+)* | [Variables](Variables) |
+| Templates that pick themselves by entity domain, extend several parents, edit a parent's lists, retire with `deprecated:`, carry `examples:`, and show an `on_error:` card instead of an error *(v2.0.0+)* | [Using Templates](Using-Templates) |
+| A whole view per room, floor or anything, from a dashboard strategy, and repeats over the dashboard's views or a Jinja list *(v2.0.0+)* | [Repeating Sections and Badges](Repeating-Sections#a-view-per-item-the-dashboard-strategy-v200) |
 | Share one template library, and the values every template falls back on, across dashboards | [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards) |
 | Send a template to someone else, and import theirs | [Sharing a Template](Sharing-a-Template) |
 | Browse and install templates other people have posted on GitHub *(v1.15.0+)* | [Sharing a Template](Sharing-a-Template#templates-other-people-have-shared-v1150) |
@@ -55,6 +58,8 @@ you can use it.
 | Show and hide templated cards with `visibility` conditions | [Visibility](Visibility) |
 | Inject CSS, with variables substituted into it | [Styling](Styling) |
 | Point-and-click editors, including what a card actually builds *(v1.1.0+)* | [Visual Editors](Visual-Editors) |
+| Tidy a dashboard: find copy-pasted cards and make them one template, rename a variable everywhere, search every dashboard for a value, and undo the last rewrite *(v2.0.0+)* | [Visual Editors](Visual-Editors#similar-cards-v200) |
+| Write out how a card was built, secrets taken out, ready to paste into an issue *(v2.0.0+)* | [Troubleshooting](Troubleshooting#to-send-to-someone-else-debug-report-v200) |
 | Everything in your own language — Dutch, English, French, German, Portuguese and Spanish so far *(v1.2.0+)* | [Translations](Translations) |
 | Every option in one table | [Configuration Reference](Configuration-Reference) |
 | Worked, copy-paste examples | [Recipes](Recipes) |

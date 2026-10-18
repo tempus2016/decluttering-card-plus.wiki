@@ -73,6 +73,12 @@ write it, or a repeat:
 | `variables` | Values every copy of this entry gets. A copy's own values win |
 | `empty` | A section or badge to show instead when the repeat matches nothing |
 
+A `for_each_from` here also takes the v2.0.0 sources and filters: a
+[Jinja list](Repeating-a-Template#repeating-over-a-list-a-jinja-template-works-out-template-v200),
+the [dashboard's views](Repeating-a-Template#repeating-over-the-dashboards-views-views-v200),
+[`category:`](Repeating-a-Template#narrowing-by-category-v200), `unit:` and `state_class:`.
+A Jinja list is rendered once each time the view is written out.
+
 An entry without `for_each` or `for_each_from` goes through exactly as written, so ordinary
 sections and badges sit among the repeated ones in the order you list them.
 
@@ -107,6 +113,85 @@ strategy:
 Any other key in the strategy (`max_columns`, `dense_section_placement`, `background`,
 `top_margin`) is passed through to the view. Asking for `sections:` makes it a sections view
 unless the strategy says otherwise.
+
+---
+
+## A view per item: the dashboard strategy (v2.0.0+)
+
+![A dashboard whose tabs are Home and one view per room, with the Kitchen view showing that room's tiles](images/v200-strategy-dashboard.png)
+
+The view strategy writes one view. The same strategy written on the **dashboard** writes the
+whole dashboard, and its `views:` can repeat: one view per item, the way the view strategy
+repeats sections. A dashboard of rooms is the same view over and over with a different area
+in it, and now it is written once.
+
+On a dashboard of your own, open the pencil, then **⋮ → Raw configuration editor**, and replace
+what is there with a strategy:
+
+```yaml
+strategy:
+  type: custom:decluttering-card-plus
+  decluttering_templates:
+    entity_tile:
+      card:
+        type: tile
+        entity: '[[entity]]'
+  views:
+    - title: Home
+      path: home
+      type: sections
+      sections: ...                    # an ordinary view, passed through as written
+    - for_each_from:
+        areas: true
+        with:
+          domain: light
+      view:
+        title: '[[area]]'
+        path: '[[area_id]]'
+        type: sections
+        sections:
+          - type: grid
+            cards:
+              - type: heading
+                heading: '[[area]]'
+              - type: custom:decluttering-card-plus
+                template: entity_tile
+                for_each_from:
+                  area: '[[area_id]]'
+```
+
+A repeat entry in `views:` takes the same keys as a repeated section, with `view:` in place
+of `section:`:
+
+| Key | Description |
+| --- | --- |
+| `for_each` / `for_each_from` | What to repeat over, as for a section, including categories and Jinja lists (but not `views:`, which would be the dashboard repeating over itself) |
+| `view` | What each copy is, with `[[placeholders]]` filled from that copy's values |
+| `variables` | Values every copy of this entry gets |
+| `empty` | A view to show instead when the repeat matches nothing |
+
+`variables:` at the top of the strategy go to every repeated view.
+
+Home Assistant only ever sees the dashboard this writes, so the cards in it look for their
+templates there. `decluttering_templates`, `decluttering_defaults`,
+`decluttering_variables`, `decluttering_templates_from`, and anything else the strategy
+holds besides `type`, `variables` and `views`, are copied to the written dashboard's root.
+A [library dashboard](Sharing-Templates-Between-Dashboards) is borrowed from as usual.
+
+A view's path is part of its address, so a filled-in path is made fit for one: "Living Room"
+becomes `living-room`, a path that comes out the same as another gets `-2` on the end, and a
+path of only digits gets `view-` in front, since Home Assistant would read a number as a
+view's position. A path you write by hand on an ordinary view is kept as written, and a
+generated one makes way for it.
+
+A repeated view can carry a view strategy of its own. What that inner strategy repeats over
+is filled in from the outer copy, so a view per area can repeat a section per light in that
+area with `area: '[[area_id]]'`; what it repeats is left for its own items to fill.
+
+The dashboard is written out again when the entity, device, area or floor registry changes,
+like a generated view. To change the strategy itself, edit the dashboard's raw
+configuration. If Home Assistant offers to take control of the dashboard, saying yes swaps
+the strategy for the views it last wrote, and those stop following the registry.
 
 ---
 
@@ -145,6 +230,7 @@ it.
 | Copies side by side inside one card or section | [`for_each`](Repeating-a-Template) on the card, with `min_column_width` so it narrows on a phone |
 | A heading, a background or a reflowing block per copy | A repeated section, here |
 | A badge per person, per light, per anything | A repeated badge, here. A badge template on its own cannot repeat |
+| A whole view per room, per floor, per anything | The [dashboard strategy](#a-view-per-item-the-dashboard-strategy-v200) |
 
 ---
 
