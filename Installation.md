@@ -13,11 +13,8 @@ You do **not** need `card-mod`, `lovelace-card-templater` or any other helper �
 
 1. Open **HACS** in the Home Assistant sidebar.
 2. Search for **Decluttering Card Plus**.
-3. If it is not listed, add this repository as a custom repository:
-   **⋮ → Custom repositories**, URL `https://github.com/tempus2016/decluttering-card-plus`,
-   type **Dashboard**.
-4. Click **Download**.
-5. Reload your browser with a hard refresh (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>,
+3. Click **Download**.
+4. Reload your browser with a hard refresh (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>,
    or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> on a Mac).
 
 HACS registers the dashboard resource for you.
