@@ -438,15 +438,27 @@ variables:
 debug: report
 ```
 
-![A card with its debug report underneath: Copy and Download, and the variables table with the address and token replaced](images/v200-debug-report.png)
+It starts with the versions of the card, Home Assistant and your browser, then what the card
+ended up as, then each build folded away under its own heading, with the template as written,
+its variables, placeholders, warnings and result, the cards inside it included. If `strict:`
+refuses the card, the reason comes first. Put it on the outermost card: a card inside it is in
+its report already.
 
-*The camera address keeps its shape, but the password, IP address and token are replaced.*
+#### Reading it on the card (v2.1.0+)
 
-It starts with the versions of the card, Home Assistant and your browser, then each template
-as written, then every build with its variables, placeholders, warnings and result, the cards
-inside it included. If `strict:` refuses the card, the reason comes first. **Show the report**
-opens the text on the card. Put it on the outermost card: a card inside it is in its report
-already.
+![The debug report opened on the card, formatted: the versions table, then the card as built](images/v210-debug-report.png)
+
+*The camera card above, with Show the report opened.*
+
+**Show the report** opens it on the card formatted, the way GitHub shows it once it is pasted
+into an issue: the versions as a table, and the card as built straight under them, open. Each
+build after that is folded, so the report stays short until you want the detail; click one to
+open it. **Show the Markdown** switches to the text that Copy and Download give you, and
+**Show it formatted** switches back.
+
+Before v2.1.0 the report started with each template as written and the end result was at the
+bottom. Now the first thing anyone reading it sees is the card that was actually built, which
+is usually what the question is about.
 
 Passwords, tokens, IP addresses, email addresses and hosts that could be recognised are
 replaced before the text is shown: the value of any variable named like a secret
@@ -455,6 +467,38 @@ secret-looking keys in the configs, credentials and hosts in URLs, and the commo
 formats. It cannot know every shape a secret takes, and entity ids, names and everything else
 are left as they are, because they are usually what the problem is about, so read it through
 before you post it.
+
+#### What was taken out (v2.1.0+)
+
+![The end of the card as built, with <redacted-host> and <redacted-credentials>@<redacted-ip> in the URLs, and the build below it folded](images/v210-debug-report-folded.png)
+
+*The as-built card, with the address and the stream's host taken out, and the build folded under it.*
+
+Each value that is taken out is marked with what it was, so the report still makes sense to
+whoever reads it: `<redacted-ip>` for an IP address, `<redacted-host>` for a host name,
+`<redacted-email>` for an email address, `<redacted-token>` for something in a known token
+format, and `<redacted-credentials>` for the user name and password in a URL. A secret value,
+or the value of a variable named like one, is plain `<redacted>`. A URL keeps its shape, so
+`http://<redacted-credentials>@<redacted-ip>/snapshot.jpg` still says the camera wants a login
+and an address, which may be the whole problem.
+
+#### Leaving everything in: `redact: false` (v2.1.0+)
+
+![The top of a report with redact: false, saying nothing has been taken out and not to post it anywhere public](images/v210-debug-report-unredacted.png)
+
+When it is the real value you need to see, in your own report and for your own eyes, add
+`redact: false` beside `debug: report`:
+
+```yaml
+type: custom:decluttering-card-plus
+template: door_camera
+debug: report
+redact: false
+```
+
+Nothing is taken out, and the report says so at the top, in the panel and in the text itself,
+so a copy cannot be mistaken for a safe one later. Keep it to yourself, and take the line out
+again before you share a report with anyone.
 
 ## Making the warnings stop a card instead (v1.2.0+)
 

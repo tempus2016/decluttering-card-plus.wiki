@@ -152,6 +152,7 @@ Uses a template.
 | `lazy_eager` *(v2.0.0+)* | number | — | How many copies a lazy repeat builds straight away. Defaults to 6 |
 | `grid_options` *(v1.2.0+)* | mapping | — | How much of a sections grid to ask for. Beats the template's |
 | `debug` *(v1.2.0+)* | boolean, `yaml`, `console` or `report` | — | `true` renders what the card builds instead of the card; `yaml` *(v1.13.0+)* does the same as YAML; `console` *(v1.13.0+)* leaves the card alone and logs how it was built; from v1.14.0 `true` and `yaml` log too; `report` *(v2.0.0+)* logs as `console` does and adds a panel with the same account as Markdown to copy or download, secrets replaced. See [Troubleshooting](Troubleshooting#to-send-to-someone-else-debug-report-v200) |
+| `redact` *(v2.1.0+)* | boolean | `true` | `false` leaves the passwords, tokens, addresses and hosts in a `debug: report`, which says so at the top. See [Troubleshooting](Troubleshooting#leaving-everything-in-redact-false-v210) |
 | `name` *(v1.14.0+)* | string | — | Labels this card in `debug` console output, over the template's `name`. See [Troubleshooting](Troubleshooting#telling-cards-apart-name-v1140) |
 | `inherit_variables` *(v1.13.0+)* | boolean | — | On a card nested inside a template: be handed every variable of the card around it. See [Defining Templates](Defining-Templates#templates-inside-templates-inherit_variables-v1130) |
 | `strict` *(v1.2.0+)* | boolean | — | Refuse rather than render a variable nothing set |

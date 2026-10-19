@@ -93,6 +93,22 @@ using the template — so the dashboard ends up one card shorter in configuratio
 identical on screen. It asks twice, because it writes the dashboard straight away rather
 than waiting for Save.
 
+#### Declutter a whole section (v2.1.0+)
+
+![The Declutter an existing card panel with the Section dropdown open, offering the Kitchen section with its three cards](images/v210-declutter-section.png)
+
+Below the card picker, **Section** lists the sections of the dashboard's sections views, each
+with the view, its heading if it has one, and how many cards it holds. Pick one and its cards
+become this template's [`group:`](Cards#a-set-of-cards-as-one-card-group-v1140), in the
+order they are in, so one template now stands for the heading and every card under it.
+
+Once the template is saved, **Replace the section's cards with a card using this template**
+swaps them for a single card using it, so the section looks the same and holds one card
+instead of several. Like the single-card replace it asks twice and saves straight away, and
+[Undo](#undoing-the-last-rewrite-v200) takes it back. If the section has been changed since
+you picked it, nothing is replaced and the editor asks you to pick it again, rather than
+throwing away cards it never saw.
+
 #### Suggest variables from the card
 
 Put the card into the template — build it on the **Card** tab, paste it in through
@@ -132,6 +148,44 @@ card:
   declares — so pressing it again after adding another card is safe.
 - A *list* of entities is left alone rather than half replaced.
 - Because it rewrites your card, it **asks twice** before doing anything.
+
+#### Turn a setting into a variable (v2.1.0+)
+
+![The Turn a setting into a variable panel, with color = amber picked and the name color filled in](images/v210-promote.png)
+
+Suggest variables guesses at the settings that usually change from copy to copy. For the rest
+there is **Turn a setting into a variable**, a panel on the Settings tab. **Setting** lists
+every value in the template, each with what it is set to now. Pick one, and the editor offers
+the setting's own name as the variable's name; change it if you like, and press **Make it a
+variable**.
+
+The value in the template becomes the placeholder, and the variable is declared with the old
+value as its default and a `type:` to match it (an entity, an icon, a number, on or off, or
+text), so every card using the template still builds exactly what it did until
+one of them passes something else. Picking `color = amber` on a tile:
+
+```yaml
+# before
+card:
+  type: tile
+  entity: '[[light]]'
+  color: amber
+```
+
+```yaml
+# after
+variables:
+  - name: color
+    type: text
+    default: amber
+card:
+  type: tile
+  entity: '[[light]]'
+  color: '[[color]]'
+```
+
+A name the template already has is refused, as is one with anything but letters, digits, `_`
+and `-` in it. Nothing is written to the dashboard until you save, as with any other edit.
 
 ### Where used (v1.1.0+)
 
@@ -329,6 +383,34 @@ made, not a history.
 If a dashboard has been saved since, in another tab, from the edit dialog or by hand, undoing
 would lose that too, so nothing is written until you press **Undo anyway**.
 
+### Getting back a deleted or replaced template (v2.1.0+)
+
+![The Deleted and replaced templates list in the Share tab: porch_light deleted and door_camera replaced, each with Restore, Show and Remove, and porch_light's YAML shown](images/v210-trash.png)
+
+Undo only covers this card's own tools. A template card deleted from the dashboard's menu, a
+template overwritten in the raw configuration editor, or one edited into something worse and
+saved, used to be gone for good. Now every save of a dashboard is compared with the one before
+it, and a template the save took away or changed is kept as it was.
+
+They are listed under **Deleted and replaced templates** in the [Share tab](#share-v110), newest
+first, with the dashboard and when. **Show** opens the YAML that was kept, **Restore** puts it
+back on that dashboard, and **Remove** forgets it. Restoring saves the dashboard straight away,
+so the [Undo](#undoing-the-last-rewrite-v200) above covers it too. A template whose name is in
+use on that dashboard again is replaced by the old version only after a second press,
+**Restore anyway**, and the one it replaces goes into the list in turn, so nothing is lost
+either way. A template that is no longer on the dashboard at all comes back under its
+`decluttering_templates`, where every card can find it, even if the view it was written in has
+gone too.
+
+The last 20 are kept, in your Home Assistant user data, so they follow you from one device to
+another and survive a restart. Two things to know:
+
+- A save is only seen while a dashboard is open in a browser, by an administrator. That is
+  where templates are edited, so it covers the usual mistakes, but a change made with no
+  browser open is not caught.
+- YAML-mode dashboards are left out. They are edited in a file, and whatever keeps that file
+  has its own history.
+
 ### Share (v1.1.0+)
 
 The **Share** tab writes the template out as YAML to send to someone else, and takes YAML
@@ -336,6 +418,10 @@ somebody sent you and puts it into the template card you are editing.
 
 Importing replaces the template card you are editing, and nothing is written to the
 dashboard until you save as usual.
+
+**Download** *(v2.1.0+)* saves the export as a `.yaml` file named after the template, and
+**Open a file** *(v2.1.0+)* reads one into the Import box, so a template can travel as a file
+as well as through the clipboard. See [Sharing a Template](Sharing-a-Template).
 
 #### What an export takes with it (v1.6.0+)
 
@@ -358,9 +444,6 @@ blind.
 
 ## Tools on the template editor (v1.2.0+)
 
-![The settings tab warning that other cards use this template, with buttons to reorder its variables](images/editor-template-tools.png)
-
-*The settings tab: what uses this template, and the order its variables appear in.*
 
 ### A warning when something uses it
 
@@ -369,8 +452,20 @@ matters is when the card is open in front of you, about to be edited or deleted.
 
 ### Reordering the declared variables
 
+![The variable order list, three variables each with a drag handle and up and down arrows](images/v210-variable-order.png)
+
 Their order in the list is their order in the form every card using the template gets, and
-changing it used to mean hand-editing the YAML underneath.
+changing it used to mean hand-editing the YAML underneath. Use the arrows beside each one, or
+*(v2.1.0+)* drag it by the handle on its left.
+
+### Putting a group's cards in order (v2.1.0+)
+
+![The group order list: heading (Kitchen), tile (Light) and tile (Temperature), each with a drag handle and arrows](images/v210-group-order.png)
+
+A template with a [`group:`](Cards#a-set-of-cards-as-one-card-group-v1140) of two or more
+cards gets the same kind of list on its Settings tab, one line per card, named by its type
+and whatever it shows. The order there is the order the cards are laid out in the section, so
+drag one, or use its arrows, to move it.
 
 ### Duplicate
 

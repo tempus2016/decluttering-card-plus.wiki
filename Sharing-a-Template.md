@@ -17,6 +17,13 @@ browsed and installed without copying anything *(v1.15.0+)*.
 Open the template card in the editor, go to **Share**, and copy what is in the Export box.
 **Copy to clipboard** does it in one click.
 
+### As a file (v2.1.0+)
+
+![The end of the Export box, with Copy to clipboard, Download and Copy as a post under it](images/v210-share-export.png)
+
+**Download** saves the same text as a `.yaml` file named after the template, `room_tile.yaml`,
+for sending as an attachment or keeping a copy of beside your backups.
+
 A template is only ever as portable as the things it is built from, and YAML on its own cannot
 tell you what those are — so the export says, in comments:
 
@@ -63,6 +70,12 @@ text and entity pickers you do. Worth doing before sharing one.
 ## Importing
 
 Paste what you were given into the Import box and press **Import**.
+
+![The Import box, empty, with Open a file and Import under it](images/v210-share-import.png)
+
+Or *(v2.1.0+)* press **Open a file** and pick a `.yaml` (or `.json`) file someone sent you.
+It is read into the Import box, so you can see what it is before you press **Import**, and
+it goes through the same checks as a paste.
 
 - It **replaces the template card you are editing**, so start from a new *Decluttering Template
   Plus* card unless you mean to overwrite an existing one.

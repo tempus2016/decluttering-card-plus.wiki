@@ -136,6 +136,20 @@ When every card in a group is hidden by its `visibility`, the group hides too *(
 so a section with nothing else in it disappears the way it would with the cards written out.
 A group with no cards at all is left in place.
 
+### Hidden cards, in edit mode (v2.1.0+)
+
+![The Hall group in edit mode: Light and Temperature tiles, a dimmed Front door open tile, and +1 hidden outside edit mode under them](images/v210-group-edit-mode.png)
+
+Edit mode shows every card, hidden or not, which is what lets you edit one whose conditions
+are not met just now. In a group that made it hard to see what the dashboard really shows, so
+a card its `visibility` hides outside edit mode is dimmed, and the group says under its cards
+how many that is: here the Front door open tile only appears when the door is open. Outside
+edit mode nothing changes.
+
+A whole section can become a group template from the template editor *(v2.1.0+)*, and a
+group's cards can be dragged into order there; see
+[Visual Editors](Visual-Editors#declutter-a-whole-section-v210).
+
 The same template in a view's badges is a set of badges *(v1.15.0+)* — see
 [Badges](Badges#a-set-of-badges-as-one-badge-v1150).
 

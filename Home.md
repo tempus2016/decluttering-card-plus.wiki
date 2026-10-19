@@ -52,14 +52,16 @@ you can use it.
 | Templates that pick themselves by entity domain, extend several parents, edit a parent's lists, retire with `deprecated:`, carry `examples:`, and show an `on_error:` card instead of an error *(v2.0.0+)* | [Using Templates](Using-Templates) |
 | A whole view per room, floor or anything, from a dashboard strategy, and repeats over the dashboard's views or a Jinja list *(v2.0.0+)* | [Repeating Sections and Badges](Repeating-Sections#a-view-per-item-the-dashboard-strategy-v200) |
 | Share one template library, and the values every template falls back on, across dashboards | [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards) |
-| Send a template to someone else, and import theirs | [Sharing a Template](Sharing-a-Template) |
+| Send a template to someone else, and import theirs, as text or *(v2.1.0+)* as a file | [Sharing a Template](Sharing-a-Template) |
 | Browse and install templates other people have posted on GitHub *(v1.15.0+)* | [Sharing a Template](Sharing-a-Template#templates-other-people-have-shared-v1150) |
 | Several cards from one decluttering card, each laid out by the section *(v1.14.0+)*, or several badges in the badges row *(v1.15.0+)* | [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) |
 | Show and hide templated cards with `visibility` conditions | [Visibility](Visibility) |
 | Inject CSS, with variables substituted into it | [Styling](Styling) |
 | Point-and-click editors, including what a card actually builds *(v1.1.0+)* | [Visual Editors](Visual-Editors) |
 | Tidy a dashboard: find copy-pasted cards and make them one template, rename a variable everywhere, search every dashboard for a value, and undo the last rewrite *(v2.0.0+)* | [Visual Editors](Visual-Editors#similar-cards-v200) |
-| Write out how a card was built, secrets taken out, ready to paste into an issue *(v2.0.0+)* | [Troubleshooting](Troubleshooting#to-send-to-someone-else-debug-report-v200) |
+| Write out how a card was built, secrets taken out, ready to paste into an issue *(v2.0.0+)*, and read it formatted on the card *(v2.1.0+)* | [Troubleshooting](Troubleshooting#to-send-to-someone-else-debug-report-v200) |
+| Turn any setting into a variable, declutter a whole section into a group, and drag variables and a group's cards into order *(v2.1.0+)* | [Visual Editors](Visual-Editors#turn-a-setting-into-a-variable-v210) |
+| Get back a template a save deleted or replaced *(v2.1.0+)* | [Visual Editors](Visual-Editors#getting-back-a-deleted-or-replaced-template-v210) |
 | Everything in your own language — Dutch, English, French, German, Portuguese and Spanish so far *(v1.2.0+)* | [Translations](Translations) |
 | Every option in one table | [Configuration Reference](Configuration-Reference) |
 | Worked, copy-paste examples | [Recipes](Recipes) |
