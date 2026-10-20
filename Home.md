@@ -18,6 +18,7 @@ Every card above came from one nine-line template. Adding a fifth room is one mo
 | --- | --- |
 | Get it installed | [Installation](Installation) |
 | Build your first template in five minutes | [Quick Start](Quick-Start) |
+| Make a template from cards you already have, or see what a placeholder gives back | [Trying It Out](Trying-It-Out) |
 | Understand the whole picture | [Defining Templates](Defining-Templates) → [Using Templates](Using-Templates) → [Variables](Variables) |
 | Make a template pleasant for other people to use | [Describing Variables](Describing-Variables) |
 | Move over from the original card | [Migrating from decluttering-card](Migrating-from-decluttering-card) |

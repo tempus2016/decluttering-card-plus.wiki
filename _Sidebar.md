@@ -4,6 +4,7 @@
 - [Home](Home)
 - [Installation](Installation)
 - [Quick Start](Quick-Start)
+- [Trying It Out](Trying-It-Out)
 
 **Core concepts**
 - [Defining Templates](Defining-Templates)

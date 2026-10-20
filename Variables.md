@@ -20,6 +20,10 @@ variables:
   - room: Kitchen
 ```
 
+To see what any placeholder on this page gives back, step by step, paste it into
+[Try a placeholder](https://tempus2016.github.io/decluttering-card-plus/playground.html) -
+more in [Trying It Out](Trying-It-Out).
+
 ---
 
 On this page:
