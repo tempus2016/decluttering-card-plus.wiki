@@ -31,6 +31,19 @@ to change.
 It does the same work as [Find similar cards](Visual-Editors#similar-cards-v200) in the
 editor, without needing the card installed. Nothing you paste leaves your browser.
 
+### Nothing to paste yet
+
+The same page can write a template from a description instead. Say what it makes - cards,
+badges or rows of an Entities card - and which card, tick what changes from one copy to the
+next (the name, the icon, the colour, the page it opens, or any other setting by name), and
+list the entities. Ticking the extras adds a `visibility` condition that hides a copy while
+its entity is unavailable, `variables:` declarations so the visual editor shows a field for
+each variable, or one card that repeats the template with
+[`for_each`](Repeating-a-Template) instead of a card per copy.
+
+The template and the cards are written as you answer, and under them a line for each part
+saying what it is, with a link to where it is written up here.
+
 ## Try a placeholder
 
 **[Open Try a placeholder](https://tempus2016.github.io/decluttering-card-plus/playground.html)**
