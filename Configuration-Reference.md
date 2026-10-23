@@ -30,7 +30,7 @@ Keys that go at the top level of a dashboard's configuration, alongside `views:`
 | `decluttering_defaults` *(v1.1.0+)* | mapping, or a list | Values every template on this dashboard falls back on, reached last of all |
 | `views[].decluttering_defaults` *(v1.8.0+)* | mapping, or a list | Values for the cards on one view. Beat the template's own defaults *(v1.9.0+)*; only a section's values and a value on the card beat them |
 | `views[].sections[].decluttering_defaults` *(v1.10.0+)* | mapping, or a list | Values for the cards in one section of a sections view. Beat the view's; only a value on the card beats them |
-| `decluttering_variables` *(v1.13.0+)* | list | Variable declarations a template takes up by declaring just the name. See [Describing Variables](Describing-Variables#declarations-shared-by-many-templates-decluttering_variables-v1130) |
+| `decluttering_variables` *(v1.13.0+)* | list, or a mapping *(v2.3.0+)* | Variable declarations a template takes up by declaring just the name. See [Describing Variables](Describing-Variables#declarations-shared-by-many-templates-decluttering_variables-v1130) |
 | `decluttering_let` *(v2.0.0+)* | mapping, or a list | Values worked out per card from its own variables, which a card cannot override. See [Variables](Variables#values-worked-out-for-a-whole-dashboard-view-or-section-decluttering_let-v200) |
 | `views[].decluttering_let` *(v2.0.0+)* | mapping, or a list | The same for one view (also inside the view strategy). Beats the dashboard's |
 | `views[].sections[].decluttering_let` *(v2.0.0+)* | mapping, or a list | The same for one section. Beats the view's; only a template's own `let:` beats it |
@@ -72,7 +72,7 @@ Whether written under `decluttering_templates` or as a `decluttering-template-pl
 | `element` | mapping | one of these five | A Picture Elements [element](Elements) |
 | `group` *(v1.14.0+)* | mapping with `cards:` | one of these five | Several cards laid out in the section as if written there, or several badges in a view's badges *(v1.15.0+)*. `grid_options` beside `cards:` sizes the group itself *(v1.15.2+)*. See [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) |
 | `description` | string | — | What the template is for. Shown to whoever uses it. |
-| `variables` | list | — | Descriptions of the variables it takes. See [Describing Variables](Describing-Variables). |
+| `variables` | list, or a mapping *(v2.3.0+)* | — | Descriptions of the variables it takes. See [Describing Variables](Describing-Variables). |
 | `default` | list, or a mapping | — | Fallback variable values. See [Variables](Variables). |
 | `defaults` *(v2.0.0+)* | list, or a mapping | — | The same as `default`. Both written: merged, `default` wins a name both set |
 | `let` *(v1.7.0+)* | mapping, or a list | — | Values the template computes for itself from the others. A card cannot override one. |
@@ -107,7 +107,7 @@ Defines a template as a card. Visible only in edit mode.
 | `template` | string | ✅ | The template's name |
 | `card` / `badge` / `row` / `element` | mapping | ✅ (one) | The content |
 | `description` | string | — | What the template is for |
-| `variables` | list | — | Variable declarations |
+| `variables` | list, or a mapping *(v2.3.0+)* | — | Variable declarations |
 | `default` | list, or a mapping | — | Fallback variable values |
 | `defaults` *(v2.0.0+)* | list, or a mapping | — | The same as `default` |
 | `let` *(v1.7.0+)* | mapping, or a list | — | Values the template computes for itself |

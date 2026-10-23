@@ -55,6 +55,35 @@ can see what it is for. It travels with the template when you
 An entry with no `name`, or a name that repeats an earlier one, is ignored rather than
 breaking the card.
 
+### Written as a mapping (v2.3.0+)
+
+The same declarations can be a mapping keyed by name, which is shorter when most of them
+only need a default:
+
+```yaml
+variables:
+  colour: red              # declares colour, with red as its default
+  entity:                  # the whole declaration, as in the list form
+    label: Light
+    selector:
+      entity:
+        domain: light
+  room:                    # declares the name and nothing else
+```
+
+A plain value is the default. A mapping is always read as the declaration itself, so a
+default that is a mapping has to go under `default:`:
+
+```yaml
+variables:
+  action:
+    default:
+      action: toggle
+```
+
+Both shapes mean exactly the same thing, and `decluttering_variables` takes either too. The
+editor's suggestions and *setting to variable* add to a mapping as a mapping.
+
 ## Insisting on a value (v1.1.0+)
 
 `required: true` says the template cannot do its job without that variable:
@@ -273,6 +302,20 @@ The section, view and dashboard values are covered in
 `default:` is untouched by any of this and still works on its own. You can use both — but
 if the same name has a default in both places, the declaration is the one that counts, and
 the template editor says so.
+
+### Which one should I use
+
+- **A value for one template:** a declaration with `default:`. It gets the right control in
+  the editor and beats the template's `default:` list.
+- **Just a value, no control:** the template's `default:` list is enough.
+- **The same label, selector and default in several templates:** `decluttering_variables`,
+  and have each template name the variable.
+- **A value every template on the dashboard falls back on:** the dashboard's
+  `decluttering_defaults`. It is the weakest of all, so any template can still set its own.
+- **A value for every card in one view or section:** that view's or section's
+  `decluttering_defaults`. These beat every template default, so use them to change what a
+  template would otherwise show.
+- **A value for one card:** the card's own `variables:`.
 
 ---
 
