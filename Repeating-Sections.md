@@ -172,6 +172,35 @@ of `section:`:
 
 `variables:` at the top of the strategy go to every repeated view.
 
+### Values for the whole dashboard (v2.3.0+)
+
+`variables:` at the top of the strategy now fill in the whole dashboard, not only the
+repeated views: an ordinary view written beside them, and settings at the dashboard's own
+level that another card reads, such as a `wallpanel:` block. One value switches a kiosk on
+for every view at once.
+
+```yaml
+strategy:
+  type: custom:decluttering-card-plus
+  variables:
+    - kiosk: true
+    - house: The Old Barn
+  wallpanel:
+    enabled: '[[kiosk|bool]]'
+    hide_toolbar: true
+  views:
+    - title: '[[house]]'
+      cards: ...
+```
+
+![A dashboard whose title, first view and card text all come from the strategy's house variable](images/v230-dashboard-values.png)
+
+A placeholder nothing sets is left as written and nothing is said about it, so a
+button-card's `[[[ ... ]]]` JavaScript and a `[[name]]` meant for a templated card further in
+pass through untouched. The `decluttering_*` keys are copied as they are. A strategy without
+`variables:` writes exactly what it wrote before.
+
+
 Home Assistant only ever sees the dashboard this writes, so the cards in it look for their
 templates there. `decluttering_templates`, `decluttering_defaults`,
 `decluttering_variables`, `decluttering_templates_from`, and anything else the strategy

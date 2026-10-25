@@ -70,6 +70,7 @@ Whether written under `decluttering_templates` or as a `decluttering-template-pl
 | `badge` | mapping | one of these five | A [badge](Badges) |
 | `row` | mapping | one of these five | An Entities card [row](Rows) |
 | `element` | mapping | one of these five | A Picture Elements [element](Elements) |
+| `item` *(v2.3.0+)* | mapping | one of these | A block filled in by `with:` and `repeat:` inside a card's own list. See [List Entries](List-Entries#item-templates-a-block-with-defaults-of-its-own) |
 | `group` *(v1.14.0+)* | mapping with `cards:` | one of these five | Several cards laid out in the section as if written there, or several badges in a view's badges *(v1.15.0+)*. `grid_options` beside `cards:` sizes the group itself *(v1.15.2+)*. See [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) |
 | `description` | string | — | What the template is for. Shown to whoever uses it. |
 | `variables` | list, or a mapping *(v2.3.0+)* | — | Descriptions of the variables it takes. See [Describing Variables](Describing-Variables). |
@@ -268,6 +269,8 @@ One entry of a template's `variables:` list.
 | `[[name\|floor]]`, `[[name\|area_id]]`, `[[name\|device_id]]` *(v1.2.0+)* | The floor, and the ids behind the names |
 | `[[name\|default:Text]]` *(v1.2.0+)* | That text when nothing set the variable |
 | `[[name\|or:other]]` *(v1.2.0+)* | Another variable's value when nothing set this one |
+| `[[name\|with:k=v,k2=v2]]` / `with:mapping_var` *(v2.3.0+)* | A mapping variable or item template filled in once with those values |
+| `[[name\|repeat:list_or_source]]` *(v2.3.0+)* | The same, once per item, spliced into the list it sits in |
 | `[[name\|bool]]` *(v1.12.0+)* | A real `true` or `false` as a whole value; unset is `false` |
 | `[[name\|if:other]]` / `[[name\|if:other=text]]` *(v1.12.0+)* | Kept only while `other` is a yes, or is that text; otherwise treated as unset |
 | `[[name\|if:!other]]` / `[[name\|if:other!=text]]` *(v2.0.0+)* | `if:` turned round |
