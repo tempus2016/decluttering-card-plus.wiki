@@ -257,6 +257,10 @@ card:
 A card can still override it, and either beats whatever the wrapped card would have asked
 for on its own. Needs Home Assistant 2024.11 or newer, which is when `grid_options` arrived.
 
+*(v2.3.0+)* The size also reaches the card the template wraps, unless that card sets its own.
+Some cards size themselves from it: a statistics or history graph now fills the rows it was
+given instead of overflowing them.
+
 ## Alternatives
 
 `style` covers the common cases without another dependency. For anything deeper —
