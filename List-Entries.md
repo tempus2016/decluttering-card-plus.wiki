@@ -16,10 +16,7 @@ On this page:
 
 ## A block used more than once: `with:`
 
-Some cards take a list of mappings - the cameras of an advanced-camera-card, the entities of
-an entities card - and the entries differ by a value or two. A nested decluttering card cannot
-sit inside such a list, because the list is the card's own configuration, not a place for
-cards. `with:` fills in a block from a variable once, with the values you give it:
+`with:` fills in a block from a variable once, with the values you give it:
 
 ```yaml
 decluttering_templates:
