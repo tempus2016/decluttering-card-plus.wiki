@@ -444,6 +444,12 @@ its variables, placeholders, warnings and result, the cards inside it included. 
 refuses the card, the reason comes first. Put it on the outermost card: a card inside it is in
 its report already.
 
+A card inside that takes a while to build, such as a camera card waiting on its stream, is
+filled in when it arrives *(v2.3.1+)*: the report updates itself rather than showing the
+card still unbuilt. Passwords, tokens, codes, pins, `Authorization` headers, coordinates,
+webhook paths and MAC addresses are taken out before it is shown, but read it before you post
+it anyway.
+
 #### Reading it on the card (v2.1.0+)
 
 ![The debug report opened on the card, formatted: the versions table, then the card as built](images/v210-debug-report.png)

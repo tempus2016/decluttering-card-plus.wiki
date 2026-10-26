@@ -590,6 +590,14 @@ optional option out, and cannot change the card. The same goes for every value a
 `access_token`, `entity_picture`, `entity_picture_local`, or any value with `token=` in it -
 are refused rather than handed out.
 
+It cannot start another card's code either *(v2.3.1+)*: a name shaped like button-card's
+`[[[ ... ]]]`, Jinja's `{{ ... }}` or `{% ... %}`, or config-template-card's `${ ... }` reaches
+that card with an invisible word joiner inside the opening brackets, so it is shown and not
+run. Inside `card_mod:`, button-card's `styles:` or a `style:`, the characters that would let a
+name end a CSS rule are taken out. The one thing it cannot do is quote a name inside a string
+in code you wrote yourself, `[[[ return '[[name]]' ]]]`: write `[[name|json]]` there, which puts
+it in as a quoted, escaped string.
+
 The two `_id` ones are for building rather than showing. A name is what you put on a card;
 an id is what you put in another entity id:
 

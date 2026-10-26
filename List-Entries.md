@@ -110,6 +110,25 @@ template and a variable is the template. What wins, from first to last: the valu
 `with:` or by the copy, then the card's own variables and the dashboard's defaults, then the
 item template's `default:`.
 
+An item template can `extends:` another *(v2.3.1+)*, as a card template can: the child starts
+from the parent's `item:`, and a list edit such as `__append__` adds to the parent's list:
+
+```yaml
+decluttering_templates:
+  camera_base:
+    item:
+      live_provider: go2rtc
+      entities: ['[[camera_entity]]', sun.sun]
+  garden_camera:
+    extends: camera_base
+    item:
+      entities:
+        __append__: [camera.shed, camera.gate]
+```
+
+`[[garden_camera|with:camera_entity=camera.garden]]` then gives `live_provider: go2rtc` and
+`entities: [camera.garden, sun.sun, camera.shed, camera.gate]`.
+
 Item templates are not offered in the card editor's template picker, since there is no card
 to build from one, and the health panel does not call them unused while something reads them.
 
