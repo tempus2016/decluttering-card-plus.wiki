@@ -68,6 +68,21 @@ variables:
 
 ![An entities card: the sun from with:, then one row per light from repeat:, then a hand-written divider and sensor](images/v230-list-entries.png)
 
+The copies take the placeholder's place as entries of the list itself, not as a list nested
+inside it. In a house with two lights, the card above receives:
+
+```yaml
+entities:
+  - entity: sun.sun
+    name: Sun
+  - entity: light.bedroom
+    name: Bedroom
+  - entity: light.hallway
+    name: Hallway
+  - type: divider
+  - sensor.kitchen_temperature
+```
+
 The variable after `repeat:` is either a list - of mappings, or of entity ids, which give
 each copy `entity` - or a source like the ones `for_each_from` takes, here every light in the
 house. Each copy also knows its place: `index`, `index0`, `count`, `first`, `last`. A
