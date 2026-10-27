@@ -88,6 +88,12 @@ each copy `entity` - or a source like the ones `for_each_from` takes, here every
 house. Each copy also knows its place: `index`, `index0`, `count`, `first`, `last`. A
 registry source keeps up with the registry, as a repeated card does.
 
+A copy can leave itself out *(v2.3.2+)*. When the block is an item template whose `item:` is
+gated with `if:...?`, each copy whose condition does not hold drops out of the list, so
+`[[camera_entry|repeat:cams]]` gives only the cameras that passed. The same goes for a single
+fill marked optional: `[[camera_entry|with:camera_entity=camera.shed?]]` leaves the list when
+it comes out empty, rather than putting a blank entry in.
+
 ---
 
 ## Item templates: a block with defaults of its own

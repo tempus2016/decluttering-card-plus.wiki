@@ -450,6 +450,10 @@ card still unbuilt. Passwords, tokens, codes, pins, `Authorization` headers, coo
 webhook paths and MAC addresses are taken out before it is shown, but read it before you post
 it anyway.
 
+Each `with:` and `repeat:` fill gets a section of its own *(v2.3.2+)*, under the build it
+belongs to: the item template's values as they ended up, and its own placeholders, with fills
+inside fills nested below. `debug: console` logs the same.
+
 #### Reading it on the card (v2.1.0+)
 
 ![The debug report opened on the card, formatted: the versions table, then the card as built](images/v210-debug-report.png)
