@@ -35,4 +35,5 @@
 - [Configuration Reference](Configuration-Reference)
 - [Recipes](Recipes)
 - [Migrating from decluttering-card](Migrating-from-decluttering-card)
+- [Migrating from Streamline card](Migrating-from-Streamline-card)
 - [Troubleshooting](Troubleshooting)

@@ -23,6 +23,7 @@ Every card above came from one nine-line template. Adding a fifth room is one mo
 | Understand the whole picture | [Defining Templates](Defining-Templates) → [Using Templates](Using-Templates) → [Variables](Variables) |
 | Make a template pleasant for other people to use | [Describing Variables](Describing-Variables) |
 | Move over from the original card | [Migrating from decluttering-card](Migrating-from-decluttering-card) |
+| Move over from Streamline card | [Migrating from Streamline card](Migrating-from-Streamline-card) |
 | Fix something that is not working | [Troubleshooting](Troubleshooting) |
 | See what changed in a release | [Releases](https://github.com/tempus2016/decluttering-card-plus/releases) |
 
