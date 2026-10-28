@@ -271,6 +271,7 @@ One entry of a template's `variables:` list.
 | `[[name\|or:other]]` *(v1.2.0+)* | Another variable's value when nothing set this one |
 | `[[name\|with:k=v,k2=v2]]` / `with:mapping_var` *(v2.3.0+)* | A mapping variable or item template filled in once with those values |
 | `[[name\|repeat:list_or_source]]` *(v2.3.0+)* | The same, once per item, spliced into the list it sits in |
+| `[[name\|repeat:list_or_source\|flat]]` *(v2.4.0+)* | The same, with each copy that is a list laid out in the outer list. See [List Entries](List-Entries#one-list-from-a-repeat-inside-a-repeat-flat-v240) |
 | `[[name\|bool]]` *(v1.12.0+)* | A real `true` or `false` as a whole value; unset is `false` |
 | `[[name\|if:other]]` / `[[name\|if:other=text]]` *(v1.12.0+)* | Kept only while `other` is a yes, or is that text; otherwise treated as unset |
 | `[[name\|if:!other]]` / `[[name\|if:other!=text]]` *(v2.0.0+)* | `if:` turned round |

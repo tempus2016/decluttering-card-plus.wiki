@@ -157,6 +157,41 @@ gated with `if:...?`, each copy whose condition does not hold drops out of the l
 fill marked optional: `[[camera_entry|with:camera_entity=camera.shed?]]` leaves the list when
 it comes out empty, rather than putting a blank entry in.
 
+### One list from a repeat inside a repeat: `|flat` (v2.4.0+)
+
+When each copy of a repeat is itself a list, the copies stay lists, so a repeat inside a
+repeat gives a list of lists. Write `|flat` straight after the outer `repeat:` to lay every
+copy out in the one list instead:
+
+```yaml
+decluttering_templates:
+  detections:
+    default:
+      - detect_list:
+          - detect_type: car
+            zones: [frontporch_zone, streetparking_zone]
+          - detect_type: person
+            zones: [frontporch_zone]
+          - detect_type: cat
+      - zone_row: binary_sensor.[[item]]_[[detect_type]]_occupancy
+      - per_type:
+          - '[[zone_row|repeat:zones]]'
+          - binary_sensor.frontporch_[[detect_type]]_occupancy
+    card:
+      type: entities
+      entities: '[[per_type|repeat:detect_list|flat]]'
+```
+
+That gives six entities in one list: two zones and the camera for the car, one zone and
+the camera for the person, and the camera alone for the cat. Without `|flat` it would be three
+lists, one per type. `flat` goes one level deep, and a copy that is not a list goes in as it
+is.
+
+The cat has no `zones:`, so `[[zone_row|repeat:zones]]` gives it nothing. Inside a copy, a
+repeat over a list that copy does not have gives no copies, and the
+[debug report](Troubleshooting) says so. At the card's own level a missing name is still
+shown as written and warned about.
+
 ---
 
 ## Item templates: a block with defaults of its own
@@ -248,8 +283,8 @@ to build from one, and the health panel does not call them unused while somethin
 - `with:` pairs are split on commas, and their values are plain text.
 - A list of plain values (numbers, words) gives each copy only `item`, or `entity` when it is
   an entity id.
-- Nothing can follow `with:` or `repeat:` in the chain: `[[row|repeat:lights|upper]]` is
-  refused and says so.
+- Nothing can follow `with:` or `repeat:` in the chain except `|flat` after a `repeat:`:
+  `[[row|repeat:lights|upper]]` is refused and says so.
 - `repeat:` over a Jinja `template:` source is not wired yet.
 - `|state` inside a copy still needs the entity in the card's `rebuild_on`.
 
