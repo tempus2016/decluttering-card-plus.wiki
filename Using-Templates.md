@@ -12,32 +12,48 @@ variables:
 ```
 
 That is the whole syntax. `template:` names the template, `variables:` fills in its holes.
+Everything else on the card is optional, and is listed here so you can see what the card can
+do from the one page. Each row links to where it is explained.
 
-| Option | Type | Required | Description |
-| --- | --- | --- | --- |
-| `type` | string | ✅ | `custom:decluttering-card-plus` |
-| `template` | string | ✅, unless `template_by_domain` is set | Name of the template to use. Beside `template_by_domain` it is the fallback for a domain with no entry. |
-| `variables` | list | — | Values to substitute. See [Variables](Variables). |
-| `style` | string | — | CSS to inject. See [Styling](Styling). |
-| `card` *(v1.12.0+)* | mapping | — | Laid over what the template builds. See [below](#changing-one-card-without-a-new-template-v1120). |
-| `template_by_domain` *(v2.0.0+)* | mapping | — | A template per entity domain, plus `default`. See [below](#a-template-per-domain-template_by_domain-v200). |
-| `on_error` *(v2.0.0+)* | mapping, or `hide` | — | What to show instead of the error card. See [below](#when-a-card-cannot-be-built-on_error-v200). |
+| Key | What it does | See |
+| --- | --- | --- |
+| `type` | `custom:decluttering-card-plus` | |
+| `template` | The template to use. Required, unless `template_by_domain` is set | [below](#where-it-goes) |
+| `variables` | The values to fill in, as a mapping or a list | [Variables](Variables#passing-values) |
+| `template_by_domain` *(v2.0.0+)* | A template per entity domain instead of one | [below](#a-template-per-domain-template_by_domain-v200) |
+| `rebuild_on` *(v2.0.0+)* | Builds the card again when one of these entities' state changes, so a template can change with it; `[[entity\|state]]` reads them | [Variables](Variables#following-an-entitys-state-rebuild_on-v200) |
+| `card` / `badge` / `row` / `element` *(v1.12.0+)* | Changes laid over what the template builds, for this card only | [below](#changing-one-card-without-a-new-template-v1120) |
+| `on_error` *(v2.0.0+)* | What to show instead of an error card | [below](#when-a-card-cannot-be-built-on_error-v200) |
+| `inherit_variables` *(v1.13.0+)* | On a card inside a template: take every variable of the card around it | [below](#nesting) |
+| `for_each`, `for_each_from` | Builds a copy of the template per item | [Repeating a Template](Repeating-a-Template) |
+| `columns`, `min_column_width`, `gap`, `empty`, `lazy`, `lazy_eager` | How a repeat is laid out | [Repeat Reference](Repeat-Reference#keys-on-the-card) |
+| `grid_options` *(v1.2.0+)* | The size it asks for in a sections view | [Styling](Styling#asking-for-a-size-once-v120) |
+| `visibility` | Home Assistant's conditions for showing it | [Visibility](Visibility) |
+| `style` | CSS for this card | [Styling](Styling) |
+| `fit` *(v1.1.0+)* | `contents` gives up the card's own box | [Styling](Styling#when-a-card-comes-out-spread-across-the-row-v110) |
+| `debug` *(v1.2.0+)*, `name` *(v1.14.0+)*, `redact` *(v2.1.0+)* | Show or log what the card built | [Troubleshooting](Troubleshooting#working-out-what-a-card-actually-built-v120) |
+| `strict` *(v1.2.0+)* | Make a placeholder nothing fills an error instead of showing it | [Troubleshooting](Troubleshooting#making-the-warnings-stop-a-card-instead-v120) |
 
-> **`variables` is a list of single-key mappings**, each starting with `-`:
->
-> ```yaml
-> variables:
->   - light: light.kitchen     # ✅
->   - room: Kitchen
-> ```
->
-> not
->
-> ```yaml
-> variables:
->   light: light.kitchen       # ❌ rejected
->   room: Kitchen
-> ```
+Every key, with its type and an example, is on
+[Configuration Reference](Configuration-Reference#customdecluttering-card-plus).
+
+`variables:` can be written two ways, and both mean the same:
+
+```yaml
+variables:              # a mapping
+  light: light.kitchen
+  room: Kitchen
+```
+
+```yaml
+variables:              # a list, one name per entry
+  - light: light.kitchen
+  - room: Kitchen
+```
+
+The list is what the original decluttering card required, so older examples use it. Mixing
+the two in one `variables:` is what goes wrong: a `-` in front of some names and not others
+is a YAML error.
 
 ---
 
@@ -149,6 +165,33 @@ decluttering_templates:
 
 Variables pass straight through — `'[[light_a]]'` is substituted in `room_pair`, and the
 result is handed to `room_light` as its `light`.
+
+### Passing everything down: `inherit_variables` (v1.13.0+)
+
+When the inner card needs most of the outer card's variables, listing each one gets old.
+`inherit_variables: true` hands the inner card every variable the outer card has, its own
+values, view and section values and template defaults included, with its own `variables:`
+winning:
+
+```yaml
+decluttering_templates:
+  room_column:
+    card:
+      type: vertical-stack
+      cards:
+        - type: custom:decluttering-card-plus
+          template: room_light
+          inherit_variables: true          # gets light and room from the card using room_column
+        - type: custom:decluttering-card-plus
+          template: room_climate
+          inherit_variables: true
+          variables:
+            sensor: 'sensor.[[room|slug]]_temperature'
+```
+
+The outer template's `let:` values and the dashboard's `decluttering_defaults` are not handed
+down; the inner card works its own out. More:
+[Templates inside templates](Defining-Templates#templates-inside-templates-inherit_variables-v1130).
 
 ## Changing one card without a new template (v1.12.0+)
 

@@ -181,14 +181,21 @@ decluttering_templates:
 
 ## Reference
 
+The keys this page uses, and the common ones beside them.
+
 | Key | Where | Type | Description |
 | --- | --- | --- | --- |
 | `element:` | template | mapping | The element configuration, with `[[variables]]` |
-| `default:` | template | list | Fallback variable values |
+| `default:` | template | list or mapping | Fallback variable values |
 | `style:` | template | string | CSS to inject |
+| `on_error:` *(v2.0.0+)* | template or instance | `hide` or mapping | An element to show, or `hide`, when building fails — see [Using Templates](Using-Templates#when-a-card-cannot-be-built-on_error-v200) |
 | `template:` | instance | string | Name of the template |
-| `variables:` | instance | list | Values to substitute |
+| `variables:` | instance | list or mapping | Values to substitute |
 | `style:` | instance | mapping | Position within the Picture Elements card, or any card that uses its elements |
+| `element:` *(v1.12.0+)* | instance | mapping | Laid over what the template builds, as written — see [Using Templates](Using-Templates#changing-one-card-without-a-new-template-v1120) |
+
+Every key, with an example of each, is in the
+[Configuration Reference](Configuration-Reference#customdecluttering-card-plus).
 
 ---
 

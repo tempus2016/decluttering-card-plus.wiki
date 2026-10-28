@@ -70,8 +70,9 @@ You will see the card render live in the preview as you type.
 
 Click **Save**.
 
-> `variables:` is a **list** — every entry starts with `-`. A plain mapping will be
-> rejected with *“The list of variables must be an array of key and value pairs”*.
+> `variables:` can be a list, every entry starting with `-` as above, or a plain mapping
+> (`light: light.living_room` on one line, `room: Living Room` on the next). Both work.
+> What matters is that the entries are indented under `variables:`.
 
 ## Step 4 — do it again
 

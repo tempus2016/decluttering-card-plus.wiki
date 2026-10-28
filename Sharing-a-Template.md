@@ -50,7 +50,7 @@ What that tells the recipient:
 
 - **Custom cards they need installed.** This one will not render without Mushroom.
 - **The other templates it calls come with it** *(v1.6.0+)*, under `includes:`, and so do the
-  templates *those* call. A bundle arrives working rather than with a note about what else to
+  templates *those* call, and the ones it is built on with `extends:`. A bundle arrives working rather than with a note about what else to
   find. Before v1.6.0 an export carried exactly one template and named the rest in a comment;
   anything that still cannot be found is named that way now.
 
@@ -204,8 +204,8 @@ their list refreshes.
 | Travels | Does not |
 | --- | --- |
 | The template's `type`, name, `default` values and content | Entities it points at — the recipient's `light.kitchen` is not yours |
-| Its `style` block | Custom cards it uses — they install those themselves |
-| The templates it calls, under `includes:` *(v1.6.0+)* | Anything it calls that could not be found — named in a comment instead |
+| Every other key it carries: `style`, `variables`, `let`, `description`, `extends` and the rest. `defaults:` goes out folded into `default:`, which every version of the card reads | Custom cards it uses — they install those themselves |
+| The templates it calls or `extends`, under `includes:` *(v1.6.0+)* | Anything it calls that could not be found — named in a comment instead |
 | A note naming custom cards it needs | Which shared post it was installed from, its `source:` *(v2.0.0+)* |
 
 ---

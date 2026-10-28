@@ -134,7 +134,8 @@ Applies to that one card. Handy for a one-off tweak without touching the templat
 **Both at once** is allowed. The template's CSS is injected first, the instance's after it,
 so the instance wins on equal specificity.
 
-Variables are substituted into both.
+Variables are substituted into both. On a repeating card the CSS is filled once, from the
+card's own `variables:`, not once per copy, so a copy's values do not reach it.
 
 ## Host classes
 
@@ -144,8 +145,10 @@ The wrapper element carries a class you can target:
 | --- | --- |
 | `decluttering-container` | Card, row and element templates |
 | `decluttering-badge` | Badge templates |
-| `decluttering-card` *(v1.1.0+)* | Card templates only |
+| `decluttering-card` | Card templates only |
 | `decluttering-fit-contents` *(v1.1.0+)* | A card set to `fit: contents` |
+| `child-card-hidden` | The wrapped card has hidden itself, through its `visibility` conditions or as a `conditional` card, or `on_error: hide` is hiding it. The wrapper hides with it, so it leaves no gap |
+| `decluttering-report` *(v2.0.0+)* | A card set to `debug: report`, which shows the report panel under the card |
 
 ```css
 :host(.decluttering-container) {
@@ -233,6 +236,17 @@ gap: 16
 `gap` is the space between copies, in pixels. Leave it out and they sit at whatever
 Home Assistant uses everywhere else, which is 8px at the time of writing.
 
+It is not only for repeats. On a card whose template builds a `vertical-stack`,
+`horizontal-stack` or `grid`, `gap` spaces the cards inside that too:
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_stack          # card: { type: vertical-stack, cards: [...] }
+variables:
+  - room: kitchen
+gap: 4
+```
+
 It works by setting `--grid-card-gap` and `--stack-card-gap` on the card, which is what
 Home Assistant's own grid and stack read. That matters for the reason at the top of this
 page: those rules live inside *their* shadow root, where a stylesheet of yours could never
@@ -256,6 +270,23 @@ card:
 
 A card can still override it, and either beats whatever the wrapped card would have asked
 for on its own. Needs Home Assistant 2024.11 or newer, which is when `grid_options` arrived.
+
+Both are taken exactly as written: placeholders in a template's or a card's `grid_options`
+are not filled, so `columns: '[[width]]'` there reaches the layout as text. When the size
+has to come from a variable, put `grid_options` inside `card:`, where placeholders are
+filled like anywhere else in the card:
+
+```yaml
+type: custom:decluttering-template-plus
+template: sized_tile
+default:
+  - width: 6
+card:
+  type: tile
+  entity: '[[entity]]'
+  grid_options:
+    columns: '[[width]]'
+```
 
 *(v2.3.0+)* The size also reaches the card the template wraps, unless that card sets its own.
 Some cards size themselves from it: a statistics or history graph now fills the rows it was

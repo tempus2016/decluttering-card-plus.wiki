@@ -1,41 +1,55 @@
 # Configuration Reference
 
-Every option, in one place.
+Every key the card reads, where it goes, and an example of each. This page is for looking
+something up; each section links to the page that explains it properly.
+
+The reference is in three parts:
+
+- **This page**: the keys of the dashboard, templates, variable declarations, the card and
+  the strategies, plus every error message.
+- **[Placeholder Reference](Placeholder-Reference)**: everything inside `[[ ]]`, every step
+  like `|slug` and `|default:`, and which value wins.
+- **[Repeat Reference](Repeat-Reference)**: everything about `for_each` and
+  `for_each_from`, and what each copy is given.
+
+There is also an [A to Z](https://tempus2016.github.io/decluttering-card-plus/A-to-Z.html) of
+every key and step on the docs site. If you are new to the card,
+[How It Fits Together](Concepts) explains how these pieces relate before you dive in here.
 
 On this page:
 
 - [Dashboard root](#dashboard-root)
+- [View and section](#view-and-section)
 - [Template definition](#template-definition)
-- [`custom:decluttering-template-plus`](#customdecluttering-template-plus)
-- [`custom:decluttering-card-plus`](#customdecluttering-card-plus)
-- [Inside `for_each_from`](#inside-for_each_from-v110)
-- [What every copy is given](#what-every-copy-is-given)
 - [Variable declaration](#variable-declaration)
-- [Variable syntax](#variable-syntax)
-- [Host classes](#host-classes)
+- [`custom:decluttering-card-plus`](#customdecluttering-card-plus)
+- [`custom:decluttering-template-plus`](#customdecluttering-template-plus)
 - [The view strategy](#the-view-strategy-v1110)
+- [The dashboard strategy](#the-dashboard-strategy-v200)
+- [Host classes](#host-classes)
 - [Registered card types](#registered-card-types)
 - [Error messages](#error-messages)
+- [Console warnings](#console-warnings)
 
 ---
 
 ## Dashboard root
 
-Keys that go at the top level of a dashboard's configuration, alongside `views:`.
+Keys at the top level of a dashboard's configuration, beside `views:`. A dashboard in
+storage mode is edited through ⋮ → **Raw configuration editor**.
 
-| Key | Type | Description |
-| --- | --- | --- |
-| `decluttering_templates` | mapping | Template definitions, keyed by name. See [Defining Templates](Defining-Templates). |
-| `decluttering_templates_from` | list of strings, or a single string | URL paths of dashboards to borrow templates from; `'*'` means every dashboard *(v1.8.0+)*. See [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards). |
-| `decluttering_defaults` *(v1.1.0+)* | mapping, or a list | Values every template on this dashboard falls back on, reached last of all |
-| `views[].decluttering_defaults` *(v1.8.0+)* | mapping, or a list | Values for the cards on one view. Beat the template's own defaults *(v1.9.0+)*; only a section's values and a value on the card beat them |
-| `views[].sections[].decluttering_defaults` *(v1.10.0+)* | mapping, or a list | Values for the cards in one section of a sections view. Beat the view's; only a value on the card beats them |
-| `decluttering_variables` *(v1.13.0+)* | list, or a mapping *(v2.3.0+)* | Variable declarations a template takes up by declaring just the name. See [Describing Variables](Describing-Variables#declarations-shared-by-many-templates-decluttering_variables-v1130) |
-| `decluttering_let` *(v2.0.0+)* | mapping, or a list | Values worked out per card from its own variables, which a card cannot override. See [Variables](Variables#values-worked-out-for-a-whole-dashboard-view-or-section-decluttering_let-v200) |
-| `views[].decluttering_let` *(v2.0.0+)* | mapping, or a list | The same for one view (also inside the view strategy). Beats the dashboard's |
-| `views[].sections[].decluttering_let` *(v2.0.0+)* | mapping, or a list | The same for one section. Beats the view's; only a template's own `let:` beats it |
+| Key | Type | What it does | Example |
+| --- | --- | --- | --- |
+| `decluttering_templates` | mapping | The dashboard's templates, keyed by name. A template card with the same name wins. See [Defining Templates](Defining-Templates) | `decluttering_templates: {room_light: {card: {...}}}` |
+| `decluttering_templates_from` | a dashboard's URL path, or a list | Borrows templates from other dashboards; `'*'` means every dashboard *(v1.8.0+)*. This dashboard's own templates always win. `lovelace` names the default dashboard. See [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards) | `decluttering_templates_from: [shared-templates]` |
+| `decluttering_defaults` *(v1.1.0+)* | mapping, or a list | Values every template on the dashboard falls back on, last of all. A borrowed template gets this dashboard's before the lender's | `decluttering_defaults: {colour: amber}` |
+| `decluttering_variables` *(v1.13.0+)* | list, or a mapping *(v2.3.0+)* | [Declarations](#variable-declaration) shared by every template: a template takes one up by declaring the name. The template's own keys win. See [Describing Variables](Describing-Variables#declarations-shared-by-many-templates-decluttering_variables-v1130) | `decluttering_variables: {light: {type: entity, domain: light}}` |
+| `decluttering_let` *(v2.0.0+)* | mapping, or a list | Values worked out for every card from that card's own variables. A card cannot override them. See [Variables](Variables#values-worked-out-for-a-whole-dashboard-view-or-section-decluttering_let-v200) | `decluttering_let: {room_slug: '[[room\|slug]]'}` |
+| `strategy` *(v2.0.0+)* | mapping | With `type: custom:decluttering-card-plus`, generates the whole dashboard. See [below](#the-dashboard-strategy-v200) | `strategy: {type: custom:decluttering-card-plus, views: [...]}` |
 
-A dashboard at the URL path `decluttering-templates` *(v1.13.0+)* is borrowed from by every other dashboard without being named. See [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards#a-library-every-dashboard-gets-decluttering-templates-v1130).
+A dashboard at the URL path `decluttering-templates` *(v1.13.0+)* is a library: every other
+dashboard borrows from it without naming it, and anything else wins over it. See
+[Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards#a-library-every-dashboard-gets-decluttering-templates-v1130).
 
 ```yaml
 decluttering_templates:
@@ -43,6 +57,7 @@ decluttering_templates:
     card:
       type: tile
       entity: '[[light]]'
+      color: '[[colour]]'
 
 decluttering_templates_from:
   - shared-templates
@@ -50,78 +65,269 @@ decluttering_templates_from:
 decluttering_defaults:
   colour: amber
 
+decluttering_let:
+  room_slug: '[[room|slug]]'
+
 views: []
 ```
 
 ![The raw configuration editor showing all three root keys](images/raw-config-editor.png)
 
-*The same keys in the raw configuration editor, which is where a dashboard in storage
-mode is edited: ⋮ → **Raw configuration editor**.*
+*The same keys in the raw configuration editor.*
+
+---
+
+## View and section
+
+| Key | Where | What it does | Example |
+| --- | --- | --- | --- |
+| `decluttering_defaults` *(v1.8.0+)* | a view | Values for every templated card on the view. They beat the template's own defaults *(v1.9.0+)*; only a section's values, the card's own and any `let` beat them. Also read from inside a view strategy | `decluttering_defaults: {room: Kitchen}` |
+| `decluttering_defaults` *(v1.10.0+)* | a section | Values for the cards in one section. They beat the view's | `decluttering_defaults: [{colour: teal}]` |
+| `decluttering_let` *(v2.0.0+)* | a view, or a section | As the dashboard's, for one view or section. The nearer one wins | `decluttering_let: {heading: '[[room]] lights'}` |
+| `strategy` *(v1.11.0+)* | a view | With `type: custom:decluttering-card-plus`, generates the view's sections and badges. See [below](#the-view-strategy-v1110) | `strategy: {type: custom:decluttering-card-plus, sections: [...]}` |
+
+```yaml
+views:
+  - title: Kitchen
+    decluttering_defaults:
+      room: Kitchen
+    sections:
+      - type: grid
+        decluttering_defaults:
+          colour: teal
+        cards:
+          - type: custom:decluttering-card-plus
+            template: room_light
+            variables:
+              light: light.kitchen_ceiling
+```
+
+See [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards#defaults-for-one-view-v180)
+and [Which value wins](Placeholder-Reference#which-value-wins).
 
 ---
 
 ## Template definition
 
-Whether written under `decluttering_templates` or as a `decluttering-template-plus` card.
+One entry under `decluttering_templates`, or a `custom:decluttering-template-plus` card.
 
-| Key | Type | Required | Description |
+### What it builds
+
+**Exactly one** of these. None gives *You must define one card, badge, element, or row in
+the template*; two give *This template defines both "…" and "…"*.
+
+| Key | What it builds | Goes | Example |
 | --- | --- | --- | --- |
-| `card` | mapping | one of these five | A [card](Cards) |
-| `badge` | mapping | one of these five | A [badge](Badges) |
-| `row` | mapping | one of these five | An Entities card [row](Rows) |
-| `element` | mapping | one of these five | A Picture Elements [element](Elements) |
-| `item` *(v2.3.0+)* | mapping | one of these | A block filled in by `with:` and `repeat:` inside a card's own list. See [List Entries](List-Entries#item-templates-a-block-with-defaults-of-its-own) |
-| `group` *(v1.14.0+)* | mapping with `cards:` | one of these five | Several cards laid out in the section as if written there, or several badges in a view's badges *(v1.15.0+)*. `grid_options` beside `cards:` sizes the group itself *(v1.15.2+)*. See [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) |
-| `description` | string | — | What the template is for. Shown to whoever uses it. |
-| `variables` | list, or a mapping *(v2.3.0+)* | — | Descriptions of the variables it takes. See [Describing Variables](Describing-Variables). |
-| `default` | list, or a mapping | — | Fallback variable values. See [Variables](Variables). |
-| `defaults` *(v2.0.0+)* | list, or a mapping | — | The same as `default`. Both written: merged, `default` wins a name both set |
-| `let` *(v1.7.0+)* | mapping, or a list | — | Values the template computes for itself from the others. A card cannot override one. |
-| `extends` *(v1.8.0+)* | string, or a list *(v2.0.0+)* | — | Another template this one starts from; a list folds left to right, later names winning. See [Defining Templates](Defining-Templates#a-template-built-on-another-extends-v180). |
-| `deprecated` *(v2.0.0+)* | `true`, or a message | — | Marks the template as on its way out; cards still render. See [Defining Templates](Defining-Templates#retiring-a-template-deprecated-v200) |
-| `examples` *(v2.0.0+)* | list of variable sets | — | Checked by dashboard health, offered in the editors. Not inherited through `extends`. See [Defining Templates](Defining-Templates#showing-how-it-is-used-examples-v200) |
-| `on_error` *(v2.0.0+)* | mapping, or `hide` | — | Shown instead of the error card for every card using it; a card's own wins. See [Using Templates](Using-Templates#when-a-card-cannot-be-built-on_error-v200) |
-| `source` *(v2.0.0+)* | mapping | — | Written by an install from shared templates (`discussion`, `updated`, `name`, `author`) or the library (`library`, `version`). Never read by substitution; used by Check for updates. Taken off a paste. See [Sharing a Template](Sharing-a-Template#checking-for-updates-v200) |
-| `category` *(v1.8.0+)* | string | — | Groups the template in the picker |
-| `suggest_for` *(v1.13.0+)* | mapping | — | Entity filters; the template is offered in the add-card dialog for matching entities. See [Visual Editors](Visual-Editors#offered-in-the-add-card-dialog-suggest_for-v1130) |
-| `publish` *(v1.14.0+)* | `true`, or a name | — | Lists the template in the add-card dialog's By card list. See [Visual Editors](Visual-Editors#listed-as-a-card-of-its-own-publish-v1140) |
-| `name` *(v1.14.0+)* | string | — | Labels its cards in `debug` console output; variables are filled in. A card's own `name` wins. |
-| `style` | string | — | CSS to inject. See [Styling](Styling). |
+| `card` | A [card](Cards) | anywhere a card goes | `card: {type: tile, entity: '[[light]]'}` |
+| `badge` | A [badge](Badges) | in a view's `badges:` | `badge: {type: entity, entity: '[[sensor]]'}` |
+| `row` | An Entities card [row](Rows) | in an Entities card's `entities:` | `row: {entity: '[[light]]', name: '[[room]]'}` |
+| `element` | A Picture Elements [element](Elements) | in a Picture Elements card's `elements:` | `element: {type: state-icon, entity: '[[light]]'}` |
+| `group` *(v1.14.0+)* | Several cards laid out in the section as if each were written there, or several badges in a view's badges *(v1.15.0+)*. `grid_options` beside `cards:` sizes the group *(v1.15.2+)*. A bare list of cards works too. See [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) | anywhere a card goes | `group: {cards: [{type: tile, entity: '[[light]]'}, ...]}` |
+| `item` *(v2.3.0+)* | A block filled in by `with:` and `repeat:` inside a card's own list. Not usable as a card. See [List Entries](List-Entries#item-templates-a-block-with-defaults-of-its-own) | in a list, through `[[name\|with:…]]` | `item: {entity: '[[entity]]', secondary_info: last-changed}` |
 
-**Exactly one** of `card`, `badge`, `row`, `element`, `group` *(v1.14.0+)*. Any other combination is an error:
+### Variables
 
-> You must define one card, badge, element, or row in the template
+| Key | Type | What it does | Example |
+| --- | --- | --- | --- |
+| `variables` | list, or a mapping *(v2.3.0+)* | [Declarations](#variable-declaration): what each variable is, so the editor shows the right control and checks the value. See [Describing Variables](Describing-Variables) | `variables: [{name: light, type: entity, domain: light}]` |
+| `default` | list, or a mapping | Values to use when a card sets none. See [Variables](Variables#default-values-default) | `default: [{colour: amber}]` |
+| `defaults` *(v2.0.0+)* | list, or a mapping | The same as `default`. Both written: merged, `default` winning a name both set | `defaults: {colour: amber}` |
+| `let` *(v1.7.0+)* | mapping, or a list | Values the template works out from the others. Beat everything, including the card's own. See [Variables](Variables#values-the-template-works-out-for-itself-let-v170) | `let: {light: 'light.[[room\|slug]]_ceiling'}` |
 
-A `group:` without a list under `cards:` says so instead:
+### Building on other templates
 
-> group: needs a list of cards, written under cards:
+| Key | Type | What it does | Example |
+| --- | --- | --- | --- |
+| `extends` *(v1.8.0+)* | template name, or a list *(v2.0.0+)* | Starts from another template and changes only what differs. A list folds left to right, later names winning. See [Defining Templates](Defining-Templates#a-template-built-on-another-extends-v180) | `extends: room_tile` |
+
+Under `extends`, the content (`card:` and the rest) is merged key by key, a `null` removes a
+key, and a list is replaced unless edited with `__append__`, `__prepend__`, `__update__` or
+`__remove__` *(v2.0.0+)*. Declarations merge by name; defaults and `let` stack, the child's
+first. Every other key below is inherited whole, and replaced whole if the child sets it
+(a child's `style` replaces the parent's rather than adding to it), except `deprecated` and
+`examples`, which are not inherited.
+
+### About the template
+
+| Key | Type | What it does | Example |
+| --- | --- | --- | --- |
+| `description` | text | What the template is for. Shown in the card editor, the picker and a published entry | `description: A light tile for one room` |
+| `category` *(v1.8.0+)* | text | Groups the template in the picker: `Lighting · room_tile` | `category: Lighting` |
+| `name` *(v1.14.0+)* | text | Labels its cards in `debug` console output and in dashboard health. Placeholders are filled; a card's own `name` wins | `name: '[[room]] light'` |
+| `deprecated` *(v2.0.0+)* | `true`, or a message | Marks the template as on its way out: a console warning, a note in the editors, sorted last in the picker. Cards still render. See [Defining Templates](Defining-Templates#retiring-a-template-deprecated-v200) | `deprecated: Use room_tile_v2` |
+| `examples` *(v2.0.0+)* | list of variable sets | Example values: the editor's preview and *Start from example*, and checked by dashboard health. See [Defining Templates](Defining-Templates#showing-how-it-is-used-examples-v200) | `examples: [{light: light.kitchen_ceiling, room: Kitchen}]` |
+| `source` *(v2.0.0+)* | mapping | Written by installing a shared or library template; read only by *Check for updates*. Taken off a paste. See [Sharing a Template](Sharing-a-Template#checking-for-updates-v200) | written for you |
+
+### How it shows up
+
+| Key | Type | What it does | Example |
+| --- | --- | --- | --- |
+| `style` | text (CSS) | CSS put in front of the card, before a card's own `style`. Placeholders are filled. See [Styling](Styling) | `style: ':host { --tile-color: var(--amber-color); }'` |
+| `grid_options` *(v1.2.0+)* | mapping | The size every card using it asks for in a sections view; a card's own wins. Also handed to the card it builds *(v2.3.0+)*. Placeholders are **not** filled here. See [Styling](Styling#asking-for-a-size-once-v120) | `grid_options: {columns: 6, rows: 2}` |
+| `on_error` *(v2.0.0+)* | `hide`, or content of the template's kind | What every card using it shows instead of an error; a card's own wins. See [Using Templates](Using-Templates#when-a-card-cannot-be-built-on_error-v200) | `on_error: hide` |
+| `suggest_for` *(v1.13.0+)* | entity filters | Offers the template in the add-card or add-badge dialog for entities that match. Takes `entities`, `domain`, `device_class`, `integration`, `unit`, `state_class`, `area`, `floor`, `label`, `category`, `exclude`. Card and badge templates only. See [Visual Editors](Visual-Editors#offered-in-the-add-card-dialog-suggest_for-v1130) | `suggest_for: {domain: light}` |
+| `publish` *(v1.14.0+)* | `true`, or a name | Lists the template as a card of its own in the add-card dialog (or the badge dialog, for a badge template). See [Visual Editors](Visual-Editors#listed-as-a-card-of-its-own-publish-v1140) | `publish: Room light` |
+
+```yaml
+decluttering_templates:
+  room_tile:
+    description: A light tile for one room
+    category: Lighting
+    variables:
+      - name: light
+        type: entity
+        domain: light
+        required: true
+      - name: room
+    default:
+      - colour: amber
+    let:
+      heading: '[[room|title]]'
+    grid_options:
+      columns: 6
+    suggest_for:
+      domain: light
+    card:
+      type: tile
+      entity: '[[light]]'
+      name: '[[heading]]'
+      color: '[[colour]]'
+
+  dim_tile:
+    extends: room_tile
+    card:
+      icon: mdi:lightbulb-on-50
+```
+
+---
+
+## Variable declaration
+
+One entry of a template's `variables:` (or of `decluttering_variables`). In the mapping form
+*(v2.3.0+)*, `light: {type: entity}` is a whole declaration, `colour: amber` declares
+`colour` with that default, and `room:` with nothing declares the name only. See
+[Describing Variables](Describing-Variables).
+
+| Key | Type | What it does | Example |
+| --- | --- | --- | --- |
+| `name` | text | The variable's name, as written in `[[name]]`. Required in the list form | `name: light` |
+| `label` | text | What the editor calls it. Defaults to the name | `label: Ceiling light` |
+| `description` | text | Help text under the control | `description: The light this tile controls` |
+| `selector` | mapping | Any Home Assistant selector, for the editor's control. Wins over `type`. `{card: {}}` takes a whole card *(v1.8.0+)* | `selector: {entity: {domain: light}}` |
+| `type` *(v2.0.0+)* | `entity`, `number`, `boolean`, `icon`, `color`, `text` or `select` | A short way to pick a control, and a check on the value. `select` needs `allowed:`; without it you get a text box. See [Describing Variables](Describing-Variables#saying-what-kind-of-value-it-takes-type-v200) | `type: entity` |
+| `domain`, `device_class` *(v2.0.0+)* | text, or a list | With `type: entity`: narrow the picker, and warn about anything else | `domain: [light, switch]` |
+| `min`, `max`, `step`, `unit` *(v2.0.0+)* | number / text | With `type: number`. Both ends make a slider | `min: 0`, `max: 100`, `unit: '%'` |
+| `multiline` *(v2.0.0+)* | `true` | With `type: text`: a big text box | `multiline: true` |
+| `default` | anything | The value when a card sets none. Beats the template's `default:` list | `default: amber` |
+| `defaults` *(v2.0.0+)* | anything | The same as `default`; `default` wins if both are written | `defaults: amber` |
+| `required` *(v1.1.0+)* | `true` | The editor flags a card that leaves it empty. In a repeat, a copy with nothing for it is dropped. See [Describing Variables](Describing-Variables#insisting-on-a-value-v110) | `required: true` |
+| `pattern` *(v1.8.0+)* | regular expression | The editor warns when the value does not match. Warns, never blocks | `pattern: '^light\.'` |
+| `allowed` *(v1.8.0+)* | list | The values it may take; the editor warns about anything else, and shows a dropdown when there is no `selector` or `type` *(v1.11.0+)* | `allowed: [auto, heat, 'off']` |
+| `group` *(v1.8.0+)* | text | Folds the control into a section of the card editor | `group: Appearance` |
+
+```yaml
+variables:
+  - name: light
+    label: Ceiling light
+    type: entity
+    domain: light
+    required: true
+  - name: brightness
+    type: number
+    min: 0
+    max: 100
+    step: 5
+    unit: '%'
+    default: 60
+    group: Appearance
+  - name: mode
+    allowed: [auto, heat, 'off']
+```
+
+---
+
+## `custom:decluttering-card-plus`
+
+Uses a template. The same card goes everywhere: as a card, in `badges:`, in an Entities
+card's `entities:`, and in a Picture Elements card's `elements:`. See
+[Using Templates](Using-Templates).
+
+### Choosing the template and filling it in
+
+| Key | Type | What it does | Example |
+| --- | --- | --- | --- |
+| `type` | text | `custom:decluttering-card-plus` | `type: custom:decluttering-card-plus` |
+| `template` | text | The template to use. Required, unless `template_by_domain` is set; then it is the fallback | `template: room_tile` |
+| `variables` | mapping, or a list | The values to fill in. A mapping value's keys are reachable as `[[name.key]]`. See [Variables](Variables#passing-values) | `variables: {light: light.kitchen_ceiling, room: Kitchen}` |
+| `template_by_domain` *(v2.0.0+)* | mapping | A template per entity domain, plus `default:`, chosen by the domain of the `entity` variable (the card's, or each copy's). See [Using Templates](Using-Templates#a-template-per-domain-template_by_domain-v200) | `template_by_domain: {light: light_tile, default: plain_tile}` |
+| `inherit_variables` *(v1.13.0+)* | `true` | On a card inside a template's content: take every variable of the card around it, its own winning. See [Defining Templates](Defining-Templates#templates-inside-templates-inherit_variables-v1130) | `inherit_variables: true` |
+| `rebuild_on` *(v2.0.0+)* | entity id, or a list | Build the card again when one of these entities' state changes, and let `\|state` read them. See [Variables](Variables#following-an-entitys-state-rebuild_on-v200) | `rebuild_on: input_select.house_mode` |
+
+### Changing what it builds
+
+| Key | Type | What it does | Example |
+| --- | --- | --- | --- |
+| `card` / `badge` / `row` / `element` *(v1.12.0+)* | mapping | Laid over what the template builds, taken as written. `null` removes a key; under a list, `__append__`, `__prepend__`, `__update__` and `__remove__` edit it *(v2.0.0+)*. Must match the template's kind. See [Using Templates](Using-Templates#changing-one-card-without-a-new-template-v1120) | `card: {features: {__append__: [{type: light-brightness}]}}` |
+| `style` | text (CSS) | Extra CSS, after the template's. See [Styling](Styling) | `style: 'ha-card { --ha-card-border-width: 0; }'` |
+| `style` | mapping | **In a Picture Elements card only**: the element's position, read by Home Assistant. See [Elements](Elements) | `style: {top: 40%, left: 25%}` |
+| `grid_options` *(v1.2.0+)* | mapping | The size it asks for in a sections view. Beats the template's. Placeholders are not filled here | `grid_options: {columns: 12}` |
+| `visibility` | list | Home Assistant's own visibility conditions, for cards and badges. See [Visibility](Visibility) | `visibility: [{condition: state, entity: input_boolean.guests, state: 'on'}]` |
+| `fit` *(v1.1.0+)* | `box` or `contents` | `contents` gives up the card's own box, for layouts that need it. See [Styling](Styling#when-a-card-comes-out-spread-across-the-row-v110) | `fit: contents` |
+| `on_error` *(v2.0.0+)* | `hide`, or content of the template's kind | What to show instead of an error card. Beats the template's. See [Using Templates](Using-Templates#when-a-card-cannot-be-built-on_error-v200) | `on_error: {type: markdown, content: Kitchen card missing}` |
+
+### Repeating
+
+The keys that make one card build many copies. Every key, with examples, is on
+[Repeat Reference](Repeat-Reference#keys-on-the-card).
+
+| Key | Type | What it does | Example |
+| --- | --- | --- | --- |
+| `for_each` | list, or a mapping | A copy per item you write out | `for_each: [{light: light.hall}, {light: light.landing}]` |
+| `for_each_from` *(v1.1.0+)* | mapping | A copy per thing Home Assistant knows about. See [Repeat Reference](Repeat-Reference#sources) | `for_each_from: {domain: light, area: Kitchen}` |
+| `columns` | number | Copies side by side. Defaults to 1 | `columns: 3` |
+| `min_column_width` *(v1.1.0+)* | number | Pixels; drops a column rather than going narrower | `min_column_width: 160` |
+| `gap` *(v1.2.0+)* | number | Pixels between copies, or between the cards of a stack the template builds | `gap: 8` |
+| `empty` *(v1.2.0+)* | card | Shown when there are no copies, as written | `empty: {type: markdown, content: Nothing on}` |
+| `lazy` *(v2.0.0+)* | `true` | Build copies only as they near the screen | `lazy: true` |
+| `lazy_eager` *(v2.0.0+)* | number | How many `lazy` builds straight away. Defaults to 6 | `lazy_eager: 9` |
+
+### Finding out what went wrong
+
+| Key | Type | What it does | Example |
+| --- | --- | --- | --- |
+| `debug` *(v1.2.0+)* | `true`, `yaml`, `console` or `report` | `true` shows what the card builds, as JSON, instead of the card; `yaml` *(v1.13.0+)* does the same as YAML; `console` *(v1.13.0+)* leaves the card alone and logs how it was built; `report` *(v2.0.0+)* logs and adds a panel to copy. See [Troubleshooting](Troubleshooting#working-out-what-a-card-actually-built-v120) | `debug: console` |
+| `name` *(v1.14.0+)* | text | Labels this card in debug output and dashboard health, over the template's `name` | `name: '[[room]] tile'` |
+| `redact` *(v2.1.0+)* | `false` | Leaves passwords, tokens and addresses in a `debug: report`. Defaults to `true` | `redact: false` |
+| `strict` *(v1.2.0+)* | `true` | A placeholder nothing fills makes the card an error instead of showing the brackets. Single cards only; not for repeats or `style` | `strict: true` |
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_tile
+variables:
+  light: light.living_room_ceiling
+  room: Living Room
+rebuild_on: input_select.living_room_scene
+grid_options:
+  columns: 6
+card:
+  features:
+    __append__:
+      - type: light-brightness
+on_error: hide
+```
 
 ---
 
 ## `custom:decluttering-template-plus`
 
-Defines a template as a card. Visible only in edit mode.
-
-| Key | Type | Required | Description |
-| --- | --- | --- | --- |
-| `type` | string | ✅ | `custom:decluttering-template-plus` |
-| `template` | string | ✅ | The template's name |
-| `card` / `badge` / `row` / `element` | mapping | ✅ (one) | The content |
-| `description` | string | — | What the template is for |
-| `variables` | list, or a mapping *(v2.3.0+)* | — | Variable declarations |
-| `default` | list, or a mapping | — | Fallback variable values |
-| `defaults` *(v2.0.0+)* | list, or a mapping | — | The same as `default` |
-| `let` *(v1.7.0+)* | mapping, or a list | — | Values the template computes for itself |
-| `extends` *(v1.8.0+)* | string, or a list *(v2.0.0+)* | — | Another template this one starts from |
-| `deprecated` *(v2.0.0+)* | `true`, or a message | — | Marks the template as on its way out |
-| `examples` *(v2.0.0+)* | list of variable sets | — | Example values, checked by dashboard health |
-| `on_error` *(v2.0.0+)* | mapping, or `hide` | — | Shown instead of the error card |
-| `category` *(v1.8.0+)* | string | — | Groups the template in the picker |
-| `style` | string | — | CSS to inject |
+Defines a template as a card on a view, instead of under `decluttering_templates`. It shows
+only in edit mode, outlined, previewed with its defaults. It takes `type`, `template` (the
+name, required) and every [template definition](#template-definition) key.
 
 ```yaml
 type: custom:decluttering-template-plus
 template: room_light
+category: Lighting
 card:
   type: tile
   entity: '[[light]]'
@@ -131,239 +337,94 @@ default:
   - room: Living Room
 ```
 
----
-
-## `custom:decluttering-card-plus`
-
-Uses a template.
-
-| Key | Type | Required | Description |
-| --- | --- | --- | --- |
-| `type` | string | ✅ | `custom:decluttering-card-plus` |
-| `template` | string | ✅, unless `template_by_domain` is set | Name of the template to use; beside `template_by_domain`, the fallback for a domain with no entry |
-| `template_by_domain` *(v2.0.0+)* | mapping | — | A template per entity domain, plus `default`; each copy of a repeat picks its own. See [Using Templates](Using-Templates#a-template-per-domain-template_by_domain-v200) |
-| `variables` | list, or a mapping | — | Values to substitute |
-| `for_each` | list | — | Render the template once per item. Card templates only. See [Repeating a Template](Repeating-a-Template). |
-| `for_each_from` *(v1.1.0+)* | mapping | — | What to repeat over, read from Home Assistant rather than written out |
-| `columns` | number | — | How many copies sit side by side. Defaults to 1 |
-| `min_column_width` *(v1.1.0+)* | number | — | Pixels. Drops a column rather than going narrower |
-| `gap` *(v1.2.0+)* | number | — | Pixels between repeated copies. Leave out for Home Assistant's own spacing |
-| `empty` *(v1.2.0+)* | card | — | What to render when a repeat produces no copies |
-| `lazy` *(v2.0.0+)* | boolean | — | Build a repeat's copies only as they near the screen, after the first few |
-| `lazy_eager` *(v2.0.0+)* | number | — | How many copies a lazy repeat builds straight away. Defaults to 6 |
-| `grid_options` *(v1.2.0+)* | mapping | — | How much of a sections grid to ask for. Beats the template's |
-| `debug` *(v1.2.0+)* | boolean, `yaml`, `console` or `report` | — | `true` renders what the card builds instead of the card; `yaml` *(v1.13.0+)* does the same as YAML; `console` *(v1.13.0+)* leaves the card alone and logs how it was built; from v1.14.0 `true` and `yaml` log too; `report` *(v2.0.0+)* logs as `console` does and adds a panel with the same account as Markdown to copy or download, secrets replaced. See [Troubleshooting](Troubleshooting#to-send-to-someone-else-debug-report-v200) |
-| `redact` *(v2.1.0+)* | boolean | `true` | `false` leaves the passwords, tokens, addresses and hosts in a `debug: report`, which says so at the top. See [Troubleshooting](Troubleshooting#leaving-everything-in-redact-false-v210) |
-| `name` *(v1.14.0+)* | string | — | Labels this card in `debug` console output, over the template's `name`. See [Troubleshooting](Troubleshooting#telling-cards-apart-name-v1140) |
-| `inherit_variables` *(v1.13.0+)* | boolean | — | On a card nested inside a template: be handed every variable of the card around it. See [Defining Templates](Defining-Templates#templates-inside-templates-inherit_variables-v1130) |
-| `strict` *(v1.2.0+)* | boolean | — | Refuse rather than render a variable nothing set |
-| `on_error` *(v2.0.0+)* | mapping, or `hide` | — | What to show instead of the error card when the card cannot be built. See [Using Templates](Using-Templates#when-a-card-cannot-be-built-on_error-v200) |
-| `rebuild_on` *(v2.0.0+)* | entity id, or a list | — | Build again when one of these entities' state changes; `\|state` can read only these. See [Variables](Variables#following-an-entitys-state-rebuild_on-v200) |
-| `fit` *(v1.1.0+)* | string | — | `box` (default) keeps a box of its own; `contents` gives it up. See [Styling](Styling#when-a-card-comes-out-spread-across-the-row-v110) |
-| `style` | string | — | Extra CSS, appended after the template's |
-| `style` | mapping | — | **In a Picture Elements card only**, this is the element's position. See [Elements](Elements). |
-| `visibility` | list | — | Standard Home Assistant conditions, applied to this card |
-| `card` / `badge` / `row` / `element` *(v1.12.0+)* | mapping | — | Laid over what the template builds; under a list, `__append__`, `__prepend__`, `__update__` and `__remove__` edit it *(v2.0.0+)*. See [Using Templates](Using-Templates#changing-one-card-without-a-new-template-v1120) |
-
-```yaml
-type: custom:decluttering-card-plus
-template: room_light
-variables:
-  - light: light.kitchen
-  - room: Kitchen
-```
+See [Defining Templates](Defining-Templates#method-2--a-template-card).
 
 ---
 
 ## Inside `for_each_from` *(v1.1.0+)*
 
-| Key | Type | Description |
-| --- | --- | --- |
-| `entities` | string, list or `true` | Repeat over entities matching these id patterns. The default when `areas` is absent |
-| `areas` | string, list or `true` | Repeat over areas matching these patterns |
-| `range` *(v1.2.0+)* | number | Repeat this many times, with only the position to go on |
-| `devices` *(v1.8.0+)* | string, list or `true` | Repeat over devices, by id or name pattern |
-| `floors` *(v1.8.0+)* | string, list or `true` | Repeat over floors, by id or name pattern |
-| `labels` *(v1.8.0+)* | string, list or `true` | Repeat over labels, by id or name pattern |
-| `group_by` *(v1.8.0+)* | string | Fold an entity repeat into one copy per `domain`, `area`, `floor` or `label` |
-| `views` *(v2.0.0+)* | string, list or `true` | Repeat over the views of the dashboard the card is on, by title or path pattern, in the dashboard's order |
-| `subviews` *(v2.0.0+)* | boolean | With `views`, include subviews too |
-| `template` *(v2.0.0+)* | string | Repeat over the list a Jinja template renders, rendered once when the card is built |
-| `domain` | string or list | Narrows to entities of these domains |
-| `device_class` *(v1.2.0+)* | string or list | Narrows to entities reporting these device classes |
-| `integration` *(v1.2.0+)* | string or list | Narrows to entities from these integrations |
-| `unit` *(v2.0.0+)* | string or list | Narrows to entities whose state reports this `unit_of_measurement`, compared exactly |
-| `state_class` *(v2.0.0+)* | string or list | Narrows to entities with these state classes |
-| `category` *(v2.0.0+)* | string or list | Narrows to entities filed under these categories, by name or id |
-| `include_hidden` *(v2.0.0+)* | boolean | Keep entities Home Assistant hides, which a sweep leaves out |
-| `entity_category` *(v2.0.0+)* | string, list or `all` | Also keep `diagnostic` or `config` entities (or `all` of them), which a sweep now leaves out |
-| `area` | string or list | Narrows to these areas, by name or id |
-| `floor` | string or list | Narrows to these floors, by name or id |
-| `label` | string or list | Narrows to things carrying these labels, by name or id |
-| `exclude` *(v1.2.0+)* | string, list or mapping | What to leave out. Patterns mean entity ids; a mapping narrows by anything above |
-| `sort` *(v1.2.0+)* | string or list | `name`, `entity`, `id`, `area`, `domain`, `floor`. `none` keeps the registry order; any other name is read as a key the copies carry *(v1.3.0+)*, and `attr:<name>` reads a state attribute *(v1.5.0+)*. A leading minus reverses one key, and a list breaks ties with the next *(v1.5.0+)* |
-| `reverse` *(v1.2.0+)* | boolean | Turns whichever order was chosen around |
-| `limit` *(v1.2.0+)* | number | At most this many copies. `total` still reports what matched |
-| `offset` *(v1.5.0+)* | number | Skip this many copies first, so two cards can split one list. `total` ignores the window |
-| `require` *(v1.5.0+)* | string or list | Drop a copy whose named keys came out empty, before anything is counted |
-| `overrides` *(v1.5.0+)* | mapping | Extra variables for particular copies, keyed by entity id, area id or pattern |
-| `with` *(v1.2.0+)* | mapping | For an area source - or a device, floor or label one *(v1.8.0+)* - the entities to gather for each copy, plus `keep_empty` |
+Moved to [Repeat Reference](Repeat-Reference): [sources](Repeat-Reference#sources),
+[filters](Repeat-Reference#filters), [order and how many](Repeat-Reference#order-and-how-many).
 
 ## What every copy is given
 
-| Name | From | Is |
-| --- | --- | --- |
-| `index`, `count` | any repeat | Position counted from one, and how many |
-| `index0`, `first`, `last` *(v1.2.0+)* | any repeat | Position from zero, and whether this is an end |
-| `entity`, `name`, `domain`, `area`, `area_id` | an entity source | The entity and where it lives |
-| `area_id`, `area`, `area_icon`, `floor` | an area source | The area and its floor |
-| `device_id`, `device`, `name`, `area`, `area_id`, `manufacturer`, `model` *(v1.8.0+)* | a device source | The device and where it is |
-| `floor_id`, `floor`, `name`, `level` *(v1.8.0+)* | a floor source | The floor |
-| `label_id`, `label`, `name` *(v1.8.0+)* | a label source | The label |
-| `group`, `name`, `items`, `entities`, `entity_count` *(v1.8.0+)* | `group_by` | The group and what fell into it |
-| `total` *(v1.2.0+)* | a registry source | What matched before `limit` and `offset`, and after `require` *(v1.5.0+)* |
-| `items`, `entities`, `entity_count` *(v1.2.0+)* | an area source with `with` | What is in that area |
-| `name`, `path`, `navigation_path`, `icon`, `view_index` *(v2.0.0+)* | a `views` source | The view and how to get to it |
-| `category` *(v2.0.0+)* | a source narrowed by `category` | The name of the category it matched |
-| the mapping's keys, or `item` *(v2.0.0+)* | a `template` source | What the template listed; a list of entity ids gives the entity values instead |
-
-## Variable declaration
-
-One entry of a template's `variables:` list.
-
-| Key | Type | Required | Description |
-| --- | --- | --- | --- |
-| `name` | string | ✅ | The variable's name, as written in `[[name]]` |
-| `label` | string | — | What the editor calls it. Defaults to the name |
-| `description` | string | — | Helper text under the control |
-| `selector` | mapping | — | Any Home Assistant selector. Defaults to a text box |
-| `default` | any | — | The value to use when a card does not set one |
-| `pattern` *(v1.8.0+)* | string | — | A regular expression the value should match. Warns, never blocks |
-| `allowed` *(v1.8.0+)* | list | — | The values it may take. Warns, never blocks; wins over `pattern` |
-| `group` *(v1.8.0+)* | string | — | Folds the declaration into a section of the card editor |
-| `type` *(v2.0.0+)* | string | — | `entity`, `number`, `boolean`, `icon`, `color`, `text` or `select`, instead of a selector. See [Describing Variables](Describing-Variables#saying-what-kind-of-value-it-takes-type-v200) |
-| `domain`, `device_class` *(v2.0.0+)* | string or list | — | With `type: entity`: narrow the picker, and warn about others |
-| `min`, `max`, `step`, `unit` *(v2.0.0+)* | number / string | — | With `type: number`. Both ends make a slider |
-| `multiline` *(v2.0.0+)* | boolean | — | With `type: text`: a big text box |
-
----
+Moved to [Repeat Reference](Repeat-Reference#what-each-copy-is-given).
 
 ## Variable syntax
 
-| Form | Behaviour |
-| --- | --- |
-| `'[[name]]'` as an entire value | Substituted with the value, type preserved (number, boolean, mapping, list, `null`) |
-| `[[name]]` inside a longer string | Substituted as text |
-| `[[name\|slug]]` | Lower case, non-alphanumeric runs become `_` |
-| `[[name\|upper]]` / `[[name\|lower]]` | Case changed |
-| `[[name\|title]]` | Each word capitalised |
-| `[[name\|kebab]]` *(v1.1.0+)* | Lower case, non-alphanumeric runs become `-` |
-| `[[name\|trim]]` *(v1.3.0+)* | Whitespace removed from both ends |
-| `[[name\|capitalize]]` *(v1.3.0+)* | First character upper-cased, the rest left alone |
-| `[[name\|replace:from:to]]` *(v1.4.0+)* | Every `from` swapped for `to`; no `to` deletes |
-| `[[name\|prefix:text]]` / `[[name\|suffix:text]]` *(v1.4.0+)* | Text put in front or after; an empty value stays empty |
-| `[[name\|max:12]]` *(v1.4.0+)* | Shortened to that many characters, ending with `…` |
-| `[[name\|map:a=1,b=2]]` *(v1.4.0+)* | Looked up in the pairs; `*=` catches the rest |
-| `[[name\|json]]` *(v1.2.0+)* | The value as its JSON text. The one step that takes a mapping or a list |
-| `[[name\|friendly_name]]` etc *(v1.1.0+)* | Asks Home Assistant. Also `area`, `device`, `attr:<name>` |
-| `[[name\|floor]]`, `[[name\|area_id]]`, `[[name\|device_id]]` *(v1.2.0+)* | The floor, and the ids behind the names |
-| `[[name\|default:Text]]` *(v1.2.0+)* | That text when nothing set the variable |
-| `[[name\|or:other]]` *(v1.2.0+)* | Another variable's value when nothing set this one |
-| `[[name\|with:k=v,k2=v2]]` / `with:mapping_var` *(v2.3.0+)* | A mapping variable or item template filled in once with those values |
-| `[[name\|repeat:list_or_source]]` *(v2.3.0+)* | The same, once per item, spliced into the list it sits in |
-| `[[name\|repeat:list_or_source\|flat]]` *(v2.4.0+)* | The same, with each copy that is a list laid out in the outer list. See [List Entries](List-Entries#one-list-from-a-repeat-inside-a-repeat-flat-v240) |
-| `[[name\|bool]]` *(v1.12.0+)* | A real `true` or `false` as a whole value; unset is `false` |
-| `[[name\|if:other]]` / `[[name\|if:other=text]]` *(v1.12.0+)* | Kept only while `other` is a yes, or is that text; otherwise treated as unset |
-| `[[name\|if:!other]]` / `[[name\|if:other!=text]]` *(v2.0.0+)* | `if:` turned round |
-| `[[name\|add:1]]`, `sub:`, `mul:`, `div:`, `mod:` *(v2.0.0+)* | Arithmetic; a real number as a whole value |
-| `[[name\|round]]` / `[[name\|round:2]]` *(v2.0.0+)* | Rounded to a whole number, or that many places, written in full |
-| `[[name\|pad:2]]` *(v2.0.0+)* | A whole number zero-padded to that many digits; always text |
-| `[[name\|join]]` / `[[name\|join:sep]]` *(v2.0.0+)* | A list written as text, `, ` between items |
-| `[[name\|split]]` / `[[name\|split:sep]]` *(v2.0.0+)* | Text made into a list; a real list as a whole value; steps after it shape each item |
-| `[[name\|first]]`, `[[name\|last]]`, `[[name\|count]]` *(v2.0.0+)* | One item, or how many (unset counts 0) |
-| `[[name\|icon]]`, `manufacturer`, `model`, `area_icon`, `floor_icon`, `device_class` *(v2.0.0+)* | More answers from Home Assistant |
-| `[[name\|translate]]` *(v2.0.0+)* | Home Assistant's own word: an integration's name, or a translation key with a dot in it |
-| `[[name\|state]]` *(v2.0.0+)* | The state of an entity listed in the card's `rebuild_on`; anything else stays in place |
-| `[[name\|exists]]` *(v2.0.0+)* | Whether Home Assistant knows that entity; a real `true` or `false` |
-| `[[name\|contains:text]]` *(v2.0.0+)* | Whether the text is in it, or for a list whether an item is exactly that |
-| `[[name\|find:text]]` *(v2.0.0+)* | Where the text starts, from 0; `-1` when absent |
-| `[[name?]]` *(v1.1.0+)* | The key is removed entirely when nothing set it, and from v1.12.0 a block it leaves empty goes too |
-| `[[!name]]` *(v1.1.0+)* | The literal text `[[name]]` |
-| `[[a.b]]` *(v1.2.0+)* | Reaches into a nested mapping, three levels deep |
-| Any other word after the bar | Not a transform; left in place |
-| No matching variable or default | Left in place as literal `[[name]]` |
-
-Steps chain, left to right: `[[room|or:name|default:Somewhere|slug|upper]]`. A resolver
-reads its value as an entity id, so it has to come before anything reshapes it.
-
-A transformed placeholder is always text, whatever the value's own type, except where a step
-says otherwise: `bool`, `exists`, `contains:`, `count` and the arithmetic steps put in a real
-value when the placeholder is the whole value *(v2.0.0+)*.
-
-| Precedence | Winner |
-| --- | --- |
-| `variables` on the card vs any default | `variables` |
-| `default` inside a declaration vs the `default:` list | the declaration |
-| Same key listed twice | the first |
-
-Substitution repeats until nothing changes, to a maximum of 10 passes. A self-referencing
-variable stops there with a console warning. A template that uses *itself* is refused
-outright *(v1.2.0+)* — see
-[Troubleshooting](Troubleshooting#the-tab-stops-responding-when-a-dashboard-loads-v120).
-
-Full detail: [Variables](Variables).
-
----
-
-## Host classes
-
-Applied to the wrapper element, for use in `style`.
-
-| Class | Applied to |
-| --- | --- |
-| `decluttering-container` | Card, row and element templates |
-| `decluttering-badge` | Badge templates |
-| `decluttering-card` | Card templates only |
-| `decluttering-fit-contents` *(v1.1.0+)* | A card set to `fit: contents` |
-| `child-card-hidden` | A card hidden by its own `visibility` conditions |
+Moved to [Placeholder Reference](Placeholder-Reference), which lists every step with an
+example.
 
 ---
 
 ## The view strategy *(v1.11.0+)*
 
-On a view, `strategy:` with `type: custom:decluttering-card-plus`. See
+On a view, `strategy:` with `type: custom:decluttering-card-plus` writes the view's sections
+and badges, repeating some of them. See
 [Repeating Sections and Badges](Repeating-Sections).
 
-| Key | Type | Description |
-| --- | --- | --- |
-| `type` | string | `custom:decluttering-card-plus` |
-| `sections` | list | Sections as written, and repeats that write one section per item |
-| `badges` | list | Badges as written, and repeats that write one badge per item |
-| `variables` | list, or a mapping | Values every repeated entry gets, underneath its own |
-| `decluttering_defaults` | mapping | View-level values for the templated cards in the view |
-| *anything else* | | Passed to the view: `max_columns`, `dense_section_placement`, `background`… |
+| Key | Type | What it does | Example |
+| --- | --- | --- | --- |
+| `type` | text | `custom:decluttering-card-plus` | |
+| `sections` | list | Sections as written, and [repeats](Repeat-Reference#strategies) that write one section per item. The view becomes a sections view | `sections: [{for_each_from: {areas: true}, section: {...}}]` |
+| `badges` | list | Badges as written, and repeats that write one badge per item | `badges: [{for_each_from: {domain: person}, badge: {...}}]` |
+| `variables` | mapping, or a list | Values every repeat gets, underneath its own. Sections and badges written out as they are do not get them | `variables: {floor: ground_floor}` |
+| `decluttering_defaults` | mapping, or a list | View values for the templated cards, as on any view | `decluttering_defaults: {colour: amber}` |
+| `decluttering_let` *(v2.0.0+)* | mapping, or a list | View `let` values, as on any view | `decluttering_let: {room_slug: '[[room\|slug]]'}` |
+| *anything else* | | Passed to the view: `title`, `path`, `max_columns`, `background`… | `max_columns: 3` |
 
-A repeated entry:
-
-| Key | Type | Description |
-| --- | --- | --- |
-| `for_each` | list | One copy per item |
-| `for_each_from` | mapping | One copy per thing Home Assistant knows about. Same keys as [below](#inside-for_each_from-v110) |
-| `section` / `badge` | mapping | What each copy is, with placeholders filled from the copy |
-| `variables` | list, or a mapping | Values every copy of this entry gets |
-| `empty` | mapping | The section or badge to show when nothing matches |
+```yaml
+views:
+  - title: Rooms
+    strategy:
+      type: custom:decluttering-card-plus
+      max_columns: 3
+      sections:
+        - for_each_from:
+            areas: true
+          section:
+            type: grid
+            cards:
+              - type: heading
+                heading: '[[area]]'
+              - type: custom:decluttering-card-plus
+                template: room_lights
+```
 
 ## The dashboard strategy *(v2.0.0+)*
 
-On a dashboard, `strategy:` with `type: custom:decluttering-card-plus`. See
+On a dashboard, `strategy:` with `type: custom:decluttering-card-plus` writes the views,
+repeating some of them. See
 [Repeating Sections and Badges](Repeating-Sections#a-view-per-item-the-dashboard-strategy-v200).
 
-| Key | Type | Description |
-| --- | --- | --- |
-| `type` | string | `custom:decluttering-card-plus`, written as the dashboard's `strategy:` |
-| `views` | list | Views as written, and repeats (`for_each` / `for_each_from` + `view`, optional `variables`, `empty`) that write one view per item |
-| `variables` | list, or a mapping | Values every repeated view gets |
-| *anything else* | | Copied to the written dashboard's root: `decluttering_templates`, `decluttering_defaults`, `decluttering_variables`, `decluttering_templates_from`… |
+| Key | Type | What it does | Example |
+| --- | --- | --- | --- |
+| `type` | text | `custom:decluttering-card-plus` | |
+| `views` | list | Views as written, and [repeats](Repeat-Reference#strategies) (`for_each` or `for_each_from` with `view:`) that write one view per item | `views: [{for_each_from: {areas: true}, view: {...}}]` |
+| `variables` | mapping, or a list | Values for every repeated view; also fill the views written out and the other root keys *(v2.3.0+)* | `variables: {house: The Old Barn}` |
+| `decluttering_*` | | Copied to the dashboard as written: templates, defaults, `let`, declarations, borrowing | `decluttering_templates: {...}` |
+| *anything else* | | Copied to the dashboard's root, filled with `variables` *(v2.3.0+)* | `title: '[[house]]'` |
+
+---
+
+## Host classes
+
+Classes on the element wrapping the card, for use in `style`. See
+[Styling](Styling).
+
+| Class | On |
+| --- | --- |
+| `decluttering-container` | card, row and element templates |
+| `decluttering-badge` | badge templates |
+| `decluttering-card` | card templates only |
+| `decluttering-fit-contents` *(v1.1.0+)* | a card set to `fit: contents` |
+| `child-card-hidden` | a card whose wrapped card has hidden itself (its own visibility, or a conditional) |
+| `decluttering-report` *(v2.0.0+)* | a card showing `debug: report` |
+
+```yaml
+style: |
+  :host(.child-card-hidden) { display: none; }
+```
 
 ---
 
@@ -371,37 +432,63 @@ On a dashboard, `strategy:` with `type: custom:decluttering-card-plus`. See
 
 | Type | Purpose |
 | --- | --- |
-| `custom:decluttering-card-plus` | Use a template |
-| `custom:decluttering-template-plus` | Define a template |
-| `custom:decluttering-card` | Compatibility alias, when the original card is not installed |
-| `custom:decluttering-template` | Compatibility alias, when the original card is not installed |
+| `custom:decluttering-card-plus` | Uses a template. In the card picker and the badge picker |
+| `custom:decluttering-template-plus` | Defines a template |
+| `custom:decluttering-card-plus-group` *(v1.14.0+)* | What a `group:` template builds; you never need to write it |
+| `custom:decluttering-card` | Alias, registered only when the original card is not installed |
+| `custom:decluttering-template` | Alias, likewise |
 
-The same resource also registers the view strategy `custom:decluttering-card-plus` *(v1.11.0+)*,
-and the dashboard strategy of the same name *(v2.0.0+)*.
-
+A template with `publish:` also gets an entry of its own in the picker, which inserts an
+ordinary `custom:decluttering-card-plus` card. The same resource registers the view strategy
+*(v1.11.0+)* and the dashboard strategy *(v2.0.0+)*, both as `custom:decluttering-card-plus`.
 See [Migrating from decluttering-card](Migrating-from-decluttering-card).
 
 ---
 
 ## Error messages
 
+Shown on the card in place of what it builds. Set [`on_error`](Using-Templates#when-a-card-cannot-be-built-on_error-v200)
+to show something else instead.
+
 | Message | Meaning |
 | --- | --- |
-| `Missing template object in your config` | No `template:` on the card |
-| `Missing template property` | No `template:` on the template card |
-| `You must define one card, badge, element, or row in the template` | Zero, or more than one, content key |
-| `for_each needs a template that defines a card` | `for_each` used with a row, badge or element template |
-| `The template "…" doesn't exist in decluttering_templates or in a custom:decluttering-template card` | Name not found, and no borrowing configured |
-| `The template "…" doesn't exist in decluttering_templates, in a custom:decluttering-template card, or on any dashboard listed in decluttering_templates_from` | Name not found anywhere, including borrowed dashboards |
-| `Could not retrieve the lovelace configuration.` | The card could not find the dashboard config — see [Troubleshooting](Troubleshooting) |
-| `Could not resolve the template "…": …` | A borrowed dashboard could not be read |
-| `No template for the domain "…" in template_by_domain, and no default: or template: to fall back on.` *(v2.0.0+)* | A `template_by_domain` card met a domain it has no entry for |
-| `A repeated card can only build cards, but template_by_domain picked "…", which builds a …` *(v2.0.0+)* | A repeat's `template_by_domain` named a badge, row or element template |
+| `Missing template object in your config` | The card has no `template:` (and no `template_by_domain:`) |
+| `Missing template property` | A template card has no `template:` name |
+| `You must define one card, badge, element, or row in the template` | The template has no content key, or its content is at the wrong level |
+| `This template defines both "…" and "…". A template can only define one of card, badge, element or row.` | The template has two content keys |
+| `group: needs a list of cards, written under cards:` | A `group:` template without its cards |
+| `The template "…" doesn't exist in decluttering_templates or in a custom:decluttering-template card.` | No template of that name. A near miss adds *Did you mean "…"?* |
+| `… or on any dashboard listed in decluttering_templates_from.` | The same, when borrowing is set up |
+| `Could not resolve the template "…": …` | Something unexpected went wrong while gathering the templates; the text after the colon says what. A borrowed dashboard that cannot be read is not this: the console says `could not read the dashboard "…"`, and the card reports the template as missing |
+| `Could not retrieve the lovelace configuration.` | The card could not read the dashboard. See [Troubleshooting](Troubleshooting) |
+| `for_each needs a template that defines a card. …` | A repeat of a badge, row or element template |
+| `A repeated card can only build cards, but template_by_domain picked "…", which builds a …` *(v2.0.0+)* | A repeat's `template_by_domain` picked a non-card template |
+| `No template for the domain "…" in template_by_domain, and no default: or template: to fall back on.` *(v2.0.0+)* | `template_by_domain` met a domain it has no entry for |
+| `This variable has no value: …` / `These variables have no value: …` *(v1.2.0+)* | `strict: true`, and a placeholder nothing fills |
+| `The template "…" uses itself (…), which would never finish.` *(v1.2.0+)* | A template that contains itself. See [Troubleshooting](Troubleshooting#the-tab-stops-responding-when-a-dashboard-loads-v120) |
+| `These templates use each other in a loop (…)` *(v1.2.0+)* | Two or more templates containing each other |
+| `Templates are nested more than 25 deep (…)` *(v1.2.0+)* | Templates inside templates, too deep |
+| `The card this builds needs …, which is not installed or has not loaded.` *(v2.0.0+)* | A custom card the template uses is missing. Shown only with `on_error`; otherwise Home Assistant's own error shows |
 
-Console warnings:
+## Console warnings
+
+In the browser's developer tools, each starting `decluttering-card-plus:`. None of them
+stops the card.
 
 | Warning | Meaning |
 | --- | --- |
-| `gave up substituting variables after 10 passes` | A variable refers to itself |
-| `could not read the dashboard "…"` | A dashboard in `decluttering_templates_from` is missing or unreadable |
-| `<…> is already registered by something else, skipping it` | Another card owns that type — usually the original `decluttering-card` |
+| `… uses [[…]], which nothing gives a value to …` | A placeholder no variable or default fills, so it is shown as written. See [Troubleshooting](Troubleshooting#something-appears-on-the-card) |
+| `left [[…]] (…) in the card rather than substituting.` | A step could not do its job: the value was the wrong shape, Home Assistant had nothing, an `if:` did not hold. The reason is in the brackets |
+| `gave up substituting variables after 10 passes.` | A variable refers to itself. See [Troubleshooting](Troubleshooting#gave-up-substituting-variables-after-10-passes) |
+| `could not read the dashboard "…"` | A dashboard in `decluttering_templates_from` is missing or unreadable; a card needing a template from it then reports the template as missing |
+| `<…> is already registered by something else, skipping it.` | Another card owns that type, usually the original `decluttering-card` |
+| `the template "…" is deprecated` | A card uses a template marked `deprecated` |
+| `… Showing this card's on_error: instead.` | The card could not be built, and `on_error` took over. The message says why |
+| `this card's card: block is ignored - the template "…" builds a …` | An override block that does not match the template's kind |
+| `… lists … in rebuild_on:, which is not an entity id` | Something in `rebuild_on` that is not an entity |
+| `… asks for the state of an entity this card does not list in rebuild_on:` | `\|state` on an entity missing from `rebuild_on` |
+| `the template "…" is being repeated … times on one card` | More than 50 copies; consider `lazy: true` |
+| `the variable … says type: …, which is not a type this card knows` | A declaration with an unknown `type:` |
+| `the for_each_from template "…" could not be rendered` / `… which is not a list` | A Jinja `template:` source failed |
+| `\|… works on numbers` / `needs a number after the colon` | A sum on something that is not a number |
+| `… is built from other values more than 8 deep, so it was used part-built` | An `if:` reads a variable built from a chain of other variables more than 8 links long |

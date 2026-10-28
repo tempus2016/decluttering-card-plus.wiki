@@ -99,6 +99,10 @@ Use whichever fits:
 
 Both at once is fine — the card is shown only if both agree.
 
+On the instance it works for cards and badges, because Home Assistant applies it around
+those. A row in an Entities card or a picture element has no such wrapper, so `visibility`
+there does nothing; use a `conditional` row or element inside the template instead.
+
 ## Condition types
 
 Anything Home Assistant supports: `state`, `numeric_state`, `screen`, `user`, `and`, `or`.

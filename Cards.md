@@ -128,6 +128,24 @@ the same way it would anyway. Variables reach the
 cards in a group like any other content, and the group's `default:` covers the defaults for
 the whole set. `for_each` repeats the whole group, one copy under another.
 
+`cards:` can be left out and the list written straight under `group:`. This does the same
+as the template above:
+
+```yaml
+decluttering_templates:
+  room:
+    group:
+      - type: heading
+        heading: '[[room]]'
+      - type: tile
+        entity: 'sensor.[[room]]_temperature'
+```
+
+Write it with `cards:` when you also want [`grid_options`](#sizing-the-group-itself-v1152)
+on the group, since a bare list has nowhere to put them. A `group:` that is neither a list
+nor has a `cards:` list gives the error *group: needs a list of cards, written under
+cards:*.
+
 On the dashboard the group is still one card: it is dragged, edited and deleted as a whole.
 Outside a sections view its cards go one under another, which is where they would be in a
 masonry column anyway.
@@ -191,7 +209,8 @@ row. The `grid_options` of the cards inside the group still size them within the
 - A group used once is sized the same way: `grid_options: { columns: 6 }` makes it half the
   section rather than all of it.
 - A `grid_options` written at the top of the template, or on the card using it, sizes the
-  whole card and is the same for every copy.
+  whole card and is the same for every copy. Placeholders there are not filled, so a
+  size that comes from a variable goes inside `group:`.
 - Copies laid out with `columns:` go in a grid card of their own, which leaves the group's
   `grid_options` unread.
 
@@ -256,6 +275,11 @@ decluttering_templates:
 `'[[cols]]'` is a whole value, so the number stays a number — see
 [Variables](Variables#value-types).
 
+This only works inside `card:`. A `grid_options` beside `card:` at the top of the template,
+or on the `custom:decluttering-card-plus` card, sizes the card too and wins over the one
+inside, but it is taken as written, with no placeholders filled. See
+[Styling](Styling#asking-for-a-size-once-v120).
+
 Cards that use the older layout API are supported too; whichever one the wrapped card
 implements is the one that gets reported.
 
@@ -282,20 +306,32 @@ handled correctly whichever key you put it under.
 
 ## Reference
 
+The keys this page uses. A template can carry more (`let:`, `description:`, `name:`,
+`publish:` and others), and so can the card.
+
 | Key | Where | Description |
 | --- | --- | --- |
 | `card:` | template | The card configuration, with `[[variables]]` |
-| `default:` | template | Fallback variable values |
+| `group:` *(v1.14.0+)* | template | In place of `card:`: a list of cards laid out on the section's grid, written under `cards:` or as a bare list — see [above](#a-set-of-cards-as-one-card-group-v1140) |
+| `default:` | template | Fallback variable values, as a list (`- name: value`) or a mapping |
 | `style:` | template | CSS to inject — see [Styling](Styling) |
-| `extends:` | template | A template, or *(v2.0.0+)* a list of them, to start from — see [Defining Templates](Defining-Templates#a-template-built-on-another-extends-v180) |
+| `grid_options:` *(v1.2.0+)* | template | The size in a sections view for every card using the template. Placeholders are not filled here — see [Styling](Styling#asking-for-a-size-once-v120) |
+| `extends:` *(v1.8.0+)* | template | A template, or *(v2.0.0+)* a list of them, to start from — see [Defining Templates](Defining-Templates#a-template-built-on-another-extends-v180) |
 | `deprecated:` *(v2.0.0+)* | template | `true`, or a message saying what to use instead — see [Defining Templates](Defining-Templates#retiring-a-template-deprecated-v200) |
 | `examples:` *(v2.0.0+)* | template | Variable sets the template is checked and previewed with — see [Defining Templates](Defining-Templates#showing-how-it-is-used-examples-v200) |
 | `on_error:` *(v2.0.0+)* | template or instance | A card to show, or `hide`, when building fails; the instance's wins — see [Using Templates](Using-Templates#when-a-card-cannot-be-built-on_error-v200) |
 | `template:` | instance | Name of the template |
 | `template_by_domain:` *(v2.0.0+)* | instance | A template per entity domain, plus `default:` — see [Using Templates](Using-Templates#a-template-per-domain-template_by_domain-v200) |
-| `card:` *(v1.12.0+)* | instance | Laid over what the template builds; lists can be edited with `__append__` and co *(v2.0.0+)* — see [Using Templates](Using-Templates#editing-a-list-instead-of-replacing-it-v200) |
-| `variables:` | instance | Values to substitute |
+| `variables:` | instance | Values to substitute, as a list (`- name: value`) or a mapping |
+| `card:` *(v1.12.0+)* | instance | Laid over what the template builds, as written; lists can be edited with `__append__` and co *(v2.0.0+)* — see [Using Templates](Using-Templates#editing-a-list-instead-of-replacing-it-v200) |
 | `style:` | instance | Extra CSS, appended after the template's |
+| `grid_options:` *(v1.2.0+)* | instance | The size in a sections view; beats the template's. Placeholders are not filled here |
+| `fit:` *(v1.1.0+)* | instance | `contents` gives up the card's own box — see [Styling](Styling#when-a-card-comes-out-spread-across-the-row-v110) |
+| `for_each:`, `for_each_from:` | instance | One copy of the template per item, or per thing Home Assistant knows about — see [Repeating a Template](Repeating-a-Template) |
+| `empty:` *(v1.2.0+)* | instance | A card to show when a repeat makes no copies. Used exactly as written: placeholders in it are not filled |
+
+Every key, with an example of each, is in the
+[Configuration Reference](Configuration-Reference#customdecluttering-card-plus).
 
 ---
 

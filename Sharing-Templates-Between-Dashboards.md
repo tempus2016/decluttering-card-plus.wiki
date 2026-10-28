@@ -69,9 +69,11 @@ decluttering_templates_from: '*'
 ```
 
 `'*'` stands for every dashboard there is, so a library spread across several of them is
-available everywhere without listing each one. Named sources can sit alongside it and keep
-their place ahead of it — `['dcp-shared', '*']` — so their templates win a name clash, and
-nothing is fetched twice.
+available everywhere without listing each one. Named sources can sit alongside it, before or
+after: in `['dcp-shared', '*']`, a template `dcp-shared` defines beats one of the same name
+from any dashboard the star brings in, and nothing is fetched twice. Between two dashboards
+the star brings in, the one whose path sorts later wins, and the original dashboard beats
+them all, so name the dashboard you mean whenever two might define the same template.
 
 ### A library every dashboard gets: `decluttering-templates` (v1.13.0+)
 
@@ -171,7 +173,11 @@ is the whole reason for it.
 
 **A borrowed template gets both dashboards' values, yours first.** The lender's are still
 underneath, so a template goes on working where it lives — and borrowing a library never
-means giving up what you set here.
+means giving up what you set here. The same goes for the lender's `decluttering_variables`
+and `decluttering_let`: a borrowed template gets them, with this dashboard's ahead.
+
+`decluttering_defaults` can be written as a mapping, as above, or as a list
+(`- colour: amber`); both are read the same.
 
 **A template card's preview uses them too** *(v1.10.0+)*, so a template can leave a value to
 the dashboard and still preview properly in edit mode. That makes this the place for a value

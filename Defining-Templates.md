@@ -58,7 +58,7 @@ The shape is always:
 ```yaml
 decluttering_templates:
   <template name>:
-    <card|badge|row|element>:
+    <card|badge|row|element|group|item>:
       # the content, with [[variables]] in it
     default:
       # optional fallback values
@@ -66,8 +66,37 @@ decluttering_templates:
       # optional CSS
 ```
 
-A template can also carry `description:`, `category:`, `extends:`, `deprecated:`,
-`examples:` and `on_error:`, all described below or in [Using Templates](Using-Templates).
+The content key says what the template builds, and a template has exactly one of them:
+
+| Content key | Builds | More |
+| --- | --- | --- |
+| `card` | a card | [Cards](Cards) |
+| `badge` | a badge | [Badges](Badges) |
+| `row` | a row of an entities card | [Rows](Rows) |
+| `element` | an element of a picture-elements card | [Elements](Elements) |
+| `group` *(v1.14.0+)* | several cards laid out on a sections grid as if each were written there. Its cards go under `cards:`; a bare list of cards is read the same way | [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) |
+| `item` *(v2.3.0+)* | a block of configuration for another template to fill in. Used only through `[[name\|with:…]]` and `[[name\|repeat:…]]`, never by a card directly | [List Entries](List-Entries#item-templates-a-block-with-defaults-of-its-own) |
+
+A template can also carry any of these keys beside its content. Every one is listed, with
+its type, on [Configuration Reference](Configuration-Reference#template-definition).
+
+| Key | What it is for | More |
+| --- | --- | --- |
+| `variables` | declares the variables, for the editor's controls and checks | [Describing Variables](Describing-Variables) |
+| `default`, `defaults` *(v2.0.0+)* | fallback values; the two spellings mean the same | [Variables](Variables#default-values-default) |
+| `let` *(v1.7.0+)* | values the template works out for itself, which no card can override | [Variables](Variables#values-the-template-works-out-for-itself-let-v170) |
+| `extends` *(v1.8.0+)* | starts from one or more other templates | [below](#a-template-built-on-another-extends-v180) |
+| `description` | a line shown in the editors and the template picker | [Describing Variables](Describing-Variables#declaring-them) |
+| `category` *(v1.8.0+)* | groups templates in the picker | [below](#grouping-a-big-collection-category-v180) |
+| `deprecated` *(v2.0.0+)* | marks a template that has been replaced | [below](#retiring-a-template-deprecated-v200) |
+| `examples` *(v2.0.0+)* | sets of variables the template is meant to work with | [below](#showing-how-it-is-used-examples-v200) |
+| `on_error` *(v2.0.0+)* | what every card using it shows when it cannot be built | [Using Templates](Using-Templates#when-a-card-cannot-be-built-on_error-v200) |
+| `suggest_for` *(v1.13.0+)* | offers it in Home Assistant's add-card dialog for matching entities | [Visual Editors](Visual-Editors#offered-in-the-add-card-dialog-suggest_for-v1130) |
+| `publish` *(v1.14.0+)* | lists it in the card or badge picker as a card of its own | [Visual Editors](Visual-Editors#listed-as-a-card-of-its-own-publish-v1140) |
+| `name` *(v1.14.0+)* | labels its cards in `debug` output | [Troubleshooting](Troubleshooting#telling-cards-apart-name-v1140) |
+| `style` | CSS for every card using it | [Styling](Styling#on-the-template) |
+| `grid_options` *(v1.2.0+)* | its size in a sections grid | [Styling](Styling#asking-for-a-size-once-v120) |
+| `source` *(v2.0.0+)* | written for you when a template is installed, so *Check for updates* knows where it came from | [Sharing a Template](Sharing-a-Template#checking-for-updates-v200) |
 
 If you keep your dashboard in YAML mode, this goes in your `ui-lovelace.yaml` (or whichever
 file that dashboard uses) and you can split it out with `!include`:
@@ -146,9 +175,9 @@ decluttering_templates:
 
 `dim_tile` is `room_tile` with a different default colour and one extra key on the card.
 
-- **Mappings merge key by key, child over parent**, all the way down. Lists and single
-  values are the child's outright, unless the child edits the parent's list *(v2.0.0+)* -
-  see below.
+- **The content mappings merge key by key, child over parent**, all the way down — `card`,
+  `badge`, `row`, `element`, `group` or `item`. Lists and single values are the child's
+  outright, unless the child edits the parent's list *(v2.0.0+)* - see below.
 - **A `null` takes the parent's key away** *(v1.15.1+)*: `images: null` in the child
   removes `images` rather than setting it to nothing - the same rule a card's own
   [`card:` block](Using-Templates#changing-one-card-without-a-new-template-v1120) follows, so
@@ -156,6 +185,17 @@ decluttering_templates:
 - **Declarations merge by name** — a child declaration of the same name replaces the
   parent's in place, new ones follow on after.
 - **Defaults and `let:` stack**, the child's first, so its values win.
+- **Every other key is inherited whole, and replaced whole.** `style`, `grid_options`,
+  `on_error`, `description`, `category`, `name`, `suggest_for` and `publish` come from the
+  parent unless the child writes its own, and then the child's is used instead of the
+  parent's, not merged with it. A child that writes `style:` loses the parent's CSS; copy the
+  lines you want to keep.
+- **`deprecated` and `examples` are not inherited** — see
+  [Retiring a template](#retiring-a-template-deprecated-v200) and
+  [Showing how it is used](#showing-how-it-is-used-examples-v200).
+- **A child of a published template is published too**, because it inherits `publish`. Give
+  the child `publish: false` if only the parent should be in the card picker; with
+  `publish: <a name>` on the parent, both would show under that same name.
 - A parent can itself extend another. A parent nobody defines leaves the child exactly as
   written, and two templates extending each other stop rather than loop.
 
@@ -434,10 +474,16 @@ checked against what the child builds.
 
 ## Rules
 
-**One content type per template.** A template must have exactly one of `card`, `badge`,
-`row` or `element`. Two of them, or none, and the card reports:
+**One content type per template.** A template used by a card must have exactly one of
+`card`, `badge`, `row`, `element` or `group`. With none of them, the card reports:
 
 > You must define one card, badge, element, or row in the template
+
+A card that uses an `item` template directly gets the same message, since an item template
+is only for [`with:` and `repeat:`](List-Entries). With two of them, it names the first two,
+in the order `card`, `row`, `element`, `badge`, `group`:
+
+> This template defines both "card" and "badge". A template can only define one of card, badge, element or row.
 
 **Names must be unique.** If the same name is defined twice on one dashboard, the last one
 found wins, and which that is depends on config order. Don't do it.

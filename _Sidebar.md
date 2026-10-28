@@ -9,6 +9,7 @@
 - [Try a Placeholder](https://tempus2016.github.io/decluttering-card-plus/playground.html)
 
 **Core concepts**
+- [How It Fits Together](Concepts)
 - [Defining Templates](Defining-Templates)
 - [Using Templates](Using-Templates)
 - [Variables](Variables)
@@ -33,6 +34,9 @@
 
 **Reference**
 - [Configuration Reference](Configuration-Reference)
+- [Placeholder Reference](Placeholder-Reference)
+- [Repeat Reference](Repeat-Reference)
+- [A to Z](https://tempus2016.github.io/decluttering-card-plus/A-to-Z.html)
 - [Recipes](Recipes)
 - [Migrating from decluttering-card](Migrating-from-decluttering-card)
 - [Migrating from Streamline card](Migrating-from-Streamline-card)

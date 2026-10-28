@@ -162,12 +162,22 @@ badges:
 
 ## Reference
 
+The keys this page uses, and the common ones beside them.
+
 | Key | Where | Description |
 | --- | --- | --- |
 | `badge:` | template | The badge configuration, with `[[variables]]` |
-| `default:` | template | Fallback variable values |
+| `group:` *(v1.15.0+)* | template | In a view's badges, a set of badges in one slot, written under `cards:` or as a bare list — see [above](#a-set-of-badges-as-one-badge-v1150) |
+| `default:` | template | Fallback variable values, as a list (`- name: value`) or a mapping |
+| `style:` | template or instance | CSS to inject. There is no wrapper box to paint on, so use custom properties — see [Styling](Styling) |
+| `on_error:` *(v2.0.0+)* | template or instance | A badge to show, or `hide`, when building fails — see [Using Templates](Using-Templates#when-a-card-cannot-be-built-on_error-v200) |
 | `template:` | instance | Name of the template |
-| `variables:` | instance | Values to substitute |
+| `variables:` | instance | Values to substitute, as a list (`- name: value`) or a mapping |
+| `badge:` *(v1.12.0+)* | instance | Laid over what the template builds, as written — see [Using Templates](Using-Templates#changing-one-card-without-a-new-template-v1120) |
+| `visibility:` | instance | Home Assistant's own conditions, applied around the badge — see [Visibility](Visibility) |
+
+Every key, with an example of each, is in the
+[Configuration Reference](Configuration-Reference#customdecluttering-card-plus).
 
 ---
 
