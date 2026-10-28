@@ -69,9 +69,11 @@ decluttering_templates_from: '*'
 ```
 
 `'*'` stands for every dashboard there is, so a library spread across several of them is
-available everywhere without listing each one. Named sources can sit alongside it and keep
-their place ahead of it — `['dcp-shared', '*']` — so their templates win a name clash, and
-nothing is fetched twice.
+available everywhere without listing each one. Named sources can sit alongside it, before or
+after: in `['dcp-shared', '*']`, a template `dcp-shared` defines beats one of the same name
+from any dashboard the star brings in, and nothing is fetched twice. Between two dashboards
+the star brings in, the one whose path sorts later wins, and the original dashboard beats
+them all, so name the dashboard you mean whenever two might define the same template.
 
 ### A library every dashboard gets: `decluttering-templates` (v1.13.0+)
 
