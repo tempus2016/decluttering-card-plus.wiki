@@ -195,6 +195,8 @@ Things worth knowing:
   the template's `default:` list instead.
 - `[[name|default:?]]` drops the key when nothing is set *(v1.13.0+)*.
 - `or:` cannot borrow a mapping or a list: the gap stays.
+- A mapping or list that is set passes through `default:` and `or:` untouched *(v2.4.0+)*,
+  the same as `[[name]]` on its own.
 
 More: [Standing in for what nothing set](Variables#standing-in-for-what-nothing-set-default-v120),
 [A variable the template can do without](Variables#a-variable-the-template-can-do-without-v110),
@@ -212,7 +214,7 @@ More: [Standing in for what nothing set](Variables#standing-in-for-what-nothing-
 | `if:!other` *(v2.0.0+)* | Keeps the value only while `other` is a no, or not set | `'[[note\|if:!compact?]]'` with `compact: true` | the key is gone |
 | `if:other!=text` *(v2.0.0+)* | Keeps the value only while `other` is anything but `text`, not set included | `'[[colour\|if:mode!=off]]'` with `colour: teal`, `mode: auto` | `teal` |
 | `exists` *(v2.0.0+)* | `true` when Home Assistant knows this entity id, as a state or in the entity registry. Not set or empty is `false` | `'[[sensor\|exists]]'` with `sensor: binary_sensor.hall_motion` | `true` |
-| `contains:text` *(v2.0.0+)* | On text, `true` when `text` is in it. On a list, `true` when an item is exactly `text`. Not set is `false` | `'[[name\|contains:door]]'` with `name: Outdoor Lights` | `true` |
+| `contains:text` *(v2.0.0+)* | On text, `true` when `text` is in it. On a list, `true` when an item is exactly `text`. On a mapping, `true` when it has that key *(v2.4.0+)*. Not set is `false` | `'[[name\|contains:door]]'` with `name: Outdoor Lights` | `true` |
 
 An `if:` that does not hold makes the value missing, so pair it with `?` to drop the key, or
 `default:` to use something else. Every `if:` in a chain has to hold, wherever it is
@@ -243,7 +245,7 @@ An entity's area is its own, or its device's when it has none.
 | `friendly_name` *(v1.1.0+)* | The entity's name | `'[[entity\|friendly_name]]'` | `Kitchen Ceiling` |
 | `area` *(v1.1.0+)* | The name of its area | `'[[entity\|area]]'` | `Kitchen` |
 | `device` *(v1.1.0+)* | The name of its device | `'[[entity\|device]]'` | `Ceiling Light` |
-| `attr:name` *(v1.1.0+)* | One of its attributes. A list attribute comes out as `a,b`. `access_token` and `entity_picture` are never given out, nor anything carrying a `token=` | `'[[entity\|attr:brightness]]'` | `"200"` |
+| `attr:name` *(v1.1.0+)* | One of its attributes. A list attribute comes out as `a, b`, a mapping as its JSON *(v2.4.0+)*. `access_token` and `entity_picture` are never given out, nor anything carrying a `token=` | `'[[entity\|attr:brightness]]'` | `"200"` |
 | `floor` *(v1.2.0+)* | The name of its area's floor | `'[[entity\|floor]]'` | `Ground Floor` |
 | `area_id` *(v1.2.0+)* | Its area's id | `'[[entity\|area_id]]'` | `kitchen` |
 | `device_id` *(v1.2.0+)* | Its device's id | `'[[entity\|device_id]]'` | `3f9c…` |

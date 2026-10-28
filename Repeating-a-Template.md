@@ -682,12 +682,14 @@ pattern, matched against:
 | Copy | Matched by |
 | --- | --- |
 | An entity | its entity id |
-| An area | its area id (not its name) |
+| An area | its area id, or its name *(v2.4.0+)* |
+| A device, a floor or a label *(v2.4.0+)* | its id or its name |
+| A `group_by` group *(v2.4.0+)* | the group: `light`, an area's id… |
 | A view *(v2.0.0+)* | its path or its title |
 | A plain value from a Jinja list *(v2.0.0+)* | the value |
 
-Floor, label, `group_by` and `range` copies have nothing an override can match, so
-`overrides:` does nothing on those.
+`range` copies have nothing an override can match, so `overrides:` does nothing on those.
+Before v2.4.0 only entity, area, view and Jinja-list copies could be overridden.
 
 ```yaml
 for_each_from:
