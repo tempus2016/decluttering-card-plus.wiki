@@ -184,7 +184,8 @@ variables:
 
 That is mostly useful when the card is itself written by a template or a strategy, where the
 room arrives as a variable. The match count in the card editor fills it in the same way, and
-the health panel does not call `room` unread.
+the health panel does not call `room` unread. Nor does the card editor's own note about unused
+variables *(v2.4.1+)*, which on v2.4.0 still said `room` was set but never used.
 
 ### Patterns
 
