@@ -23,14 +23,22 @@ HACS registers the dashboard resource for you.
 
 ## Option 2 — manual
 
-1. Download `decluttering-card-plus.js` from the
-   [repository](https://github.com/tempus2016/decluttering-card-plus/blob/main/dist/decluttering-card-plus.js).
-2. Put it in `<config>/www/decluttering-card-plus.js` on your Home Assistant machine.
+1. Download every `.js` file attached to the
+   [latest release](https://github.com/tempus2016/decluttering-card-plus/releases/latest).
+   From v2.4.0 the card comes as several files: `decluttering-card-plus.js`, which is the one
+   you register, and the pieces it loads beside it - the editors and each translation are
+   their own files, so a dashboard only downloads what it shows.
+2. Put them all in `<config>/www/` on your Home Assistant machine. This fetches the lot:
 
    ```bash
-   wget https://raw.githubusercontent.com/tempus2016/decluttering-card-plus/main/dist/decluttering-card-plus.js
-   mv decluttering-card-plus.js /config/www/
+   cd /config/www
+   curl -s https://api.github.com/repos/tempus2016/decluttering-card-plus/releases/latest \
+     | grep -o 'https://[^"]*\.js"' | tr -d '"' | xargs -n1 curl -sLO
    ```
+
+   The pieces' names change with every release, so the old ones can be deleted after an
+   update: anything named `decluttering-card-plus.<something>-<code>.js` that the new release
+   did not bring.
 
 3. Register it as a dashboard resource.
 

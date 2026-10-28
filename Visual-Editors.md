@@ -249,6 +249,14 @@ When there is nothing to report it says so. The sweep is cheap, so it simply run
 than asking to be turned on. It looks at this dashboard only, and it never changes anything
 — an unused template is a fact, not a recommendation to delete it.
 
+#### In the card editor too (v2.4.0+)
+
+![Dashboard health opened at the foot of the card editor, with nothing to report and the slowest builds below](images/v240-card-editor-health.png)
+
+The panel is also at the foot of the ordinary card editor, under **Result**. Before, it was only
+in a template card's editor, so a dashboard that keeps every template under
+`decluttering_templates` needed a throwaway template card just to see it.
+
 #### Variables nothing reads (v2.0.0+)
 
 ![The health panel saying one card passes "rooom", which the template never reads, and suggesting "room"](images/v200-health-unread.png)

@@ -128,6 +128,26 @@ An entity id written out in full under `entities:` is always kept *(v2.0.0+)*, e
 with a state but no registry entry, like `sun.sun`. See
 [Hidden, diagnostic and config entities](#hidden-diagnostic-and-config-entities-v200).
 
+### Filters built from the card's variables (v2.4.0+)
+
+`for_each_from` can hold placeholders, filled in from the card's `variables:` and the
+template's defaults before anything is looked up:
+
+```yaml
+type: custom:decluttering-card-plus
+template: tile
+for_each_from:
+  area: '[[room]]'
+variables:
+  - room: Kitchen
+```
+
+![Two tiles, the kitchen light and the kitchen temperature sensor](images/v240-for-each-from-placeholder.png)
+
+That is mostly useful when the card is itself written by a template or a strategy, where the
+room arrives as a variable. The match count in the card editor fills it in the same way, and
+the health panel does not call `room` unread.
+
 ---
 
 ## Repeating over devices, floors and labels: `devices:`, `floors:`, `labels:` (v1.8.0+)

@@ -32,9 +32,10 @@ decluttering_templates:
         - '[[camera_entry|with:camera_entity=camera.driveway]]'
 ```
 
-The pairs after `with:` are plain text, split on commas. To pass a value that holds a comma,
-or another placeholder, name a mapping variable instead: `[[camera_entry|with:front]]`, where
-`front` is a mapping of the values.
+The pairs after `with:` are plain text, split on commas. A value can hold a placeholder of its
+own *(v2.4.0+)*: `[[camera_entry|with:camera_entity=camera.[[room]]]]` fills `[[room]]` in
+first. To pass a value that holds a comma, name a mapping variable instead:
+`[[camera_entry|with:front]]`, where `front` is a mapping of the values.
 
 The block's own placeholders are filled in from those values first, then from the card's
 variables and the dashboard's defaults. A whole-value placeholder keeps its shape, so the
@@ -88,7 +89,69 @@ each copy `entity` - or a source like the ones `for_each_from` takes, here every
 house. Each copy also knows its place: `index`, `index0`, `count`, `first`, `last`. A
 registry source keeps up with the registry, as a repeated card does.
 
-A copy can leave itself out *(v2.3.2+)*. When the block is an item template whose `item:` is
+### Building the source from variables (v2.4.0+)
+
+A source's filters can hold placeholders. They are filled in from the card's variables before
+anything is looked up, so one template can list a different room on each card:
+
+```yaml
+decluttering_templates:
+  room_card:
+    default:
+      - row:
+          entity: '[[entity]]'
+      - in_room:
+          area: '[[room]]'
+    card:
+      type: entities
+      title: '[[room]]'
+      entities:
+        - '[[row|repeat:in_room]]'
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_card
+variables:
+  - room: Kitchen
+```
+
+![An entities card titled Kitchen listing the kitchen light and the kitchen temperature sensor](images/v240-repeat-source.png)
+
+The same goes for any filter: `entities: binary_sensor.[[name]]_*` finds every binary sensor
+whose id starts with the name the card passed.
+
+A `repeat:` inside another repeat's copy reads that copy's values too, so the outer list can
+drive the inner one. Here one card makes a block per room, each listing what is in it:
+
+```yaml
+decluttering_templates:
+  rooms_stack:
+    default:
+      - rooms:
+          - room: Kitchen
+          - room: Living Room
+          - room: Bedroom
+      - in_room:
+          area: '[[room]]'
+      - room_block:
+          type: entities
+          title: '[[room]]'
+          entities:
+            - '[[row|repeat:in_room]]'
+      - row:
+          entity: '[[entity]]'
+    card:
+      type: vertical-stack
+      cards:
+        - '[[room_block|repeat:rooms]]'
+```
+
+![Three entities cards stacked, one each for the kitchen, living room and bedroom, each listing that room's things](images/v240-repeat-source-nested.png)
+
+### Copies that leave themselves out (v2.3.2+)
+
+A copy can leave itself out. When the block is an item template whose `item:` is
 gated with `if:...?`, each copy whose condition does not hold drops out of the list, so
 `[[camera_entry|repeat:cams]]` gives only the cameras that passed. The same goes for a single
 fill marked optional: `[[camera_entry|with:camera_entity=camera.shed?]]` leaves the list when
@@ -134,6 +197,46 @@ decluttering_templates:
 
 `[[garden_camera|with:camera_entity=camera.garden]]` then gives `live_provider: go2rtc` and
 `entities: [camera.garden, sun.sun, camera.shed, camera.gate]`.
+
+### Reading what a fill worked out: `[[name.key]]` (v2.4.0+)
+
+A variable whose value is a fill, `p: '[[probe|with:n=front_door]]'`, also offers the item
+template's own values as they came out for that fill: `[[p.found]]`, or `if:p.found`. The item
+template does the working out and the caller decides what to do with it. Here `probe` checks
+whether a sensor exists, and `sensor_row` keeps the row only when it does:
+
+```yaml
+decluttering_templates:
+  probe:
+    default:
+      - sensor: binary_sensor.[[n]]
+      - found: '[[sensor|exists]]'
+    item:
+      entity: '[[sensor]]'
+  sensor_row:
+    default:
+      - p: '[[probe|with:n=[[n]]]]'
+    item: '[[p|if:p.found?]]'
+  sensors_card:
+    default:
+      - wanted:
+          - n: front_door
+          - n: back_door
+          - n: garage_door
+          - n: hallway_motion
+    card:
+      type: entities
+      title: Sensors that exist
+      entities:
+        - '[[sensor_row|repeat:wanted]]'
+```
+
+![An entities card listing the front door, garage door and hallway motion sensors, with the missing back door left out](images/v240-dotted-fill-values.png)
+
+*There is no `binary_sensor.back_door`, so its copy drops out.*
+
+Only names something actually asks for are worked out. The template after `with:` has to be an
+item template, one with an `item:`. The health panel counts `p.found` as set.
 
 Item templates are not offered in the card editor's template picker, since there is no card
 to build from one, and the health panel does not call them unused while something reads them.
