@@ -13,7 +13,8 @@ as it always has.
 
 ## Declaring them
 
-`variables:` on the **template** is a list, one entry per variable:
+`variables:` on the **template** is a list, one entry per variable, or a
+[mapping keyed by name](#written-as-a-mapping-v230):
 
 ```yaml
 type: custom:decluttering-template-plus
@@ -47,6 +48,10 @@ card:
 | `type` *(v2.0.0+)* | string | — | A shorter way to ask for a control: `entity`, `number`, `boolean`, `icon`, `color`, `text` or `select`. See [Saying what kind of value it takes](#saying-what-kind-of-value-it-takes-type-v200) |
 | `default` | any | — | The value to use when a card does not set one. `defaults` *(v2.0.0+)* means the same |
 | `required` *(v1.1.0+)* | boolean | — | Whether the template is unusable without it. See [Insisting on a value](#insisting-on-a-value-v110) |
+
+The checks (`pattern:`, `allowed:`), the `type:` extras (`domain:`, `min:`, `multiline:`…)
+and `group:` are covered further down this page. Every declaration key is listed in one table
+on [Configuration Reference](Configuration-Reference#variable-declaration).
 
 `description:` on the **template itself** is shown above the controls, so whoever uses it
 can see what it is for. It travels with the template when you
@@ -108,7 +113,32 @@ set: entity.* Like every other message here, it still does not stop you saving.
 is what lets one `for_each` cover a room with three lights and a room with one, without a
 dummy entity id standing in for the lights that are not there — see
 [Repeating a Template](Repeating-a-Template#leaving-out-a-copy-that-has-nothing-to-show-v110).
-Empty means unset, `null` or `''`; a `0` and a `false` are values.
+Empty means unset, `null` or `''`; a `0` and a `false` are values. For example, with this
+template repeated over a list of lights:
+
+```yaml
+decluttering_templates:
+  light_row:
+    variables:
+      light: { type: entity, domain: light, required: true }
+    card:
+      type: tile
+      entity: '[[light]]'
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: light_row
+for_each:
+  - light: light.kitchen_ceiling
+  - light: ''                       # dropped: required and empty
+  - light: light.kitchen_pendant
+```
+
+the card shows two tiles, not three. This is the card's own `for_each` and `for_each_from`;
+the [view and dashboard strategies](Repeating-Sections) do not drop copies this way. On a
+single card, outside a repeat, `required:` changes nothing about what is built; it only shows
+in the editor.
 
 `required: true` alongside a `default` contradicts itself, since a variable with a default
 can never be unset, and the template editor says so.
@@ -144,6 +174,10 @@ A few things worth knowing:
   `^light\.` to mean "starts with light.".
 - **`allowed:` wins** if a declaration has both, and a pattern that is not a valid regular
   expression is ignored rather than breaking the card.
+- **Long patterns and long values are not checked** *(v1.15.1+)*. A pattern over 200
+  characters, or one shaped so that it could take the browser a very long time, is skipped,
+  and so is any value over 1000 characters. A template shared by someone else cannot freeze
+  the editor that way. Nothing is shown when a check is skipped.
 
 ### `allowed:` as a dropdown (v1.11.0+)
 
@@ -197,7 +231,7 @@ variables:
 | `icon` | An icon picker | |
 | `color` | Home Assistant's named colours, `red`, `amber`, `primary`…, which is what a tile's `color:` takes | |
 | `text` | A text box | `multiline: true` for a big one |
-| `select` | A dropdown of the `allowed:` values | `allowed:` |
+| `select` | A dropdown of the `allowed:` values. Without `allowed:` it is a plain text box | `allowed:` |
 
 A `selector:` of your own still wins over `type:`, as it does over `allowed:`. A type the card
 does not know falls back to the control it would have had anyway, and the console says so
@@ -281,20 +315,26 @@ see [value types](Variables#value-types).
 
 ## Which value wins
 
-Six places can supply a value. They are tried in this order:
+A declaration's `default:` is one of several places a value can come from. When more than
+one of them sets the same name, the first in this order wins:
 
-| Order | Where | Beats |
+| Order | Where | Notes |
 | --- | --- | --- |
-| 1 | `variables:` on the card using the template | everything |
-| 2 | the section's `decluttering_defaults` *(v1.10.0+)* | the four below |
-| 3 | the view's `decluttering_defaults` *(v1.9.0+)* | the three below |
-| 4 | `default:` inside a declaration | the `default:` list |
-| 5 | `default:` (or `defaults:` *(v2.0.0+)*) on the template | the dashboard's |
-| 6 | the dashboard's `decluttering_defaults` | — |
+| 1 | the template's `let:` *(v1.7.0+)* | worked out, never overridden |
+| 2–4 | the section's, then the view's, then the dashboard's [`decluttering_let`](Variables#values-worked-out-for-a-whole-dashboard-view-or-section-decluttering_let-v200) *(v2.0.0+)* | worked out, never overridden |
+| 5 | `variables:` on the card using the template | in a repeat, the item's own values come first, then the card's `variables:`, then `index` and the other position names |
+| 6 | the section's `decluttering_defaults` *(v1.10.0+)* | |
+| 7 | the view's `decluttering_defaults` *(v1.9.0+)* | |
+| 8 | `default:` inside a declaration | a shared [`decluttering_variables`](#declarations-shared-by-many-templates-decluttering_variables-v1130) default ranks here too, for names the template declares |
+| 9 | the template's `default:` list | |
+| 10 | the template's `defaults:` list *(v2.0.0+)* | `default:` wins a name both set |
+| 11 | the dashboard's `decluttering_defaults` *(v1.1.0+)* | for a borrowed template, this dashboard's, then the lender's |
+| 12 | an entity named in the card's [`rebuild_on`](Variables#following-an-entitys-state-rebuild_on-v200), standing for itself | only for a name nothing above sets |
+| 13 | an [item template](List-Entries#item-templates-a-block-with-defaults-of-its-own), standing for its block | only for a name nothing above sets |
 
-A `let:` or a [`decluttering_let`](Variables#values-worked-out-for-a-whole-dashboard-view-or-section-decluttering_let-v200)
-*(v2.0.0+)* is not in this list: it is worked out from the card's values rather than supplied, and nothing
-here overrides it.
+So a card's own value beats every default, a view or section default beats the template's,
+and nothing beats a `let:`. Within one list, the first entry for a name wins. The same order
+is on [Placeholder Reference](Placeholder-Reference#which-value-wins).
 
 The section, view and dashboard values are covered in
 [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards#defaults-for-one-view-v180).

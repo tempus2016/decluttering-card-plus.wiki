@@ -42,6 +42,7 @@ On this page:
 - [Switching an option on and off: `bool`](#switching-an-option-on-and-off-bool-v1120)
 - [A variable the template can do without](#a-variable-the-template-can-do-without-v110)
 - [Keeping a value only while another variable says so: `if:`](#keeping-a-value-only-while-another-variable-says-so-if-v1120)
+- [Building list entries: `with:` and `repeat:`](#building-list-entries-with-and-repeat-v230)
 - [Writing `[[` and meaning it](#writing--and-meaning-it-v110)
 - [Value types](#value-types)
 - [Unresolved placeholders](#unresolved-placeholders)
@@ -65,9 +66,10 @@ name: '[[room]] light'
 title: Lights in [[room]]
 ```
 
-**Placeholders work anywhere in the content** — keys' values, nested mappings, list items,
-even inside CSS in a [`style`](Styling) block. They are substituted throughout the whole
-template body.
+**Placeholders work anywhere in the content** — values, nested mappings, list items, the
+keys themselves, even inside CSS in a [`style`](Styling) block. They are substituted
+throughout the whole template body, so `'[[metric]]_colour': red` with `metric: humidity`
+becomes `humidity_colour: red`.
 
 ## Passing values
 
@@ -183,9 +185,13 @@ A default can contain placeholders of its own. Above, `label` defaults to
 `'[[area]] temperature'`, so changing `area` changes the label without the caller ever
 mentioning `label`.
 
-Substitution repeats until nothing is left to replace, so **the order you declare them in
-does not matter**, and a value you pass always beats a default — including when the
-placeholder only appears *because of* an earlier substitution.
+Substitution repeats until nothing is left to replace, and a value you pass always beats a
+default — including when the placeholder only appears *because of* an earlier substitution.
+
+For a chain of a few links the order you list them in makes no difference. Each pass works
+down the list once, though, so a chain listed in the order it is used settles in one pass,
+and a chain listed backwards settles one link per pass. That only matters past ten links,
+where the backwards chain runs out of passes (see [Loops](#loops)).
 
 This also gives you "fall back to another variable":
 
@@ -231,8 +237,11 @@ decluttering-card-plus: gave up substituting variables after 10 passes.
 Check whether a variable refers to itself.
 ```
 
-Ten passes is far more than any sane template needs — chains that deep are fine, cycles
-are not.
+The placeholder that refers to itself is then also reported as one nothing gives a value
+to, in a second message. Ten passes is plenty for ordinary templates; a chain longer than
+ten links needs listing in the order it is used, as above. The other limits — how deep a
+dotted name reaches, how far `with:` and `repeat:` nest, how many copies one card makes —
+are on [Placeholder Reference](Placeholder-Reference#limits).
 
 ---
 
@@ -331,6 +340,8 @@ then the view's, then the dashboard's. They also work inside the
 [view strategy](Repeating-Sections). `inherit_variables` does not hand them down, the same as
 `let:`; a nested card works them out again where it sits. A template borrowed from another
 dashboard gets this dashboard's `decluttering_let` first and its own dashboard's underneath.
+Every place a value can come from, lets and defaults together, is ranked in one list on
+[Placeholder Reference](Placeholder-Reference#which-value-wins).
 
 The card editor, its preview and the health panel build each card for the view and section
 it sits in, so they see these values too, rather than showing `[[light]]` or warning that it
@@ -362,7 +373,7 @@ ever mentioning the entity id.
 | `upper` | Upper case | `JOHN'S BACK GARDEN` |
 | `lower` | Lower case | `john's back garden` |
 | `title` | Capitalises each word | `John's Back Garden` |
-| `kebab` | Lower case; anything that is not a letter or digit becomes `-` | `john-s-back-garden` |
+| `kebab` *(v1.1.0+)* | Lower case; anything that is not a letter or digit becomes `-` | `john-s-back-garden` |
 
 Transforms chain, left to right: `[[room|slug|upper]]` gives `JOHN_S_BACK_GARDEN`. Order
 matters, since `slug` lower-cases first — `[[room|upper|slug]]` gives `john_s_back_garden`.
@@ -446,14 +457,15 @@ The same variable can be used raw and transformed in the same template.
 
 A transform is a way of **writing a value out**, not a way of choosing it, so a transformed
 placeholder is always text. That makes it a tool for scalars: a number transforms as its
-digits, but a mapping or a list under a transform is left unsubstituted — slugging or
-uppercasing its JSON would only garble it, so the placeholder stays visible instead. The
+digits and a `null` as the word `null` (`[[room|upper]]` gives `NULL`), but a mapping or a
+list under a transform is left unsubstituted — slugging or uppercasing its JSON would only
+garble it, so the placeholder stays visible instead. The
 [sums](#sums-add-sub-mul-div-mod-round-and-pad-v200) and
 [list steps](#lists-join-split-first-last-and-count-v200) below are the exceptions.
 
 > **Only those twelve are transforms**, alongside the steps covered further down (the sums
-> and list steps, `json`, `bool`, `if:`, `exists`, `contains:`, `find:`, `default:`, `or:`
-> and the ones that ask Home Assistant). A word after the bar
+> and list steps, `json`, `bool`, `if:`, `exists`, `contains:`, `find:`, `default:`, `or:`,
+> `with:`, `repeat:` and the ones that ask Home Assistant). A word after the bar
 > that is none of those is not recognised, so nothing is substituted and you are left looking at `[[room|shout]]` in the
 > card. That is deliberate: a silent empty string would be far harder to spot. The same goes
 > for a chain: one unknown word in it leaves the whole placeholder alone rather than
@@ -483,15 +495,18 @@ decluttering_templates:
 | `mul:n`, `div:n` | Multiplies or divides | `mul:2` gives `42.912` |
 | `mod:n` | The remainder after dividing | `mod:5` gives `1.456` |
 | `round` | Rounds to a whole number | `21` |
-| `round:n` | Rounds to that many places, and writes them all | `round:2` gives `21.46`; `2.5` gives `2.50` |
+| `round:n` | Rounds to that many places | `round:2` gives `21.46` |
 | `pad:n` | Writes a whole number with zeros in front, to that many digits | `7` with `pad:2` gives `07` |
 
 They chain with each other and with every other step, left to right, so
 `[[reading|mul:9|div:5|add:32|round:1]]` turns Celsius into Fahrenheit. When a chain ends in
 a sum and the placeholder is the whole value, the card gets a real number, the way `bool`
 puts in a real `true` or `false`, so `columns: '[[size|mul:3]]'` works in `grid_options`.
-Inside a longer string the number is written as text. `pad` always gives text, since the
-leading zeros are the point of it. Results are tidied to fifteen significant digits, so
+Inside a longer string the number is written as text. That makes a difference to
+`round:n`: inside text it writes every place, so `'[[t|round:2]] °C'` with `t: 2.5` gives
+`2.50 °C`, but as the whole value it is a number, and a number has no trailing zeros, so
+`'[[t|round:2]]'` gives `2.5`. `pad` always gives text, since the leading zeros are the point
+of it. Results are tidied to fifteen significant digits, so
 `0.1` with `add:0.2` is `0.3`.
 
 The number after the colon can come from another variable: `[[index|add:[[offset]]]]` waits
@@ -499,7 +514,9 @@ for `offset` and then adds what it became.
 
 A value that is not a number, a decimal handed to `pad`, or an argument that cannot be used
 (`div:0`, `mod:0`, `round` beyond 15 places, a word where a number should be) leaves the
-value exactly as it was, and the browser console says why.
+value exactly as it was, and the browser console says why. A `null` is not a number either,
+so `[[n|add:1]]` with `n: null` gives the text `null` and a warning. A number written as
+text works: `n: '3'` adds up the same as `n: 3`.
 
 ### Lists: `join`, `split`, `first`, `last` and `count` (v2.0.0+)
 
@@ -543,7 +560,8 @@ A `default:` or `or:` reached after a `split` is split the same way, so
 list. `count` as the whole value is a real number. It also counts a mapping's keys, and an
 unset variable, a `null` or an empty string counts as `0`, so `count` never leaves its
 placeholder showing. `join`, `first` and `last` of an empty list give the empty string, so a
-`default:` after them can stand in.
+`default:` after them can stand in. `first` and `last` always give text, even from a list of
+numbers: `[[sizes|first]]` with `sizes: [1, 2]` gives `"1"`.
 
 ---
 
@@ -572,7 +590,7 @@ decluttering_templates:
 | `attr:<name>` | One named attribute | The entity's current attributes |
 | `domain` *(v1.7.0+)* | The half before the dot — `light`, `sensor` | The entity id itself |
 | `object_id` *(v1.7.0+)* | The half after the dot | The entity id itself |
-| `labels` *(v1.7.0+)* | The labels it carries, comma separated | Its own labels, and its device's |
+| `labels` *(v1.7.0+)* | The labels it carries, comma separated | The entity's own labels only; its device's are not read |
 | `icon` *(v2.0.0+)* | The icon it shows, or the empty string when it has none of its own | The icon set on it, then its state's `icon` attribute |
 | `manufacturer` *(v2.0.0+)* | Who made its device | Its device |
 | `model` *(v2.0.0+)* | Its device's model | Its device |
@@ -586,9 +604,11 @@ decluttering_templates:
 entity or attribute whose name happens to contain `[[...]]` is shown with those brackets in
 it, exactly as written: it is not read as a placeholder on the next pass, cannot take an
 optional option out, and cannot change the card. The same goes for every value a
-[`for_each_from`](Repeating-a-Template) copy is given. Attributes that carry a token -
-`access_token`, `entity_picture`, `entity_picture_local`, or any value with `token=` in it -
-are refused rather than handed out.
+[`for_each_from`](Repeating-a-Template) copy is given.
+
+Attributes that carry a token are refused rather than handed out, and the placeholder is
+left: `access_token`, `entity_picture` and `entity_picture_local` *(v1.4.0+)*, and any
+attribute whose value has `token=` in it *(v1.15.1+)*.
 
 It cannot start another card's code either *(v2.3.1+)*: a name shaped like button-card's
 `[[[ ... ]]]`, Jinja's `{{ ... }}` or `{% ... %}`, or config-template-card's `${ ... }` reaches
@@ -601,6 +621,12 @@ it in as a quoted, escaped string.
 The two `_id` ones are for building rather than showing. A name is what you put on a card;
 an id is what you put in another entity id:
 
+```yaml
+card:
+  type: tile
+  entity: 'binary_sensor.[[entity|area_id]]_motion'
+  name: 'Motion in [[entity|area]]'
+```
 
 ### `domain`, `object_id` and `labels` (v1.7.0+)
 
@@ -614,21 +640,15 @@ an id is what you put in another entity id:
 Anything that is not an entity id — a bare word, an empty value — resolves to nothing, and
 the placeholder is left alone rather than filled with rubbish.
 
-`labels` gives the labels the entity carries, its own and its device's, comma separated and
-in the order Home Assistant lists them. An entity with no labels resolves to nothing, so pair
-it with a default when it is going on a card:
+`labels` gives the labels on the entity itself, comma separated and in the order Home
+Assistant lists them. Labels put on its device are not included, so label the entity when a
+template is going to read them. An entity with no labels of its own resolves to nothing, so
+pair it with a default when it is going on a card:
 
 ```yaml
 card:
   type: markdown
   content: '[[entity|object_id|title]] — [[entity|labels|default:unlabelled]]'
-```
-
-```yaml
-card:
-  type: tile
-  entity: 'binary_sensor.[[entity|area_id]]_motion'
-  name: 'Motion in [[entity|area]]'
 ```
 
 These chain with the transforms above and run in the order written, so
@@ -698,7 +718,9 @@ decluttering_templates:
 A value with no dot in it is an integration, `light` or `met`, and gives the integration's
 name as Home Assistant's own interface shows it. A value with a dot is a whole translation
 key, such as `ui.card.weather.attributes.humidity`. Whatever Home Assistant has no
-translation for gives the value back exactly as written, never an empty string.
+translation for gives the value back exactly as written, never an empty string. A whole
+entity id has a dot in it too, so `[[entity|translate]]` reads it as a translation key and
+gives it back unchanged: take the `domain` first, as above.
 
 Integration names are not always loaded on a dashboard, so the first card that translates
 asks Home Assistant for them, once per page and language, and the cards that translate are
@@ -793,9 +815,10 @@ content: 'In [[entity|area|default:no area]]'
 it is not used — reach for [`json`](#putting-a-mapping-in-on-purpose-v120) if that is what
 you want.
 
-`or:` takes only a variable name — letters, digits, `_` and `-` — so text with a space in
-it belongs in a `default:`. Put `or:` first and `default:` last: a `default:` with text in
-it always fills the gap, so an `or:` after it never gets a turn. `none` is text, not a gap.
+`or:` takes a variable name, not text, so words of your own belong in a `default:`. The name
+can be dotted, to borrow one key of a mapping: `[[name|or:room.label]]`. Put `or:` first and
+`default:` last: a `default:` with text in it always fills the gap, so an `or:` after it never
+gets a turn. `none` is text, not a gap.
 
 An empty `default:` is still a gap *(v1.13.0+)*. With the `?` marker the option goes, the
 same as when an `or:` finds nothing:
@@ -983,8 +1006,10 @@ transforms it lets a mapping or a list through whole. That is what makes it usef
 whole list items like the toggle above. Several conditions in one chain must all hold, and
 where they sit in it makes no difference.
 
-The variable a condition reads is read as it will end up, so a `let:` value built from
-other variables is worked out first. Without `?` or a stand-in, a failed condition leaves
+The variable a condition reads can be dotted, `if:room.night`, and is read as it will end
+up, so a `let:` value built from other variables is worked out first. `if:name=text` compares
+as text, so `if:floors=2` holds for `floors: 2` whether the 2 was written as a number or as
+text. Without `?` or a stand-in, a failed condition leaves
 the placeholder visible, and the console says it was the condition, since the variable
 itself is set.
 
@@ -1003,7 +1028,10 @@ Three more steps ask a question about a value:
 | `find:text` | Where the text starts in the value, counting from 0 | a number, `-1` when it is not there |
 
 `exists` and `contains:` work like `bool`: as the whole value they put a real `true` or
-`false` in the card, and a variable nothing sets is a no. `find:` as the whole value is a real
+`false` in the card, and a variable nothing sets is a no. `exists` counts an entity Home
+Assistant has a state for or has in its entity registry, so a disabled entity still exists.
+Before Home Assistant has arrived it has nothing to ask, so a set value leaves the
+placeholder until it does. `find:` as the whole value is a real
 number. The most useful pairing is `exists` in a `let:` with `if:` reading it, which leaves out
 a sensor some rooms do not have:
 
@@ -1041,6 +1069,52 @@ decluttering_templates:
 comma-separated text, `[[entity|labels|split|contains:Outdoor]]`. There are no pattern
 steps: a step's argument cannot hold `|` or `]`, and a pattern from a shared template could
 hang the browser. (From issue #210.)
+
+---
+
+## Building list entries: `with:` and `repeat:` (v2.3.0+)
+
+Every other step writes one value. `with:` and `repeat:` fill in a whole block of
+configuration from a variable that holds a mapping, or from an
+[item template](List-Entries#item-templates-a-block-with-defaults-of-its-own): `with:` once,
+with the values you give it, and `repeat:` once per item of a list, the copies spliced into
+the list the placeholder stands in.
+
+```yaml
+decluttering_templates:
+  room_lights:
+    default:
+      - row:
+          entity: '[[entity]]'
+          name: '[[name?]]'
+          secondary_info: last-changed
+    card:
+      type: entities
+      entities:
+        - '[[row|with:entity=light.kitchen_ceiling,name=Ceiling]]'
+        - '[[row|repeat:lights]]'
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_lights
+variables:
+  - lights:
+      - entity: light.kitchen_spots
+      - entity: light.kitchen_pendant
+        name: Pendant
+```
+
+The entities card gets three rows: the ceiling light, then one row per item of `lights`.
+Each copy is filled from its item's keys, plus `index`, `index0`, `count`, `first` and
+`last`; a plain item such as `light.kitchen_spots` is given as `item`, and as `entity` too
+when it is an entity id.
+
+Either must be the only step in its placeholder, and `?` can follow it. A bare
+`[[row]]` puts the block in with only the card's own values; `[[row|with:]]` fills it with
+nothing extra but does use an item template's `default:` list. How the values inside a fill
+rank is on [Placeholder Reference](Placeholder-Reference#list-entries), and the whole story,
+with registry sources for `repeat:`, is on [List Entries](List-Entries).
 
 ---
 
@@ -1092,6 +1166,10 @@ variables:
 
 This matters: `columns: "12"` would be a string and Home Assistant would ignore it.
 
+The type is the one the value was given with, not the one it looks like. `cols: '12'`,
+quoted, is text, and a whole-value placeholder puts in the text `"12"`. Write numbers
+unquoted when they are meant as numbers.
+
 The same applies to structures:
 
 ```yaml
@@ -1125,7 +1203,38 @@ name: '[[room]] light'
 ```
 
 With `room: Kitchen` this becomes `Kitchen light`. A mapping or list used this way is
-inserted as its JSON text, which is occasionally useful and usually not what you want.
+inserted as its JSON text, which is occasionally useful and usually not what you want. A
+`null` inside text is written as the word `null`, so `'[[room]] light'` with `room: null`
+gives `null light`: use `[[room?]]` or a `default:` when the value may be missing.
+
+### Steps turn the value into text
+
+Once a placeholder has steps, what comes out is text, even as the whole value. That is
+right for `slug` or `friendly_name`, but it catches out `default:` and `or:`: with
+`cols: 12`, `'[[cols|default:4]]'` gives the text `"12"`, and `'[[show|default:false]]'` gives
+the text `"true"` or `"false"`, which a card reads as switched on.
+
+When the value has to stay a number or a boolean, leave the step off and put the fallback in
+the template's `default:` list instead. A plain `[[cols]]` keeps its type whichever place the
+value came from:
+
+```yaml
+decluttering_templates:
+  sized_tile:
+    default:
+      - cols: 6           # a real number when the card passes nothing
+    card:
+      type: tile
+      entity: '[[entity]]'
+      grid_options:
+        columns: '[[cols]]'
+```
+
+A few steps do give a real value as the whole value: `bool`, `exists` and `contains:` give
+`true` or `false`; the sums (except `pad`), `count` and `find:` give a number; `split` gives
+a list; `with:` and `repeat:` give the block they fill in; and a chain of nothing but `if:`
+passes the value through untouched. The full table is on
+[Placeholder Reference](Placeholder-Reference#what-comes-out-text-or-a-real-value).
 
 ### Awkward characters are handled
 
@@ -1175,83 +1284,32 @@ reported.
 
 ## Reference
 
-| Where | Example | Result |
-| --- | --- | --- |
-| Whole value, string | `entity: '[[e]]'` with `e: light.x` | `light.x` |
-| Whole value, number | `columns: '[[c]]'` with `c: 12` | `12` (number) |
-| Whole value, boolean | `show: '[[s]]'` with `s: true` | `true` (boolean) |
-| Whole value, mapping/list | `features: '[[f]]'` | inserted as structure |
-| Whole value, `null` | `icon: '[[i]]'` with `i: null` | `null` |
-| Inside a string | `name: '[[r]] light'` with `r: Hall` | `Hall light` |
-| No such variable | `entity: '[[nope]]'` | left as `[[nope]]` |
+Every step, with an example, the release it arrived in and what it does with an empty
+value, is listed on [Placeholder Reference](Placeholder-Reference). That page is the one to
+keep open while writing a template; this one explains why you would reach for each step.
 
-| Transform | Example | Result |
+| Looking for | Steps | On Placeholder Reference |
 | --- | --- | --- |
-| `slug` | `'light.[[r\|slug]]'` with `r: Back Garden` | `light.back_garden` |
-| `upper` / `lower` | `'[[r\|upper]]'` with `r: Hall` | `HALL` |
-| `title` | `'[[r\|title]]'` with `r: back garden` | `Back Garden` |
-| `kebab` | `'[[r\|kebab]]'` with `r: Back Garden` | `back-garden` |
-| `trim` *(v1.3.0+)* | `'[[r\|trim]]'` with `r: '  Hall  '` | `Hall` |
-| `capitalize` *(v1.3.0+)* | `'[[r\|capitalize]]'` with `r: hall light` | `Hall light` |
-| Chained | `'[[r\|slug\|upper]]'` with `r: Back Garden` | `BACK_GARDEN` |
-| Sums *(v2.0.0+)* | `'[[i\|sub:1\|mul:12\|add:4]]'` with `i: 3` | `28` (number) |
-| Rounded *(v2.0.0+)* | `'[[t\|round:1]]'` with `t: 21.456` | `21.5` |
-| Padded *(v2.0.0+)* | `'[[h\|pad:2]]'` with `h: 7` | `07` |
-| Joined *(v2.0.0+)* | `'[[l\|join]]'` with `l: [a, b]` | `a, b` |
-| Split *(v2.0.0+)* | `'[[l\|split]]'` with `l: 'a, b'` | `[a, b]` (list) |
-| One item, or how many *(v2.0.0+)* | `'[[l\|first]]'`, `'[[l\|last]]'`, `'[[l\|count]]'` | `a`, `b`, `2` |
-| Where text starts *(v2.0.0+)* | `'[[id\|find:car]]'` with `id: camera_1_car` | `9` (number) |
-| Not a transform | `'[[r\|shout]]'` | left as `[[r\|shout]]` |
+| How a placeholder is written: `?`, `!`, dotted names | `[[name?]]`, `[[!name]]`, `[[a.b]]`, `[[a.[[b]]]]` | [How a placeholder is written](Placeholder-Reference#how-a-placeholder-is-written) |
+| Reshaping text | `slug` `upper` `lower` `title` `kebab` `trim` `capitalize` | [Text](Placeholder-Reference#text) |
+| Text with an argument | `replace:` `prefix:` `suffix:` `max:` `map:` `find:` | [Text with an argument](Placeholder-Reference#text-with-an-argument) |
+| Lists | `join` `split` `first` `last` `count` | [Lists](Placeholder-Reference#lists) |
+| Sums | `add:` `sub:` `mul:` `div:` `mod:` `round` `pad:` | [Sums](Placeholder-Reference#sums) |
+| Nothing set | `default:` `or:` `json` | [When there is no value](Placeholder-Reference#when-there-is-no-value) |
+| Yes or no | `bool` `if:` `exists` `contains:` | [Yes or no](Placeholder-Reference#yes-or-no) |
+| Home Assistant | `friendly_name` `area` `device` `attr:` `floor` `area_id` `device_id` `domain` `object_id` `labels` `icon` `manufacturer` `model` `area_icon` `floor_icon` `device_class` `translate` `state` | [Asking Home Assistant](Placeholder-Reference#asking-home-assistant) |
+| Whole blocks | `with:` `repeat:` | [List entries](Placeholder-Reference#list-entries) |
+| Text or a real value | — | [What comes out](Placeholder-Reference#what-comes-out-text-or-a-real-value) |
+| Which value wins when several places set a name | — | [Which value wins](Placeholder-Reference#which-value-wins) |
+| Passes, depth and copy limits | — | [Limits](Placeholder-Reference#limits) |
 
-| Asking Home Assistant *(v1.1.0+)* | Example | Result |
-| --- | --- | --- |
-| `friendly_name` | `'[[e\|friendly_name]]'` | the entity's name |
-| `area` / `device` | `'[[e\|area]]'` | the area or device name |
-| `attr:<name>` | `'[[e\|attr:brightness]]'` | that attribute |
-| `icon`, `area_icon`, `floor_icon` *(v2.0.0+)* | `'[[e\|area_icon]]'` | an icon name, or the empty string |
-| `manufacturer`, `model` *(v2.0.0+)* | `'[[e\|model]]'` | from the entity's device |
-| `device_class` *(v2.0.0+)* | `'[[e\|device_class]]'` | `temperature`, `motion`… |
-| `translate` *(v2.0.0+)* | `'[[e\|domain\|translate]]'` | `Light`, in the dashboard's language |
-| `state` *(v2.0.0+)* | `'[[input_select.x\|state]]'` with `rebuild_on: input_select.x` | its state; left in place for an entity not listed |
-| Does it exist *(v2.0.0+)* | `'[[e\|exists]]'` | `true` or `false` |
-| Nothing to give | `'[[e\|area]]'` with no area | left as `[[e\|area]]` |
-
-| Standing in *(v1.2.0+)* | Example | Result |
-| --- | --- | --- |
-| Text instead | `'[[n\|default:Unnamed]]'` | `Unnamed` when `n` is unset, null or empty |
-| Another variable | `'[[n\|or:label]]'` | the value of `label` |
-| Chained | `'[[n\|or:label\|default:x\|title]]'` | the first of those that has a value, titled |
-| A mapping as text | `'[[tap\|json]]'` | `{"action":"toggle"}` |
-| A real yes or no *(v1.12.0+)* | `hide_state: '[[c\|bool]]'` | `true` or `false`; unset is `false` |
-| Only while another says so *(v1.12.0+)* | `'[[n\|if:other]]'`, `'[[n\|if:mode=night]]'` | the value, or treated as unset |
-| Turned round *(v2.0.0+)* | `'[[n\|if:!other]]'`, `'[[n\|if:mode!=off]]'` | the value, or treated as unset |
-| Has it in *(v2.0.0+)* | `'[[n\|contains:door]]'` | `true` or `false` |
-
-| Optional and escaped *(v1.1.0+)* | Example | Result |
-| --- | --- | --- |
-| Optional, unset | `name: '[[n?]]'` | the `name` key is removed |
-| Optional, set | `name: '[[n?]]'` with `n: Hall` | `Hall` |
-| Optional, emptying its block *(v1.12.0+)* | `features: [{type: '[[f?]]'}]` | `features` is removed |
-| Escaped | `content: '[[!n]]'` | the text `[[n]]` |
+`variables:` and `default:` are read the same way in either shape:
 
 | Shape | Read as |
 | --- | --- |
-| `- light: light.x` per line | one variable per entry |
-| `light: light.x` in a mapping | one variable per key |
+| `- light: light.kitchen` per line | one variable per entry |
+| `light: light.kitchen` in a mapping | one variable per key |
 | An entry with several keys | one variable per key |
-
-| Precedence | Winner |
-| --- | --- |
-| a template's `let:` vs any `decluttering_let` *(v2.0.0+)* | the `let:` |
-| a section's `decluttering_let` vs its view's, its view's vs the dashboard's *(v2.0.0+)* | the nearer one |
-| any `let:` or `decluttering_let` vs `variables` on the instance | the let |
-| `variables` on the instance vs any default | `variables` |
-| a section's `decluttering_defaults` vs its view's *(v1.10.0+)* | the section's |
-| a view's `decluttering_defaults` vs any template default *(v1.9.0+)* | the view's |
-| `default` inside a declaration vs the `default:` list | the declaration |
-| the `default:` list vs the dashboard's `decluttering_defaults` | the `default:` list |
-| `default:` vs `defaults:` on the same template *(v2.0.0+)* | `default:` |
-| Same key twice in one list | the first one |
 
 ---
 

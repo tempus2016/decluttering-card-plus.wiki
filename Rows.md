@@ -117,13 +117,23 @@ giving you Home Assistant's own row editor for the body. See
 
 ## Reference
 
+The keys this page uses, and the common ones beside them.
+
 | Key | Where | Description |
 | --- | --- | --- |
 | `row:` | template | The row configuration, with `[[variables]]` |
-| `default:` | template | Fallback variable values |
-| `style:` | template | CSS to inject — see [Styling](Styling) |
+| `default:` | template | Fallback variable values, as a list (`- name: value`) or a mapping |
+| `style:` | template or instance | CSS to inject — see [Styling](Styling) |
+| `on_error:` *(v2.0.0+)* | template or instance | A row to show, or `hide`, when building fails — see [Using Templates](Using-Templates#when-a-card-cannot-be-built-on_error-v200) |
 | `template:` | instance | Name of the template |
-| `variables:` | instance | Values to substitute |
+| `variables:` | instance | Values to substitute, as a list (`- name: value`) or a mapping |
+| `row:` *(v1.12.0+)* | instance | Laid over what the template builds, as written — see [Using Templates](Using-Templates#changing-one-card-without-a-new-template-v1120) |
+
+`visibility:` does nothing on a row: Home Assistant only applies it around cards and
+badges. Use a `type: conditional` row, as above, instead.
+
+Every key, with an example of each, is in the
+[Configuration Reference](Configuration-Reference#customdecluttering-card-plus).
 
 ---
 

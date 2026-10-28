@@ -89,42 +89,88 @@ for — quicker than reading the red card on the dashboard.*
 
 ## "You must define one card, badge, element, or row in the template"
 
-A template must contain **exactly one** of `card`, `badge`, `row`, `element`.
+A template must contain **exactly one** of `card`, `badge`, `row`, `element` or `group`.
+There are two messages, one for each way of getting that wrong.
+
+**None of them.** Usually the content is at the wrong level, straight under the template's
+name instead of under `card:`:
 
 ```yaml
-# ❌ two content keys
+# ❌ "You must define one card, badge, element, or row in the template"
+my_template:
+  type: tile
+  entity: sensor.hallway_temperature
+```
+
+The same message appears when a card uses an
+[item template](List-Entries) - one written with `item:` - directly. Item templates are
+only used through `[[name|with:…]]` and `[[name|repeat:…]]`.
+
+**Two of them** *(v1.2.0+)*. The card names the two it found:
+
+```yaml
+# ❌ This template defines both "card" and "row". A template can only define one of
+#    card, badge, element or row.
 my_template:
   card:
     type: tile
+    entity: sensor.hallway_temperature
   row:
-    entity: sensor.x
+    entity: sensor.hallway_temperature
 ```
 
-```yaml
-# ❌ none - the content is at the wrong level
-my_template:
-  type: tile
-  entity: sensor.x
-```
+Split it into two templates, one for each kind. Neither message mentions `group`, but a
+`group:` counts as the template's one thing too.
 
 ```yaml
 # ✅
 my_template:
   card:
     type: tile
-    entity: sensor.x
+    entity: sensor.hallway_temperature
 ```
 
 ---
 
 ## "The list of variables must be an array of key and value pairs"
 
-`variables` (and `default`) must be a **list**. Every entry needs a leading `-`.
+This card does not show that message any more: `variables:` and `default:` can be a list
+(`- name: value`) or a plain mapping, and both are read the same.
 
 ```yaml
 variables:
-  - light: light.kitchen
+  - light: light.kitchen_ceiling
   - room: Kitchen
+```
+
+```yaml
+variables:
+  light: light.kitchen_ceiling
+  room: Kitchen
+```
+
+What does go wrong is indentation. If the entries are not indented under `variables:`,
+YAML reads `variables:` as empty and the names as options on the card itself, so the
+template gets no values and you see `[[light]]` on the card:
+
+```yaml
+# ❌ variables: is empty, and light: and room: belong to the card
+variables:
+light: light.kitchen_ceiling
+room: Kitchen
+```
+
+The card editor flags this one, because an empty `variables:` is not a list or a mapping:
+*Variables must be a list of key and value pairs, or a mapping of them*. It says the same
+for `variables:` written as plain text.
+
+An entry that is not a `name: value` pair is skipped without a word. A missing space after
+the colon is the usual cause, because YAML then reads the whole line as one piece of text:
+
+```yaml
+variables:
+  - light:light.kitchen_ceiling     # ❌ text, not a pair - skipped
+  - light: light.kitchen_ceiling    # ✅
 ```
 
 ---
@@ -146,13 +192,17 @@ whole value is a syntax error. Inside a longer string it is fine unquoted.
 Make sure the placeholder is the **entire** value:
 
 ```yaml
-grid_options:
-  columns: '[[cols]]'          # ✅ whole value - stays a number
+card:
+  type: tile
+  grid_options:
+    columns: '[[cols]]'        # ✅ whole value - stays a number
 ```
 
 ```yaml
-grid_options:
-  columns: 'col-[[cols]]'      # ❌ part of a string - becomes text
+card:
+  type: tile
+  grid_options:
+    columns: 'col-[[cols]]'    # ❌ part of a string - becomes text
 ```
 
 See [Variables](Variables#value-types).
@@ -234,9 +284,13 @@ setups, for example. Casting is handled.
 
 ## A templated card is the wrong size in a sections view
 
-Set `grid_options` inside the template's `card`, not on the
-`custom:decluttering-card-plus` instance. The card reports the wrapped card's options to
-the layout, so they belong with the card they describe. See [Cards](Cards).
+Set `grid_options` inside the template's `card`. The card reports the wrapped card's
+options to the layout, so they belong with the card they describe. See [Cards](Cards).
+
+A `grid_options` on the `custom:decluttering-card-plus` card, or beside `card:` at the top
+of the template, works too and wins over the wrapped card's, but it is taken as written:
+placeholders in it are not filled. If the size comes from a variable, put it inside
+`card:`. See [Styling](Styling#asking-for-a-size-once-v120).
 
 Before v1.10.0, cards that should have sat side by side could come out full width, every
 other one in a section of tiles. The layout sometimes asked for the size before the card
@@ -263,6 +317,24 @@ Remember that Picture Elements positions by the top-left corner. Add
 | *for_each needs a template that defines a card* | The template defines a `row`, `badge` or `element`. Only cards can be stacked |
 | Every copy looks the same | The items are not overriding what you think. A value in the card's own `variables:` is shared; an item's own value wins over it |
 | The copies are stacked, not side by side | `columns` is absent or `1` |
+| Nothing renders, and the template declares a variable `required: true` | Every copy was left out because that variable had no value in it. Copies missing a required value are dropped on purpose; check the name each item uses |
+
+With `for_each_from`, a filter that matches nothing is the usual cause. The card editor
+[counts what it matches](Visual-Editors#seeing-what-a-repeat-matches-v120) as you type,
+which is the quickest way to tell. The less obvious causes:
+
+| Symptom | Cause |
+| --- | --- |
+| One card with `[[name]]` brackets, not a copy per thing | `for_each_from` has no source or filter in it, only keys that shape a repeat, such as `group_by`, `sort`, `limit` or `require`. With nothing to repeat over it is not a repeat at all, and the template is built once. Add a source, such as `entities: true` or `domain: light` |
+| An entity you can see in Home Assistant is missing | It is hidden, or it is a diagnostic or config entity. Those are left out of a sweep since v2.0.0; see [Hidden, diagnostic and config entities](Repeating-a-Template#hidden-diagnostic-and-config-entities-v200). Writing its id out in full always keeps it |
+| A `category:` filter matches nothing for a moment | Categories are read from Home Assistant the first time a card asks, so nothing matches until they arrive. The card builds again when they do |
+| A `template:` source renders nothing, and the console says *…rendered …, which is not a list, so it repeats nothing* | The Jinja template gave text or a single value. End it with `\| list`. If the console says *could not be rendered*, the Jinja itself has an error; try it in *Developer tools → Template* |
+| `group_by:` gives nothing | Its value is not one of `domain`, `area`, `floor` or `label`. Anything else gives no groups |
+| Fewer copies than matches | `require:` names a value some copies do not have, or `limit:` cuts the list |
+| A `views:` source gives nothing in a dashboard strategy | The dashboard strategy builds the views, so there are none yet to repeat over. Use `views:` in a card, or list the views with `for_each` |
+
+The full list is in [Repeat Reference](Repeat-Reference#when-nothing-comes-out). If an
+`empty:` card is set, it is what you see in every case here but the first.
 
 See [Repeating a Template](Repeating-a-Template).
 
@@ -308,6 +380,15 @@ From v1.2.0 the card refuses instead, and names the path round the loop:
 The fix is always the same: one of them has to stop calling the next. If you meant to nest
 a *different* template, check the name — it is easy to paste a card and forget to change it.
 
+A chain that never comes back round but goes on and on is stopped too, at 25 levels, with
+the first three names in it:
+
+> Templates are nested more than 25 deep (a → b → c → …), which is deeper than anything is
+> meant to go. Check whether a template ends up using itself.
+
+No real dashboard nests that deep, so treat it as a loop and look for the template that
+ends up using itself.
+
 On an older version, the only way out is to edit the dashboard's YAML somewhere other than
 that tab: another device, the file editor, or the raw configuration editor reached before
 the view loads.
@@ -325,8 +406,8 @@ another dashboard, list that dashboard in
 ## Working out what a card actually built (v1.2.0+)
 
 The editor's **Result** view shows this, but not when the card only misbehaves on a phone,
-or in a view whose editor is awkward to reach. `debug: true` puts it on the dashboard
-instead of the card:
+or in a view whose editor is awkward to reach. `debug: true` puts it on the dashboard,
+as JSON, instead of the card:
 
 ```yaml
 type: custom:decluttering-card-plus
@@ -418,6 +499,10 @@ error - is left as written and listed underneath, after a few seconds.
 
 `debug: true` and `debug: yaml` log too, on top of showing what was built on the card.
 Nothing inside a card showing its debug view is built, so those log only the one level.
+
+A nested card with a `debug:` of its own, even `debug: false`, goes by its own setting
+rather than the outer card's. `debug: false` on one noisy card inside a big one keeps it
+out of the log.
 
 ### To send to someone else: `debug: report` (v2.0.0+)
 
@@ -524,12 +609,50 @@ strict: true
 
 ![A card refusing because a variable has no value](images/strict.png)
 
-## "… is being repeated 50 times on one card" (v1.2.0+)
+Any placeholder still unfilled once the card is built makes it refuse, naming them:
 
-A console warning, not an error. A registry sweep that matches half the house builds half
-the house, which reads as a broken dashboard rather than a big one. If it was deliberate,
-ignore it; if not, [narrow the repeat](Repeating-a-Template#narrowing-what-it-matches-v120)
-or put a `limit` on it.
+> This variable has no value: [[room]]. The card is set to strict, so it refuses rather than
+> rendering the brackets.
+
+With more than one, it starts *These variables have no value:* and lists them. Give each
+one a value on the card or a default in the template, or set an
+[`on_error:`](Configuration-Reference#customdecluttering-card-plus) to show something else
+in its place.
+
+`strict` only checks a single card. On a card with `for_each` or `for_each_from` it does
+nothing, and placeholders in `style:` are never checked, so a repeat with a missing value
+still renders its brackets. Use `debug: console` to find those.
+
+## "The template … is being repeated N times on one card" (v1.2.0+)
+
+A console warning, not an error, given when one card builds 51 copies or more. It gives
+the real count:
+
+> decluttering-card-plus: the template "light_tile" is being repeated 64 times on one card.
+> That is a lot to build and a lot to scroll - narrow what it repeats over, or add lazy:
+> true so only the copies near the screen are built.
+
+A registry sweep that matches half the house builds half the house, which reads as a broken
+dashboard rather than a big one. If it was not deliberate,
+[narrow the repeat](Repeating-a-Template#narrowing-what-it-matches-v110) or put a `limit` on
+it. If it was, add [`lazy: true`](Repeating-a-Template#long-repeats-lazy-v200)
+*(v2.0.0+)*, which builds the first few copies at once and the rest as they come near the
+screen. With `lazy: true` already set the warning changes to say it is still a long way to
+scroll, and you can ignore it if that is what you want.
+
+## "The card this builds needs …, which is not installed or has not loaded" (v2.0.0+)
+
+The template builds a `custom:` card, such as `custom:mushroom-template-card`, that is not
+installed, or whose resource has not loaded. Without `on_error:` you get Home Assistant's
+own red *Custom element doesn't exist* card, the same as writing the card by hand. With
+`on_error:` set, the card waits two seconds for the resource, then shows its `on_error:`
+instead, and the console says why:
+
+> decluttering-card-plus: The card this builds needs custom:mushroom-template-card, which is
+> not installed or has not loaded. Showing this card's on_error: instead.
+
+Install the card (HACS, or add its resource), then hard refresh. If the card turns up
+later, this one builds again by itself.
 
 ## Still stuck
 

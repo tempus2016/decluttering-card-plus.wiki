@@ -35,16 +35,19 @@ On this page:
 - [Items](#items)
 - [Sharing values between copies with `variables:`](#sharing-values-between-copies-with-variables)
 - [Repeating over what Home Assistant knows](#repeating-over-what-home-assistant-knows-v110)
+  - [Patterns](#patterns)
+  - [What each copy is given](#what-each-copy-is-given)
 - [Repeating over devices, floors and labels: `devices:`, `floors:`, `labels:`](#repeating-over-devices-floors-and-labels-devices-floors-labels-v180)
 - [Repeating over the dashboard's views: `views:`](#repeating-over-the-dashboards-views-views-v200)
 - [Repeating over a list a Jinja template works out: `template:`](#repeating-over-a-list-a-jinja-template-works-out-template-v200)
-- [Narrowing what it matches](#narrowing-what-it-matches-v120)
+- [Narrowing what it matches](#narrowing-what-it-matches-v110)
 - [Hidden, diagnostic and config entities](#hidden-diagnostic-and-config-entities-v200)
 - [Order, and how many: `sort:`, `reverse:`, `limit:`](#order-and-how-many-sort-reverse-limit-v120)
 - [Copies that must have a value: `require:`](#copies-that-must-have-a-value-require-v150)
 - [Different variables for one copy: `overrides:`](#different-variables-for-one-copy-overrides-v150)
 - [Repeating a fixed number of times with `range:`](#repeating-a-fixed-number-of-times-with-range-v120)
 - [When nothing matches: `empty:`](#when-nothing-matches-empty-v120)
+  - [Why a repeat can come out empty](#why-a-repeat-can-come-out-empty)
 - [A card per area, listing what is in it](#a-card-per-area-listing-what-is-in-it-v120)
 - [One copy per group: `group_by:`](#one-copy-per-group-group_by-v180)
 - [Numbering the copies](#numbering-the-copies-v110)
@@ -98,10 +101,17 @@ field never leaves a stray single-copy stack behind.
 ## Sharing values between copies with `variables:`
 
 Anything in the card's own `variables:` is shared by every copy, and an item can override
-it. Above, `colour` is amber everywhere except the shed.
+it. Above, `colour` is amber everywhere except the Kitchen.
 
 That is the usual shape: put what is the same in `variables:`, and what differs in
 `for_each`.
+
+The same order holds for a repeat over [what Home Assistant knows](#repeating-over-what-home-assistant-knows-v110),
+and there it catches people out: each copy carries its own `name`, `entity`, `area` and so
+on, and those beat the card's `variables:`. A card-level `name: Lamp` therefore renames
+nothing. To change what one copy carries, use
+[`overrides:`](#different-variables-for-one-copy-overrides-v150); to give the template a
+value of your own, pick a name the copies do not carry, such as `label`.
 
 ## Repeating over what Home Assistant knows (v1.1.0+)
 
@@ -117,9 +127,37 @@ for_each_from:
   area: Kitchen
 ```
 
-Repeat over `entities` or over `areas`, and narrow by `domain`, `area`, `floor` or `label`.
-Each copy is given the things it needs — the entity id, its name, the area it is in — and
-the list is worked out again when the registry changes, not on every state change.
+What to repeat over is the **source**. Entities are the default; the others each have a
+section below:
+
+| Source | One copy per |
+| --- | --- |
+| `entities` *(v1.1.0+)* | entity. Used whenever none of the keys below is given |
+| `areas` *(v1.1.0+)* | area |
+| `devices`, `floors`, `labels` *(v1.8.0+)* | device, floor or label |
+| `views` *(v2.0.0+)* | view of the dashboard the card is on |
+| `template` *(v2.0.0+)* | item of a list a Jinja template renders |
+| `range` *(v1.2.0+)* | number, up to the one you give |
+
+Then narrow the copies with [filters](#narrowing-what-it-matches-v110) such as `domain`,
+`area`, `floor` or `label`. Each copy is given the things it needs — the entity id, its
+name, the area it is in — and the list is worked out again when the registry changes, not on
+every state change.
+
+Give one source per repeat. If a mapping holds more than one, the first of `range`,
+`template`, `views`, `areas`, `devices`, `floors` and `labels` wins and the rest are
+ignored.
+
+`for_each_from` only repeats when it names a source or a filter. `sort:`, `limit:`,
+`offset:`, `reverse:`, `require:`, `overrides:`, `group_by:`, `with:`, `include_hidden:` and
+`entity_category:` shape a repeat but do not start one, so a mapping holding only those
+renders the template once, without a word. To shape every entity, say so:
+
+```yaml
+for_each_from:
+  entities: true        # not just group_by on its own
+  group_by: domain
+```
 
 A written-out `for_each` wins over `for_each_from` if a card somehow has both: it is the
 more particular of the two.
@@ -127,6 +165,58 @@ more particular of the two.
 An entity id written out in full under `entities:` is always kept *(v2.0.0+)*, even one
 with a state but no registry entry, like `sun.sun`. See
 [Hidden, diagnostic and config entities](#hidden-diagnostic-and-config-entities-v200).
+
+### Patterns
+
+Every source and filter takes `true` (anything), a pattern, or a list of patterns, any of
+which may match:
+
+```yaml
+for_each_from:
+  entities: ['light.kitchen_*', 'light.*_lamp']
+  area: [Kitchen, living_room]      # a name or an id
+```
+
+`*` is the only wildcard, and it matches any run of characters, including none. A pattern
+has to match the whole text, so `kitchen` does not match `kitchen_ceiling` but `kitchen*`
+does. Case does not matter. There is no `?` and no regular expression: `light.a+b` means
+exactly that text.
+
+Each key matches against something particular. Entities match by entity id, never by
+friendly name. Areas, floors and labels match by id or by name. Devices match by id or by the
+name Home Assistant shows, which is the one you gave it if you renamed it. Views match by
+title or path. `unit:` is the exception to all of this: it is compared exactly, case and
+all, with no wildcard. The full list is in
+[Repeat Reference](Repeat-Reference#patterns).
+
+### What each copy is given
+
+A copy from an entity sweep, and from an area, carries these. Every copy also gets the
+[position values](#numbering-the-copies-v110).
+
+| Entity copy | Is |
+| --- | --- |
+| `entity` | The entity id |
+| `name` | Its friendly name, else its registry name, else the id |
+| `domain` | The part of the id before the dot |
+| `area` | The name of its area, or of its device's area. Empty when it has none |
+| `area_id` | That area's id. Empty when it has none |
+| `category` *(v2.0.0+)* | The [category](#narrowing-by-category-v200) it matched, only when `category:` narrows the repeat |
+| `total` | How many copies matched, before `limit:` |
+
+| Area copy | Is |
+| --- | --- |
+| `area_id` | The area's id |
+| `area` | Its name |
+| `area_icon` | Its icon. Empty when it has none |
+| `floor` | The **name** of its floor. Empty when it is on none |
+| `total` | How many copies matched, before `limit:` |
+
+An entity copy has no `floor`. Ask Home Assistant for it inside the template with
+`[[entity|floor]]` (see [Placeholder Reference](Placeholder-Reference#asking-home-assistant)).
+An area grouped with `with:` gets [three more values](#a-card-per-area-listing-what-is-in-it-v120),
+and the other sources are listed in their own sections below and in
+[Repeat Reference](Repeat-Reference#what-each-copy-is-given).
 
 ---
 
@@ -144,8 +234,21 @@ for_each_from:
   labels: 'outside*'    # labels matching a pattern, by id or by name
 for_each_from:
   devices: true
-  area: Kitchen         # the narrowing filters work here too
+  area: Kitchen         # the devices in the kitchen
 ```
+
+These sources read fewer filters than an entity sweep, and ignore the rest without a word:
+
+| Source | Reads |
+| --- | --- |
+| `devices:` | `area` (the device's own area), `floor`, `label` (the device's own labels), `exclude` patterns |
+| `floors:` | `exclude` patterns only |
+| `labels:` | `exclude` patterns only |
+
+So `devices: true` with `domain: light` still gives every device, and `floors: true` with
+`area: Kitchen` still gives every floor. To narrow what a device, floor or label *holds*,
+put the filters inside [`with:`](#a-card-per-area-listing-what-is-in-it-v120) instead. Every
+source's list is in [Repeat Reference](Repeat-Reference#which-filters-each-source-reads).
 
 What each copy is given:
 
@@ -155,13 +258,29 @@ What each copy is given:
 | `floors:` | `floor_id`, `floor`, `name`, `level` |
 | `labels:` | `label_id`, `label`, `name` |
 
+A device's `device` and `name` are the name Home Assistant shows, so a device you renamed
+carries your name, not the maker's, and a `devices:` pattern has to match that name too.
+Anything a device or floor does not have, such as a `model` or a `level`, comes out empty.
+
+Floors come in name order, like everything else. `sort: level` puts them in the order they
+sit in the house, comparing the levels as numbers, so a basement at `-1` comes first:
+
+```yaml
+for_each_from:
+  floors: true
+  sort: level
+```
+
 All three take `with:`, the same as an area does, so a copy can carry the entities that
 belong to it — a card per floor listing that floor's lights, say. See
 [A card per area, listing what is in it](#a-card-per-area-listing-what-is-in-it-v120) for
 how `with:` works.
 
 Home Assistant does not hand the label registry to cards the way it does the others, so the
-card fetches it once per page to show a label's name rather than its id *(v1.8.0+)*.
+card fetches it once per page to show a label's name rather than its id *(v1.8.0+)*. Until
+it arrives, a `labels:` repeat has only the labels some entity or device carries, named by
+their ids, and a pattern written against a label's name matches nothing. Once it lands, a
+moment later, every label gets a copy, including one nothing carries yet.
 
 ## Repeating over the dashboard's views: `views:` (v2.0.0+)
 
@@ -261,15 +380,16 @@ url carrying an access token, such as a camera's proxied picture, is dropped fro
 The card editor's match preview renders the template too, and shows what it listed or why
 it listed nothing.
 
-## Narrowing what it matches (v1.2.0+)
+## Narrowing what it matches (v1.1.0+)
 
-A sweep that takes everything is rarely what you want. These narrow it, and can be combined:
+A sweep that takes everything is rarely what you want. These narrow it, and can be
+combined; a copy has to pass every one you give:
 
 | Key | Narrows to | Matches by |
 | --- | --- | --- |
 | `domain` | entities of a domain | `light`, `binary_sensor`, … |
-| `device_class` | entities reporting a device class | `motion`, `door`, `temperature`, … |
-| `integration` | entities from one integration | `hue`, `zha`, `mqtt`, … |
+| `device_class` *(v1.2.0+)* | entities reporting a device class | `motion`, `door`, `temperature`, … |
+| `integration` *(v1.2.0+)* | entities from one integration | `hue`, `zha`, `mqtt`, … |
 | `area` | entities in an area | its name or its id |
 | `floor` | entities on a floor | its name or its id |
 | `label` | things carrying a label | its name or its id |
@@ -287,7 +407,11 @@ for_each_from:
 ```
 
 A label put on a **device** counts for all of that device's entities, which is how labels
-are normally used.
+are normally used. A label on an **area** does not count for the entities in it.
+
+These are for entity sweeps. An `areas:` repeat reads `area`, `floor` and `label` (the
+area's own labels) and ignores the rest; devices, floors and labels read fewer still, as
+[their section](#repeating-over-devices-floors-and-labels-devices-floors-labels-v180) says.
 
 ### Narrowing by unit and state class (v2.0.0+)
 
@@ -350,16 +474,28 @@ for_each_from:
   exclude: light.bedside            # a pattern, or a list of them
 ```
 
-Written as patterns, `exclude` means entity ids — which is what it is nearly always for.
-Written as a mapping it narrows by anything the source itself can:
+Written as patterns, `exclude` means entity ids — which is what it is nearly always for. On
+an `areas:` repeat the patterns mean areas, by id or name; on devices, floors, labels and
+views they mean those, the same way the source itself matches them.
+
+Written as a mapping, `exclude` is a set of filters, and it drops only what matches
+**every** filter in it:
 
 ```yaml
 for_each_from:
-  entities: '*'
+  domain: [light, sensor]
   exclude:
-    area: Bedroom
-    label: hidden
+    area: Kitchen
+    domain: sensor        # drops the kitchen's sensors; the kitchen's lights stay
 ```
+
+So a mapping cannot leave out two unrelated things at once, such as everything in the
+bedroom *or* everything labelled `hidden`: written together, those drop only the bedroom's
+labelled entities. List the unwanted entity ids as patterns instead, or narrow the sweep
+with a positive filter (`floor: Ground floor`) so the bedroom never comes in.
+
+Only entity sweeps and `areas:` read the mapping form. Devices, floors, labels and views
+read just the `entities:` patterns out of a mapping and ignore its other filters.
 
 What is left out wins over what is taken in, so "all of these except those" is one line
 rather than a list of everything you did want.
@@ -385,7 +521,18 @@ for_each_from:
 ```
 
 `entity_category:` adds those entities to the sweep alongside the ordinary ones; it does not
-narrow it to only them.
+narrow it to only them. `entity_category: true` means the same as `all`.
+
+An area's, device's, floor's or label's `with:` gathers its entities in a sweep of its own,
+so for those the two options go **inside** `with:`; written beside it they do nothing:
+
+```yaml
+for_each_from:
+  devices: 'Bedside*'
+  with:
+    entity_category: all     # the lamp's signal-strength sensor and identify button too
+    include_hidden: true
+```
 
 An entity id written out in full under `entities:` is never dropped by either rule, because
 somebody typed that id and so wants it. That includes an entity with a state but no registry
@@ -408,9 +555,14 @@ for_each_from:
   limit: 5
 ```
 
-`sort:` orders the copies. `sort: none` keeps the registry's own order, which is how you
-ask for "however Home Assistant listed them". `reverse:` turns whichever order you chose
-around.
+`sort:` orders the copies, and without it they come in name order (views and Jinja lists
+keep their own order instead). `entity` and `id` are the same thing: the entity id, or the
+area id on an area copy. `sort: floor` only does anything on **area** copies, because an
+entity copy carries no `floor`; on an entity sweep every copy ties and the name order
+decides. `reverse:` turns whichever order you chose around.
+
+`sort: none` *(v1.3.0+)* keeps the registry's own order, which is how you ask for "however
+Home Assistant listed them".
 
 ### Ordering by what the copies carry (v1.3.0+)
 
@@ -452,10 +604,12 @@ turning one key around while the others stay as they are.
 
 ```yaml
 for_each_from:
-  domain: sensor
-  device_class: temperature
-  sort: -attr:temperature      # warmest room first
+  domain: climate
+  sort: -attr:current_temperature      # warmest room first
 ```
+
+It reads attributes only, not the state, so it suits a thermostat's `current_temperature`
+but cannot order temperature sensors, whose reading is their state.
 
 This is a snapshot taken when the card is built, not a live order — the copies will not
 rearrange themselves as the readings change. An entity without the attribute counts as
@@ -469,6 +623,12 @@ card:
   type: markdown
   content: 'Showing [[count]] of [[total]] lights'
 ```
+
+`count` is the number of copies actually built: after `limit:`, and also after the template
+has [dropped copies](#leaving-out-a-copy-that-has-nothing-to-show-v110) that leave a
+`required: true` variable empty. So `total` can be higher than `count` even with no limit.
+Every `for_each_from` source gives `total`; a written-out `for_each` does not, since its
+`count` already says it.
 
 ### Splitting one list across two cards with `offset:` (v1.5.0+)
 
@@ -507,7 +667,8 @@ for_each_from:
 ```
 
 It runs before anything is counted, so `total` says what is actually shown rather than what
-matched. This is about the values the repeat works out for itself; to drop a copy because a
+matched. A key the copies never carry empties the repeat, since no copy has it filled in:
+check the name against [what each copy is given](#what-each-copy-is-given). This is about the values the repeat works out for itself; to drop a copy because a
 variable *you* pass it came out empty, see
 [Leaving out a copy that has nothing to show](#leaving-out-a-copy-that-has-nothing-to-show-v110).
 
@@ -515,8 +676,18 @@ variable *you* pass it came out empty, see
 
 ![Four light tiles, one of them renamed by an override and re-sorted to the end](images/repeat-overrides.png)
 
-`overrides:` gives particular copies extra variables without excluding them. The key is an
-entity id, an area id, or a pattern:
+`overrides:` gives particular copies extra variables without excluding them. Each key is a
+pattern, matched against:
+
+| Copy | Matched by |
+| --- | --- |
+| An entity | its entity id |
+| An area | its area id (not its name) |
+| A view *(v2.0.0+)* | its path or its title |
+| A plain value from a Jinja list *(v2.0.0+)* | the value |
+
+Floor, label, `group_by` and `range` copies have nothing an override can match, so
+`overrides:` does nothing on those.
 
 ```yaml
 for_each_from:
@@ -530,8 +701,12 @@ for_each_from:
 ```
 
 Every pattern that matches is applied in turn, so a specific id can build on a wildcard
-above it. Overrides are applied before the copies are filtered and sorted, so one that
-changes `name` also changes where that copy lands in the order.
+above it. Overrides are applied before `require:` and before sorting, so one that changes
+`name` also changes where that copy lands in the order.
+
+This is the way to change a value a copy carries. A `name:` in the card's `variables:`
+loses to each copy's own `name`, as
+[Sharing values between copies](#sharing-values-between-copies-with-variables) explains.
 
 ## Repeating a fixed number of times with `range:` (v1.2.0+)
 
@@ -540,9 +715,14 @@ for_each_from:
   range: 4
 ```
 
-Four copies, with nothing but [the position](#numbering-the-copies-v110) to go on. Useful
-for a row of slots, or for laying something out before the entities behind it exist.
-Asking for `range: 0` gives no copies — not, as you might fear, every entity in the house.
+Four copies, with nothing but [the position](#numbering-the-copies-v110) and `total` to go
+on. Useful for a row of slots, or for laying something out before the entities behind it
+exist. Asking for `range: 0` gives no copies — not, as you might fear, every entity in the
+house. The most it gives is 1000 *(v1.4.0+)*; a bigger number is cut to that.
+
+`range:` takes nothing else. `sort:`, `reverse:`, `limit:`, `offset:`, `require:` and
+`overrides:` are all ignored, so `range: 10` with `limit: 3` still gives ten copies: ask for
+three.
 
 ## When nothing matches: `empty:` (v1.2.0+)
 
@@ -560,6 +740,30 @@ empty:
   type: markdown
   content: No motion sensors set up yet.
 ```
+
+The `empty:` card shows when no copies are left, including after the template has dropped
+the ones that leave a `required: true` variable empty.
+
+### Why a repeat can come out empty
+
+When a repeat you expected to fill shows nothing, it is usually one of these:
+
+- `for_each_from` names no source or filter, only `sort:`, `group_by:` and the like. That is
+  [not a repeat](#repeating-over-what-home-assistant-knows-v110) at all.
+- The entities are hidden, or are diagnostic or config entities, which a sweep leaves out
+  since v2.0.0. See [Hidden, diagnostic and config entities](#hidden-diagnostic-and-config-entities-v200).
+- A filter the source does not read, such as `domain:` on `devices:`, was expected to
+  narrow it; or a pattern was written against a friendly name, which entities are never
+  matched by.
+- `category:` matches nothing until the categories arrive, a moment after the page opens.
+- A Jinja `template:` failed or did not render a list. The browser console says which.
+- `group_by:` names something other than `domain`, `area`, `floor` or `label`.
+- `require:` names a key the copies never carry.
+- Every copy left a `required: true` variable empty.
+
+[Repeat Reference](Repeat-Reference#when-nothing-comes-out) has the full list. The card
+editor's match preview shows what the repeat matches right now, which narrows it down
+quickly.
 
 ## A card per area, listing what is in it (v1.2.0+)
 
@@ -597,7 +801,7 @@ card:
       for_each: '[[items]]'
 ```
 
-Each area copy is given, on top of the [usual area values](#repeating-over-what-home-assistant-knows-v110):
+Each area copy is given, on top of the [usual area values](#what-each-copy-is-given):
 
 | Name | Is |
 | --- | --- |
@@ -607,6 +811,15 @@ Each area copy is given, on top of the [usual area values](#repeating-over-what-
 
 The area being grouped always wins over any `area:` inside `with:` — that is the point of
 grouping.
+
+`with:` takes the same filters as an entity sweep, and `include_hidden:` and
+`entity_category:` belong in it too. What it gathers always comes in name order: a `sort:`
+or `limit:` written inside `with:` is ignored. A `sort:` beside it orders the areas
+themselves, which is how `sort: -entity_count` puts the busiest room first.
+
+`with:` works on `areas:`, `devices:`, `floors:` and `labels:` repeats. A device gathers the
+entities that belong to it, and a floor or label those on it or carrying it. On an entity
+sweep, `views:`, a Jinja list or `range:` it is ignored.
 
 **An area with nothing in it is left out**, because a card for a room with no lights is
 noise rather than news. `with: { keep_empty: true }` keeps it, which is how you get to say
@@ -627,9 +840,15 @@ for_each_from:
 
 Each copy is given `group` (the value it groups on), `name`, `entity_count`, and the members
 as `entities` and `items` — the same shape `with:` gives an area, so a template written for
-one works for the other. An entity with nothing to group on, like one on no floor, is left
-out rather than lumped into a group of its own. Grouping by label puts an entity in every
-group whose label it carries.
+one works for the other. `name` is the domain, or the area's, floor's or label's name. An
+entity with nothing to group on, like one on no floor, is left out rather than lumped into a
+group of its own. Grouping by label puts an entity in every group whose label it carries.
+
+Those four are the only values `group_by:` takes; anything else, such as `integration`,
+gives no copies at all. It groups entity sweeps only, and is ignored on areas, devices and
+the other sources. The members of each group come in name order, and `sort:`, `limit:` and
+`require:` then apply to the groups, not the members: `sort: -entity_count` puts the biggest
+group first, and `require: area` empties the repeat, since a group carries no `area`.
 
 ## Numbering the copies (v1.1.0+)
 
@@ -642,8 +861,21 @@ card:
   content: 'Room [[index]] of [[count]]'
 ```
 
-An item that sets `index` or `count` itself wins, so a template already using those names
-for something else keeps working.
+Three more *(v1.2.0+)* help with the ends of the list:
+
+| Name | Is |
+| --- | --- |
+| `index` | Its place, counting from 1 |
+| `index0` *(v1.2.0+)* | Its place, counting from 0 |
+| `count` | How many copies were built |
+| `first` *(v1.2.0+)* | `true` for the first copy |
+| `last` *(v1.2.0+)* | `true` for the last copy |
+
+`first` and `last` are real booleans, so they suit [`if:`](Placeholder-Reference#yes-or-no),
+say to drop a divider after the last copy.
+
+An item that sets any of these names itself wins, and so does the card's own `variables:`,
+so a template already using those names for something else keeps working.
 
 ---
 
@@ -731,7 +963,7 @@ both settings with the other repeat options.
 A repeat of more than 50 copies gets a note in the browser console: one that is not lazy is
 pointed at `lazy: true`, and one that already is is told the list is still a long way to
 scroll. See also
-[Troubleshooting](Troubleshooting#-is-being-repeated-50-times-on-one-card-v120).
+[Troubleshooting](Troubleshooting#the-template--is-being-repeated-n-times-on-one-card-v120).
 
 ---
 
@@ -779,13 +1011,18 @@ thing that changes is what you pass in.
 
 ## Reference
 
+The keys a repeating card takes. The keys that go inside `for_each_from` — every source,
+filter and shaping key, with an example each — are in [Repeat Reference](Repeat-Reference),
+along with [which value wins](Repeat-Reference#which-value-wins-in-a-repeat) when a copy, the
+card and the position all set the same name.
+
 | Key | Type | Description |
 | --- | --- | --- |
 | `for_each` | list | One copy of the template per item; each item is that copy's variables. A single mapping counts as a list of one |
 | `columns` | number | How many copies sit side by side. Defaults to 1 |
 | `min_column_width` *(v1.1.0+)* | number | Pixels. Drops a column rather than going narrower, so one card suits a phone too |
-| `for_each_from` *(v1.1.0+)* | mapping | What to repeat over, read from Home Assistant instead of written out |
-| `empty` *(v1.2.0+)* | card | What to render when the repeat produces no copies |
+| `for_each_from` *(v1.1.0+)* | mapping | What to repeat over, read from Home Assistant instead of written out. See [its keys](Repeat-Reference#sources) |
+| `empty` *(v1.2.0+)* | card | What to render when the repeat produces no copies, or every copy was dropped |
 | `gap` *(v1.2.0+)* | number | Pixels between the copies. Leave it out for Home Assistant's own spacing |
 | `lazy` *(v2.0.0+)* | boolean | Build copies only as they come near the screen |
 | `lazy_eager` *(v2.0.0+)* | number | How many copies a lazy repeat builds straight away. Defaults to 6 |

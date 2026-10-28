@@ -68,10 +68,10 @@ write it, or a repeat:
 | Key | Description |
 | --- | --- |
 | `for_each` | A written-out list. Each item is that copy's values, exactly as in [Repeating a Template](Repeating-a-Template#items) |
-| `for_each_from` | What Home Assistant knows: entities, areas, devices, floors, labels, with every filter, `sort`, `limit` and `group_by` the card's own repeat takes. See [Repeating over what Home Assistant knows](Repeating-a-Template#repeating-over-what-home-assistant-knows-v110) |
-| `section` / `badge` | What each copy is, with `[[placeholders]]` filled from that copy's values |
+| `for_each_from` | What Home Assistant knows: entities, areas, devices, floors, labels, with every filter, `sort`, `limit` and `group_by` the card's own repeat takes. See [Repeating over what Home Assistant knows](Repeating-a-Template#repeating-over-what-home-assistant-knows-v110) and [Repeat Reference](Repeat-Reference#strategies) |
+| `section` / `badge` | What each copy is, with `[[placeholders]]` filled from that copy's values. Required: a repeat entry without it produces nothing, and says nothing |
 | `variables` | Values every copy of this entry gets. A copy's own values win |
-| `empty` | A section or badge to show instead when the repeat matches nothing |
+| `empty` | A section or badge to show instead when the repeat matches nothing. It is used exactly as written, with no placeholders filled |
 
 A `for_each_from` here also takes the v2.0.0 sources and filters: a
 [Jinja list](Repeating-a-Template#repeating-over-a-list-a-jinja-template-works-out-template-v200),
@@ -80,10 +80,30 @@ the [dashboard's views](Repeating-a-Template#repeating-over-the-dashboards-views
 A Jinja list is rendered once each time the view is written out.
 
 An entry without `for_each` or `for_each_from` goes through exactly as written, so ordinary
-sections and badges sit among the repeated ones in the order you list them.
+sections and badges sit among the repeated ones in the order you list them. An entry *with*
+one of them is a repeat, whatever else it holds, so it needs its `section:` or `badge:`: if
+that key is missing or misspelt, the entry quietly disappears from the view.
 
 Every copy also gets `index`, `index0`, `count`, `first` and `last`, so `'[[area]] ([[index]]
 of [[count]])'` works as a heading.
+
+### Which value wins
+
+When a copy, its entry and the strategy set the same name, the first of these wins:
+
+1. the copy's own values, such as an area copy's `area` and `area_id`
+2. the entry's `variables:`
+3. the strategy's `variables:`
+4. the position values, `index` to `last`
+
+So, as on a card, an entry's `variables: [{name: Lounge}]` does not rename an area copy,
+because the copy carries its own `name`; use the source's
+[`overrides:`](Repeating-a-Template#different-variables-for-one-copy-overrides-v150) for that.
+
+Unlike a repeating card, there is no template here to declare `required: true`, so every
+copy the source gives becomes a section or badge. Use the source's
+[`require:`](Repeating-a-Template#copies-that-must-have-a-value-require-v150) to drop the ones
+missing a value.
 
 ### Values handed to templated cards
 
@@ -165,8 +185,8 @@ of `section:`:
 
 | Key | Description |
 | --- | --- |
-| `for_each` / `for_each_from` | What to repeat over, as for a section, including categories and Jinja lists (but not `views:`, which would be the dashboard repeating over itself) |
-| `view` | What each copy is, with `[[placeholders]]` filled from that copy's values |
+| `for_each` / `for_each_from` | What to repeat over, as for a section, including categories and Jinja lists. A `views:` source gives nothing here, since the dashboard is still being written |
+| `view` | What each copy is, with `[[placeholders]]` filled from that copy's values. Required, as `section:` is for a section |
 | `variables` | Values every copy of this entry gets |
 | `empty` | A view to show instead when the repeat matches nothing |
 
@@ -229,6 +249,11 @@ the strategy for the views it last wrote, and those stop following the registry.
 The view is written out again when Home Assistant's entity, device, area or floor registry
 changes. An area added in Settings appears as a new section within a couple of seconds,
 without a reload.
+
+Labels and categories are not on that list. They are read when the view is written, so a
+view repeating over `labels:`, or narrowing by `label:` names or `category:`, picks up a new
+or renamed label or category only when the view is written again: after one of the four
+registries above changes, or when the page is reloaded.
 
 Like the card's own repeat, it does not follow live state. A section per light that is
 *currently on* is not something this does. See

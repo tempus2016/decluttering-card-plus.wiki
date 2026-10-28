@@ -20,7 +20,9 @@ Every card above came from one nine-line template. Adding a fifth room is one mo
 | Build your first template in five minutes | [Quick Start](Quick-Start) |
 | Make a template from cards you already have, or by answering a few questions | [Template Builder](https://tempus2016.github.io/decluttering-card-plus/builder.html) |
 | See what a placeholder gives back, step by step | [Try a Placeholder](https://tempus2016.github.io/decluttering-card-plus/playground.html) |
-| Understand the whole picture | [Defining Templates](Defining-Templates) → [Using Templates](Using-Templates) → [Variables](Variables) |
+| See how the pieces fit together before diving in | [How It Fits Together](Concepts) |
+| Learn it properly, one step at a time | [Defining Templates](Defining-Templates) → [Using Templates](Using-Templates) → [Variables](Variables) |
+| Look up a key, a placeholder step or a repeat option | [Configuration Reference](Configuration-Reference) · [Placeholder Reference](Placeholder-Reference) · [Repeat Reference](Repeat-Reference) · [A to Z](https://tempus2016.github.io/decluttering-card-plus/A-to-Z.html) |
 | Make a template pleasant for other people to use | [Describing Variables](Describing-Variables) |
 | Move over from the original card | [Migrating from decluttering-card](Migrating-from-decluttering-card) |
 | Move over from Streamline card | [Migrating from Streamline card](Migrating-from-Streamline-card) |
@@ -41,6 +43,8 @@ you can use it.
 | Badge | `badge:` | The badge row at the top of a view | [Badges](Badges) |
 | Row | `row:` | Inside an Entities card | [Rows](Rows) |
 | Element | `element:` | Inside a Picture Elements card | [Elements](Elements) |
+| Several cards at once *(v1.14.0+)* | `group:` | Anywhere a card goes, each card laid out by the section | [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) |
+| An entry for another template's list *(v2.3.0+)* | `item:` | Inside a card's own list, through `with:` and `repeat:` | [List Entries](List-Entries) |
 
 ## Features
 
@@ -66,7 +70,8 @@ you can use it.
 | Turn any setting into a variable, declutter a whole section into a group, and drag variables and a group's cards into order *(v2.1.0+)* | [Visual Editors](Visual-Editors#turn-a-setting-into-a-variable-v210) |
 | Get back a template a save deleted or replaced *(v2.1.0+)* | [Visual Editors](Visual-Editors#getting-back-a-deleted-or-replaced-template-v210) |
 | Everything in your own language — Dutch, English, French, German, Portuguese and Spanish so far *(v1.2.0+)* | [Translations](Translations) |
-| Every option in one table | [Configuration Reference](Configuration-Reference) |
+| A row or a button per item inside one card's own list, from a block written once *(v2.3.0+)* | [List Entries](List-Entries) |
+| Every key, every placeholder step and every repeat option, each with an example | [Configuration Reference](Configuration-Reference) · [Placeholder Reference](Placeholder-Reference) · [Repeat Reference](Repeat-Reference) |
 | Worked, copy-paste examples | [Recipes](Recipes) |
 
 ## The idea in thirty seconds

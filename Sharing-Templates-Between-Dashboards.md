@@ -171,7 +171,11 @@ is the whole reason for it.
 
 **A borrowed template gets both dashboards' values, yours first.** The lender's are still
 underneath, so a template goes on working where it lives — and borrowing a library never
-means giving up what you set here.
+means giving up what you set here. The same goes for the lender's `decluttering_variables`
+and `decluttering_let`: a borrowed template gets them, with this dashboard's ahead.
+
+`decluttering_defaults` can be written as a mapping, as above, or as a list
+(`- colour: amber`); both are read the same.
 
 **A template card's preview uses them too** *(v1.10.0+)*, so a template can leave a value to
 the dashboard and still preview properly in edit mode. That makes this the place for a value

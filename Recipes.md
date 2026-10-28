@@ -419,3 +419,147 @@ decluttering_templates:
 ```
 
 Edit `room_light` and both halves change.
+
+---
+
+## 11. Light tiles grouped by room
+
+You want every room's lights on one card, each room under its own heading, without listing
+a single light.
+
+```yaml
+decluttering_templates:
+  light_tile:
+    card:
+      type: tile
+      entity: '[[entity]]'
+      features:
+        - type: toggle
+  room_lights:
+    card:
+      type: vertical-stack
+      cards:
+        - type: heading
+          heading: '[[area]]'
+        - type: custom:decluttering-card-plus
+          template: light_tile
+          columns: 2
+          for_each: '[[items]]'
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: room_lights
+  columns: 2
+  min_column_width: 300
+  for_each_from:
+    areas: true
+    with:
+      domain: light
+```
+
+`areas: true` makes one copy per area, and `with:` hands each copy the lights in it as
+`items`, which the inner card repeats over. A room with no lights is left out, and a new
+light or room appears without touching the dashboard.
+
+See [Repeating a Template](Repeating-a-Template#a-card-per-area-listing-what-is-in-it-v120).
+
+---
+
+## 12. Radiators, warmest room first
+
+You want a thermostat card per radiator valve, ordered by how warm each room is when the
+dashboard opens.
+
+```yaml
+decluttering_templates:
+  room_thermostat:
+    card:
+      type: thermostat
+      entity: '[[entity]]'
+      name: '[[area]]'
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: room_thermostat
+  columns: 3
+  min_column_width: 220
+  for_each_from:
+    domain: climate
+    require: area
+    sort: -attr:current_temperature
+```
+
+`sort: -attr:current_temperature` reads each thermostat's attribute and the minus puts the
+highest first. `require: area` drops any valve not yet put in a room, so every card has a
+name. The order is taken when the card is built, not kept up to date as rooms warm up.
+
+See [Repeating a Template](Repeating-a-Template#ordering-by-an-attribute-with-sort-attr-v150).
+
+---
+
+## 13. A navigation strip that follows the dashboard
+
+You want a row of buttons, one per view, that stays right when you add, rename or reorder
+views.
+
+```yaml
+decluttering_templates:
+  view_button:
+    card:
+      type: button
+      name: '[[name]]'
+      icon: '[[icon]]'
+      tap_action:
+        action: navigate
+        navigation_path: '[[navigation_path]]'
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: view_button
+  columns: 4
+  for_each_from:
+    views: true
+    exclude: Settings
+```
+
+`views: true` repeats over the views of the dashboard the card sits on, in the dashboard's
+order, and each copy carries a ready-made `navigation_path`. Subviews are left out, and
+`exclude:` drops a view by its title or path.
+
+See [Repeating a Template](Repeating-a-Template#repeating-over-the-dashboards-views-views-v200).
+
+---
+
+## 14. One list per floor, in floor order
+
+You want an Entities card for each floor of the house, listing that floor's lights, from the
+bottom of the house up.
+
+```yaml
+decluttering_templates:
+  floor_lights:
+    card:
+      type: entities
+      title: '[[floor]]'
+      entities: '[[entities]]'
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: floor_lights
+  for_each_from:
+    floors: true
+    sort: level
+    with:
+      domain: light
+```
+
+Floors come in name order unless asked otherwise. `sort: level` uses the level you gave each
+floor in Home Assistant, as a number, so the basement at `-1` comes before the ground floor
+at `0`. `with:` hands each floor its lights as `entities`, a list of ids the Entities card
+takes as it is, and a floor with no lights is left out.
+
+See [Repeating a Template](Repeating-a-Template#repeating-over-devices-floors-and-labels-devices-floors-labels-v180).

@@ -17,10 +17,10 @@ Add a **Custom: Decluttering Template Plus** card to a view (**+ Add card**, sea
 | Field | Meaning |
 | --- | --- |
 | **Template to define** | The name other cards will use. Must be unique on the dashboard. |
-| **Type of thing to template** | Card, Badge, Row or Element. Switching this swaps the body for a starter of the new type. |
+| **Type of thing to template** | Card, Badge, Row or Element. Switching this swaps the body for a starter of the new type. A `group:` template shows as Card, and keeps its group. |
 | **Description** | What the template is for. Shown to whoever uses it, and carried with it when shared. |
 | **Variable declarations** | Descriptions of the variables the template takes, so cards using it get real controls. See [Describing Variables](Describing-Variables). |
-| **Variables** | The template's `default` values, as a YAML list — `- name: value` per line. |
+| **Variables** | The template's `default` values, as a YAML list (`- name: value` per line) or a mapping. |
 
 Underneath is a **live preview**, outlined in blue and labelled with the template name,
 rendered from the defaults. Give every variable a default and the preview shows you what
@@ -61,6 +61,11 @@ You get the real editor for whichever card type you chose — entity pickers, fe
 pickers, interaction settings, the lot. **Show code editor** at the bottom left drops to
 YAML whenever the visual editor cannot express what you want, which is where you put your
 `[[variables]]`.
+
+A [`group:`](Cards#a-set-of-cards-as-one-card-group-v1140) template has no Card tab, and no
+Change card type tab either, because it holds several cards rather than one. Edit its cards
+under **Settings → Show code editor**, and put them in order with
+[the list on Settings](#putting-a-groups-cards-in-order-v210).
 
 > **"Unknown entity selected" is normal here.** The entity field shows `[[light]]`, which
 > is a placeholder, not an entity. The editor does not know that. Ignore the warning — the
@@ -244,6 +249,18 @@ panel:
 - **Cards pointing at a template that does not exist**, with how many.
 - **Cards leaving a variable unset** that the template declares, with the names.
 - **Templates nothing on this dashboard uses.**
+- **Cards passing a variable the template never reads** *(v2.0.0+)* — see
+  [below](#variables-nothing-reads-v200).
+- **Templates built on each other in a loop** through `extends:` *(v2.0.0+)*, naming the
+  path round it. Take one out of the other's `extends` — see
+  [Several parents at once](Defining-Templates#several-parents-at-once-v200).
+- **Deprecated templates still in use** *(v2.0.0+)*, with the views and templates using
+  them and the template's message if it has one — see
+  [Retiring a template](Defining-Templates#retiring-a-template-deprecated-v200).
+- **Examples that do not build cleanly** *(v2.0.0+)*: every template's `examples:` are built
+  and any that leave a value unset, use a missing template or break a declaration are
+  named, with why — see
+  [Showing how it is used](Defining-Templates#showing-how-it-is-used-examples-v200).
 
 When there is nothing to report it says so. The sweep is cheap, so it simply runs rather
 than asking to be turned on. It looks at this dashboard only, and it never changes anything
@@ -586,13 +603,24 @@ Add a **Custom: Decluttering Card Plus** card to use a template:
 | --- | --- |
 | **Template to use** | Dropdown of every template available to this dashboard, sorted. You can also type a name that does not exist yet. |
 | **Variables** | The values to substitute — a YAML list (`- name: value` per line) or a single mapping. |
-| **Repeat for each** | Render the template once per item. Card templates only. See [Repeating a Template](Repeating-a-Template). |
-| **Repeat for each thing Home Assistant knows about** *(v1.1.0+)* | One copy per entity or area, kept up to date. See [Repeating a Template](Repeating-a-Template). |
+| **Repeat for each** | Render the template once per item (`for_each`). Card templates only. See [Repeating a Template](Repeating-a-Template). |
+| **Repeat for each thing Home Assistant knows about** *(v1.1.0+)* | `for_each_from`: one copy per entity, area, device, floor, label or view, or per item of a Jinja list, kept up to date. The field's own hint still says "entity or area"; all of them work. See [Repeating a Template](Repeating-a-Template#repeating-over-what-home-assistant-knows-v110). |
+| **Space between copies** *(v1.2.0+)* | `gap`, in pixels. Leave it out for Home Assistant's usual spacing. See [Styling](Styling#spacing-repeated-copies-v120). |
+| **Show instead when nothing matches** *(v1.2.0+)* | `empty`: a card to show when the repeat makes no copies. It is used as written, with no placeholders filled. See [Repeating a Template](Repeating-a-Template#when-nothing-matches-empty-v120). |
 | **Columns** | How many copies sit side by side. |
 | **Minimum column width** *(v1.1.0+)* | Pixels. Drops a column rather than going narrower. |
+| **Build copies as they scroll into view** *(v2.0.0+)* | `lazy`: the first few copies are built at once and the rest as they come near the screen. The preview in the dialog always shows every copy. See [Repeating a Template](Repeating-a-Template#long-repeats-lazy-v200). |
+| **Copies built at once** *(v2.0.0+)* | `lazy_eager`: how many are built straight away with the option above on. 6 if left out. |
 | **Fit into the layout** *(v1.1.0+)* | Whether this card keeps a box of its own or gets out of the way. See [Styling](Styling). |
 
-The preview updates as you type.
+The repeat fields only appear when the template builds a card, or the card already repeats
+or picks its template by domain. The preview updates as you type.
+
+Near the top, a line says where the template is defined: *Defined in this dashboard's
+decluttering_templates.*, *Defined in* a view, with a link that opens that view in a new
+tab, or *This template is borrowed from another dashboard, so it is edited there.* A card is
+often where you notice the template needs changing, and the definition can be anywhere on
+the dashboard, or on another one entirely.
 
 ### Result (v1.1.0+)
 
@@ -604,7 +632,12 @@ is a third thing — so working out why the result is not what you meant used to
 both and doing the substitution in your head. Anything still written as `[[name]]` in there
 is a variable nothing gave a value to.
 
-It is read-only, and a card repeating over a list shows the first copy.
+It is read-only. A card repeating over a `for_each` list shows the first copy, and the
+header says *(copy 1 of N)*. A card with `for_each_from` shows the template built with the
+card's own `variables:` only, not a copy: the values each copy gets, such as `[[entity]]`
+and `[[name]]`, are not known here, so they stay as brackets. Use the
+[match preview](#seeing-what-a-repeat-matches-v120) to see what it repeats over, and
+`debug: console` to see each copy as built.
 
 ### Replace this card with what it builds (v1.7.0+)
 
@@ -658,8 +691,8 @@ template name as unknown while that is still in flight.
 | Message | Cause |
 | --- | --- |
 | *No template exists with this name* | Typo, or the template is on a dashboard you have not borrowed from |
-| *Variables must be a list of key and value pairs, or a mapping of them* | `variables:` or `default:` is something else entirely — a string, or a number |
-| *The declarations must be a list, each entry naming one variable* | A template's `variables:` block was written as a mapping. Declarations are a list, because each one names the variable it describes |
+| *Variables must be a list of key and value pairs, or a mapping of them* | `variables:` or `default:` is something else entirely — a string, a number, or empty. Empty usually means the entries under it are not indented, so YAML gave them to the card instead; see [Troubleshooting](Troubleshooting#the-list-of-variables-must-be-an-array-of-key-and-value-pairs) |
+| *The declarations must be a list, each entry naming one variable, or a mapping keyed by variable name* | A template's `variables:` block is something else entirely — plain text, or a number. A list of declarations works, and so does *(v2.3.0+)* a mapping keyed by name; see [Written as a mapping](Describing-Variables#written-as-a-mapping-v230) |
 | *Copies stay in 3 columns however narrow the screen gets…* *(v1.11.0+)* | A repeat with `columns` above 1 and no `min_column_width`. Set one and the card drops columns on a phone |
 | *This card is set to get out of the way…* *(v1.1.0+)* | `fit: contents` is set alongside a `style` that paints on the card's own host, which then has nothing to paint on |
 
@@ -682,6 +715,17 @@ that is what would actually be drawn.
 
 The list is what the card would build **now**; it is worked out again whenever Home
 Assistant's registry changes.
+
+A [`template:` source](Repeating-a-Template#repeating-over-a-list-a-jinja-template-works-out-template-v200)
+*(v2.0.0+)* has to be rendered by Home Assistant first, so the preview says *Rendering the
+template to see what it lists...* until it is back. If the Jinja has an error it says *The
+template could not be rendered*, and if it gives text or a single value rather than a list,
+*…which is not a list, so this card repeats nothing. End it with | list.* A rendered list is
+fixed until the dashboard is reloaded, and the preview says that too.
+
+The count is of what the source matches. Copies later dropped because a
+[`required: true`](Describing-Variables#insisting-on-a-value-v110) variable has no value in
+them are still counted here, so the card can show fewer. A `range:` lists its numbers.
 
 The template dropdown also shows each template's description beside its name, which matters
 once a dashboard has twenty of them.

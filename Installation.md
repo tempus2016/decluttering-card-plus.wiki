@@ -58,8 +58,10 @@ announces itself:
 
 ```
  DECLUTTERING-CARD-PLUS
-   Version 1.0.0
+   Version 2.3.2
 ```
+
+with the version you installed.
 
 You can also check the card picker. Edit any dashboard, click **+ Add card** and search
 for *declutter*:
@@ -77,6 +79,11 @@ You should see four entries:
 
 The two compatibility entries only appear when the original `decluttering-card` is **not**
 installed — see [Migrating from decluttering-card](Migrating-from-decluttering-card).
+
+**Decluttering Card Plus** is in the **+ Add badge** dialog of a sections view too, since the
+same card serves badges. Once you have templates, any marked
+[`publish:`](Visual-Editors#listed-as-a-card-of-its-own-publish-v1140) *(v1.14.0+)* gets an
+entry of its own in the picker as well.
 
 If nothing shows up at all, go to [Troubleshooting](Troubleshooting).
 

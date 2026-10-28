@@ -90,6 +90,8 @@ Things that used to break and now do not:
 - Values containing **`$&` or `$1`**, which were treated as regular-expression replacement
   patterns instead of literal text.
 - Variable **names containing regex characters**.
+- **`variables:` and `default:` written as a mapping** (`room: Kitchen` with no leading
+  `-`). The original card only read a list; both are read the same here.
 - **Mappings and lists used inside a longer string**.
 - **Defaults referring to other variables**, in any declaration order.
 - **Self-referencing variables**, which now stop with a console warning instead of looping.
