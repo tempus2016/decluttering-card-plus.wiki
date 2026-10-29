@@ -106,6 +106,10 @@ In `map:`, each pair splits at its first `=`, so a result may contain `=` but a 
 match may not, and neither may contain a comma. `=none` matches an empty value:
 `map:=none,*=some`.
 
+An argument can hold a placeholder, which is filled in first *(v2.5.0+)*:
+`[[room|lower|suffix:_[[kind]]]]` with `room: Hallway`, `kind: motion` gives
+`hallway_motion`. Before v2.5.0 the argument stopped at the inner `]`.
+
 More: [Transforms that take an argument](Variables#transforms-that-take-an-argument-v140),
 [`find:`](Variables#turned-round-and-three-more-questions-exists-contains-and-find-v200).
 
@@ -214,10 +218,11 @@ More: [Standing in for what nothing set](Variables#standing-in-for-what-nothing-
 | `if:!other` *(v2.0.0+)* | Keeps the value only while `other` is a no, or not set | `'[[note\|if:!compact?]]'` with `compact: true` | the key is gone |
 | `if:other!=text` *(v2.0.0+)* | Keeps the value only while `other` is anything but `text`, not set included | `'[[colour\|if:mode!=off]]'` with `colour: teal`, `mode: auto` | `teal` |
 | `exists` *(v2.0.0+)* | `true` when Home Assistant knows this entity id, as a state or in the entity registry. Not set or empty is `false` | `'[[sensor\|exists]]'` with `sensor: binary_sensor.hall_motion` | `true` |
+| `if_exists` *(v2.5.0+)* | Keeps the entity id only while Home Assistant knows it, as `exists` reads it; otherwise it counts as missing | `- '[[sensor\|if_exists?]]'` with `sensor: binary_sensor.attic_motion`, which does not exist | the list item is gone |
 | `contains:text` *(v2.0.0+)* | On text, `true` when `text` is in it. On a list, `true` when an item is exactly `text`. On a mapping, `true` when it has that key *(v2.4.0+)*. Not set is `false` | `'[[name\|contains:door]]'` with `name: Outdoor Lights` | `true` |
 
-An `if:` that does not hold makes the value missing, so pair it with `?` to drop the key, or
-`default:` to use something else. Every `if:` in a chain has to hold, wherever it is
+An `if:` that does not hold, or an `if_exists` that finds nothing, makes the value missing,
+so pair it with `?` to drop the key, or `default:` to use something else. Every `if:` in a chain has to hold, wherever it is
 written. The variable `if:` reads may be dotted (`if:room.on`); the text after `=` is
 compared as text, so `if:count=3` matches the number `3`.
 
@@ -286,6 +291,8 @@ placeholder, apart from `|flat` after a `repeat:` *(v2.4.0+)*. The block is an i
 | `with:k=v,k2=v2` | The block once, filled in with those values. Values are always text | `- '[[row\|with:entity=sun.sun,name=Sun]]'` with `row: {entity: '[[entity]]', name: '[[name]]'}` | `- {entity: sun.sun, name: Sun}` |
 | `with:var` | The same, with the values from a variable holding a mapping | `- '[[camera_entry\|with:front]]'` with `front: {camera_entity: camera.front}` | `- {camera_entity: camera.front, live_provider: go2rtc}`, the rest from `camera_entry`'s defaults |
 | `repeat:var` | The block once per item of a list, or once per thing a [registry source](Repeat-Reference#sources) finds, spliced into the list it sits in | `- '[[row\|repeat:lights]]'` with `lights: [{entity: light.a}, {entity: light.b}]` | `- {entity: light.a, …}` and `- {entity: light.b, …}` |
+| `with` *(v2.5.0+)* | The same as `with:` with nothing after the colon: the block filled in from the values the card already has, item template defaults included | `- '[[row\|with]]'` with `entity: light.kitchen` on the card | `- {entity: light.kitchen, …}` |
+| `repeat` *(v2.5.0+)* | An item template repeated over its own `for_each` list or `for_each_from` source | `- '[[every_light\|repeat]]'` with `every_light: {for_each_from: {domain: light}, item: …}` | one entry per light |
 | `repeat:var\|flat` *(v2.4.0+)* | The same, with each copy that is itself a list laid out in the outer list, so a repeat inside a repeat gives one flat list | `- '[[per_type\|repeat:detect_list\|flat]]'` | one entry per row of every copy |
 
 A variable holding a fill, `p: '[[probe|with:n=front_door]]'`, also offers the item

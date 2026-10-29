@@ -1063,6 +1063,43 @@ decluttering_templates:
 
 ![A list of the new steps and their results, then a hallway card with its motion sensor and a bedroom card without one](images/v200-if-exists-contains-find.png)
 
+### Keeping an entity only while it exists: `if_exists` (v2.5.0+)
+
+`if_exists` folds the `let:` and the `if:` above into one step. It keeps an entity id while
+Home Assistant knows it and makes the value missing otherwise, so `?` drops it and
+`default:` or `or:` can stand in. Because a step's argument can now hold a placeholder, the
+id can be built in the same placeholder:
+
+```yaml
+decluttering_templates:
+  room_sensors:
+    default:
+      - kind: motion
+    card:
+      type: entities
+      title: '[[room]]'
+      entities:
+        - 'light.[[room|lower]]'
+        - '[[room|lower|prefix:binary_sensor.|suffix:_[[kind]]|if_exists?]]'
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: room_sensors
+  variables:
+    - room: Hallway
+- type: custom:decluttering-card-plus
+  template: room_sensors
+  variables:
+    - room: Bedroom     # there is no binary_sensor.bedroom_motion
+```
+
+![A hallway card with its light and motion sensor, and a bedroom card with only its light](images/v250-if-exists.png)
+
+Without the `?` the placeholder stays on the card and the console names the entity id it
+looked for. Before Home Assistant has arrived there is nothing to ask, so the card is built
+again once it has.
+
 `contains:` on text looks for a piece of it, so `[[name|contains:door]]` is a yes for
 `Outdoor Lights`. On a list it wants a whole item: `[[tags|contains:Garden]]` is a yes for
 `[Outdoor, Garden]` and `contains:Gar` is a no. Put `split` in front to ask the same of

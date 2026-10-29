@@ -405,7 +405,7 @@ another dashboard, list that dashboard in
 
 ## Working out what a card actually built (v1.2.0+)
 
-The editor's **Result** view shows this, but not when the card only misbehaves on a phone,
+The card editor's **What it builds** view (**Result** before v2.5.0) shows this, but not when the card only misbehaves on a phone,
 or in a view whose editor is awkward to reach. `debug: true` puts it on the dashboard,
 as JSON, instead of the card:
 

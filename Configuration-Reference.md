@@ -125,6 +125,10 @@ the template*; two give *This template defines both "…" and "…"*.
 | `group` *(v1.14.0+)* | Several cards laid out in the section as if each were written there, or several badges in a view's badges *(v1.15.0+)*. `grid_options` beside `cards:` sizes the group *(v1.15.2+)*. A bare list of cards works too. See [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) | anywhere a card goes | `group: {cards: [{type: tile, entity: '[[light]]'}, ...]}` |
 | `item` *(v2.3.0+)* | A block filled in by `with:` and `repeat:` inside a card's own list. Not usable as a card. See [List Entries](List-Entries#item-templates-a-block-with-defaults-of-its-own) | in a list, through `[[name\|with:…]]` | `item: {entity: '[[entity]]', secondary_info: last-changed}` |
 
+An item template may also carry `for_each` (a list, or a placeholder that fills to one) or
+`for_each_from` (a source): what a bare `[[name|repeat]]` repeats it over *(v2.5.0+)*. See
+[List Entries](List-Entries#an-item-template-with-its-own-list-a-bare-repeat-v250).
+
 ### Variables
 
 | Key | Type | What it does | Example |

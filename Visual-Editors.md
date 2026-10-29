@@ -270,7 +270,7 @@ than asking to be turned on. It looks at this dashboard only, and it never chang
 
 ![Dashboard health opened at the foot of the card editor, with nothing to report and the slowest builds below](images/v240-card-editor-health.png)
 
-The panel is also at the foot of the ordinary card editor, under **Result**. Before, it was only
+The panel is also at the foot of the ordinary card editor, under **Advanced** *(v2.5.0+; under **Result** before)*. Before v2.4.0, it was only
 in a template card's editor, so a dashboard that keeps every template under
 `decluttering_templates` needed a throwaway template card just to see it.
 
@@ -575,6 +575,14 @@ Templates from this dashboard, the [library dashboard](Sharing-Templates-Between
 and any dashboard named in `decluttering_templates_from` are all offered. Needs Home
 Assistant 2026.6 or later for cards, 2026.7 for badges; older versions simply do not ask.
 
+### First among the community suggestions (v2.5.0+)
+
+![The By entity tab with Living Room picked: Home Assistant's tile suggestions, then two Decluttering Card Plus templates under Community](images/v250-by-entity.png)
+
+The templates that match an entity are listed first under **Community**, ahead of other
+custom cards' suggestions. Home Assistant's own suggestions always come before any custom
+card's.
+
 ## Listed as a card of its own: `publish` (v1.14.0+)
 
 `publish: true` on a template puts it in the add-card dialog's **By card** list next to
@@ -614,7 +622,6 @@ Add a **Custom: Decluttering Card Plus** card to use a template:
 | **Repeat for each** | Render the template once per item (`for_each`). Card templates only. See [Repeating a Template](Repeating-a-Template). |
 | **Repeat for each thing Home Assistant knows about** *(v1.1.0+)* | `for_each_from`: one copy per entity, area, device, floor, label or view, or per item of a Jinja list, kept up to date. The field's own hint still says "entity or area"; all of them work. See [Repeating a Template](Repeating-a-Template#repeating-over-what-home-assistant-knows-v110). |
 | **Space between copies** *(v1.2.0+)* | `gap`, in pixels. Leave it out for Home Assistant's usual spacing. See [Styling](Styling#spacing-repeated-copies-v120). |
-| **Show instead when nothing matches** *(v1.2.0+)* | `empty`: a card to show when the repeat makes no copies. It is used as written, with no placeholders filled. See [Repeating a Template](Repeating-a-Template#when-nothing-matches-empty-v120). |
 | **Columns** | How many copies sit side by side. |
 | **Minimum column width** *(v1.1.0+)* | Pixels. Drops a column rather than going narrower. |
 | **Build copies as they scroll into view** *(v2.0.0+)* | `lazy`: the first few copies are built at once and the rest as they come near the screen. The preview in the dialog always shows every copy. See [Repeating a Template](Repeating-a-Template#long-repeats-lazy-v200). |
@@ -630,10 +637,28 @@ tab, or *This template is borrowed from another dashboard, so it is edited there
 often where you notice the template needs changing, and the definition can be anywhere on
 the dashboard, or on another one entirely.
 
-### Result (v1.1.0+)
+### Edit the template (v2.5.0+)
 
-At the bottom of the card editor, a **Result** panel shows the card that is actually built
-once every variable has been put in.
+![The card editor offering to bring back unsaved changes after visiting the template, with the Edit the template link under the preview](images/v250-edit-template-link.png)
+
+When the template is defined in a template card on this dashboard, the line ends with **Edit
+the template**. It closes this dialog and opens the template card's editor in its place, since
+Home Assistant edits one card at a time. Anything you had changed on this card and not saved
+is kept: open the card again and it offers to **Bring them back** or **Discard them**.
+
+A template card tucked inside a stack has no address of its own, so the editor says to open
+it from the stack instead. A template in the dashboard's `decluttering_templates` is changed
+in the raw configuration editor, and the line says so.
+
+### What it builds (v1.1.0+, at the top from v2.5.0)
+
+![What it builds at the top of the card editor, showing the built YAML of a card that uses a bare with and two bare repeats](images/v250-card-editor-preview.png)
+
+At the top of the card editor, **What it builds** shows the card that is actually built
+once every variable has been put in. Switch between **Rendered**, the card itself, and
+**YAML**, with the line your last edit changed highlighted *(v2.5.0+)*. It updates as you
+type, and says how long the build took. A `with:` or `repeat:` of an item template is filled
+in here as it is on the dashboard *(v2.5.0+)*.
 
 The template is in one place, the values are in another, and what you see on the dashboard
 is a third thing — so working out why the result is not what you meant used to mean reading
@@ -647,9 +672,42 @@ and `[[name]]`, are not known here, so they stay as brackets. Use the
 [match preview](#seeing-what-a-repeat-matches-v120) to see what it repeats over, and
 `debug: console` to see each copy as built.
 
+### Show instead when nothing matches (v1.2.0+, a card picker from v2.5.0)
+
+![The empty card slot holding a markdown card, with Edit and Remove](images/v250-empty-card-slot.png)
+
+A card that repeats can show another card when the repeat makes no copies: its `empty:`.
+From v2.5.0 that is a card picker rather than a YAML box. **Choose a card** opens Home
+Assistant's own card picker, **Edit** opens that card's editor inside this one, and
+**Remove** takes it away. It only appears for a card with `for_each` or `for_each_from`, and
+the card is used as written, with no placeholders filled. See
+[Repeating a Template](Repeating-a-Template#when-nothing-matches-empty-v120).
+
+### Advanced (v2.5.0+)
+
+![The Advanced section open, with grid size, style, on error, strict and rebuild when these change](images/v250-advanced.png)
+
+The settings that used to be YAML-only have controls in a folding **Advanced** section at
+the foot of the editor. Its header counts how many are set.
+
+| Control | Writes |
+| --- | --- |
+| Size in a sections view: columns, Rows | `grid_options`, overriding the size the template asks for |
+| Style | `style`, CSS for this card only |
+| On error | `on_error`: show the error, `hide`, or a card of your choosing, picked with the same card picker as above |
+| Strict | `strict: true`, so a warning becomes a card that refuses to render |
+| Rebuild when these change | `rebuild_on`, the only entities `\|state` can read |
+| Debug | `debug`, and **Name in the console** for `name` |
+| Inherit variables | `inherit_variables` |
+
+Choosing **Show a card of my choosing** writes nothing until a card is picked, so the error
+keeps showing until then.
+
 ### Replace this card with what it builds (v1.7.0+)
 
 ![The Result panel with the built YAML and a button to replace the card with it](images/editor-eject.png)
+
+From v2.5.0 the button sits under **What it builds** at the top of the editor.
 
 Underneath the built YAML, this swaps the card for exactly the configuration shown and drops
 the template from its life. Useful when a card has outgrown the template, or when you want to

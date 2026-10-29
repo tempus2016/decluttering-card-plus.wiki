@@ -259,7 +259,7 @@ decluttering_templates:
 
 A bare `[[camera_entry]]`, with no step, fills the block from the card's values alone,
 without the item template's `let:` or `default:`. Write `[[camera_entry|with:]]`, with
-nothing after the colon, to have them too.
+nothing after the colon, or just `[[camera_entry|with]]` *(v2.5.0+)*, to have them too.
 
 An item template can `extends:` another *(v2.3.1+)*, as a card template can: the child starts
 from the parent's `item:`, and a list edit such as `__append__` adds to the parent's list:
@@ -279,6 +279,59 @@ decluttering_templates:
 
 `[[garden_camera|with:camera_entity=camera.garden]]` then gives `live_provider: go2rtc` and
 `entities: [camera.garden, sun.sun, camera.shed, camera.gate]`.
+
+### An item template with its own list: a bare `repeat` (v2.5.0+)
+
+An item template can say what it repeats over, with the same `for_each` and
+`for_each_from` a card uses. `[[name|repeat]]`, with nothing after it, then repeats it
+over that. `for_each` can be a list or a placeholder that fills to one, and
+`for_each_from` is filled in from the card's values first, as a
+[source built from variables](#building-the-source-from-variables-v240) is:
+
+```yaml
+decluttering_templates:
+  light_row:
+    item:
+      entity: '[[entity]]'
+      name: '[[name]]'
+  listed_rows:
+    for_each: '[[rows]]'
+    item:
+      entity: '[[entity]]'
+      name: '[[name]]'
+  every_light:
+    for_each_from:
+      domain: light
+    item:
+      entity: '[[entity]]'
+  lights_card:
+    card:
+      type: entities
+      title: '[[title]]'
+      entities:
+        - '[[light_row|with]]'
+        - '[[listed_rows|repeat]]'
+        - type: divider
+        - '[[every_light|repeat]]'
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: lights_card
+variables:
+  - title: Lights
+  - entity: light.kitchen
+  - name: Kitchen
+  - rows:
+      - entity: light.hallway
+        name: Hall
+      - entity: light.bedroom
+        name: Bedroom
+```
+
+![An entities card: Kitchen from the bare with, Hall and Bedroom from the listed rows, then every light](images/v250-bare-with-repeat.png)
+
+A bare `repeat` on a block with neither stays on the card as written.
 
 ### Reading what a fill worked out: `[[name.key]]` (v2.4.0+)
 
