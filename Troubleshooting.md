@@ -53,6 +53,7 @@ Causes, in order of likelihood:
    [Variables](Variables#asking-for-a-variable-in-a-different-shape). From v2.0.0 the
    template editor [says so while you write](Visual-Editors#placeholders-that-will-not-work-v200),
    with the step you probably meant.
+4. **A `with:` or `repeat:` naming an item template that is not there** *(v2.6.0+ says so)*. `[[camera_entri|with:camera=…]]`, with the template called `camera_entry`, is left as written. The console now says *… uses [[camera_entri|with:…]], but there is no item template called camera_entri here*, and [`debug: console`](#in-the-browser-console-debug-console-v1130) shows the same reason against that placeholder. Check the name, that the template has an `item:` body rather than `card:`, and that it is in this dashboard's `decluttering_templates`. See [List Entries](List-Entries#item-templates-a-block-with-defaults-of-its-own). Before v2.6.0 it said only that nothing gave the placeholder a value.
 
 > **Let the editor tell you.** If the template
 > [describes its variables](Describing-Variables), the card editor names the ones with no

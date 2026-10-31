@@ -447,9 +447,11 @@ They are used in three places. The template editor gets a *Preview with* dropdow
 the defaults and each example, and draws its preview with the one you pick. The pick is not
 saved, it only changes the preview:
 
-![The template editor with Preview with set to Example 2, and the preview showing the Bedroom temperature and humidity](images/v200-template-examples.png)
+![The template editor with Preview with set to Example 1: Living Room, 2 of 2 pass, and the preview showing the Living Room tile](images/v260-template-settings.png)
 
-*Preview with set to Example 2 draws the Bedroom.*
+*Preview with set to Example 1 draws the Living Room.*
+
+From v2.6.0 the dropdown sits in the [example strip](Visual-Editors#the-example-strip-v260) above the editor's tabs, with a count of how many examples build cleanly and a **+** that adds the values the preview is using as a new example.
 
 The card editor offers *Start from example 1*, *2* and so on for a card that sets no
 variables yet, filling them in from that example for you to change:

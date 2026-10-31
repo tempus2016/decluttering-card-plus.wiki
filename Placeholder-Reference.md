@@ -35,6 +35,7 @@ name: '[[room|trim|title|default:Somewhere]]'
 | `[[name?]]` *(v1.1.0+)* | Optional: with no value, the key it sits on is removed (see [below](#when-there-is-no-value)) | `name: '[[label?]]'` with nothing set | the `name` key is gone |
 | `[[!name]]` *(v1.1.0+)* | Escaped: written out as the text `[[name]]`, never substituted | `content: 'Type [[!entity]]'` | `Type [[entity]]` |
 | `[[a.b]]` *(v1.2.0+)* | A key inside a variable that holds a mapping, up to three keys down | `'[[room.light]]'` with `room: {light: light.hall}` | `light.hall` |
+| `[[a.chosen]]` *(v2.6.0+)* | What a [`choose` selector](Variables#what-a-choose-selector-picked-chosen-v260) picked: the value under the key its `active_choice` names. A real `chosen` key wins | `'[[dims.chosen]]'` with `dims: {active_choice: Ratio, Ratio: '16:9'}` | `16:9` |
 | `[[a.[[b]]]]` *(v1.15.1+)* | A key picked by another variable: the inner placeholder is filled first | `'[[colours.[[level]]\|default:grey]]'` with `colours: {error: red}`, `level: error` | `red` |
 
 Rules that apply to every placeholder:
@@ -172,7 +173,7 @@ More: [Sums](Variables#sums-add-sub-mul-div-mod-round-and-pad-v200).
 ## When there is no value
 
 A value counts as missing when it is not set, is `null`, or is empty text. `0` and `false`
-are values.
+are values. With `?`, an empty mapping `{}` is missing too *(v2.6.0+)*, so `[[size?]]` with `size: {}` drops the key; without `?` it is still a value.
 
 | Step | What it does | Example | Result |
 | --- | --- | --- | --- |
@@ -198,7 +199,7 @@ Things worth knowing:
   `5`. Leave them off a value that must stay a number or a boolean, and give the default in
   the template's `default:` list instead.
 - `[[name|default:?]]` drops the key when nothing is set *(v1.13.0+)*.
-- `or:` cannot borrow a mapping or a list: the gap stays.
+- `or:` can borrow a mapping or a list *(v2.6.0+)* when the placeholder is the whole value: `block: '[[size|or:default_size]]'` puts the mapping in whole. Inside longer text it still cannot, and the gap stays. Before v2.6.0 it never could.
 - A mapping or list that is set passes through `default:` and `or:` untouched *(v2.4.0+)*,
   the same as `[[name]]` on its own.
 

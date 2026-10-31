@@ -65,6 +65,65 @@ text and entity pickers you do. Worth doing before sharing one.
 > The exported block keeps its `type:`, so it is also just a card. Anyone can paste it straight
 > into a view in the raw configuration editor instead of using the Share tab at all.
 
+## Saying who wrote it and what it needs (v2.6.0+)
+
+A template can carry the details someone installing it wants to know: who wrote it, the licence, where to read more, what it needs from their Home Assistant, and what to ask them as it goes in. They are ordinary keys on the template, so they travel in an export and a post like `description:` does, and none of them change what it builds.
+
+```yaml
+decluttering_templates:
+  door_camera:
+    description: A doorbell camera with its motion sensor
+    author:
+      name: John
+      github: tempus2016
+    license: MIT
+    help: https://community.home-assistant.io/t/...
+    homepage: https://github.com/you/your-templates
+    readme: |
+      Shows the **front door** camera, with the motion sensor underneath.
+    related: [room_tile]
+    requires:
+      integrations:
+        - integration: [frigate, reolink]
+          message: Needs Frigate or Reolink.
+      entities: ['binary_sensor.*_motion']
+      custom_cards: [advanced-camera-card]
+      homeassistant: '2026.10'
+      card: '2.6'
+    setup: [motion]
+    default:
+      - motion: binary_sensor.hallway_motion
+    card:
+      type: custom:advanced-camera-card
+      cameras:
+        - camera_entity: '[[camera]]'
+```
+
+| Key | What it is |
+| --- | --- |
+| `author` | A name, or a mapping of `name`, `github`, `email` and `url` |
+| `license` | The licence it is shared under, such as `MIT` |
+| `help` | A link to a page or post that explains it |
+| `homepage` | Where it lives, and where newer versions turn up |
+| `readme` | Markdown, shown before it is installed |
+| `related` | Templates that belong with it though it does not call them. They go out with it under `includes:`, the way the templates it calls do |
+| `requires` | What it needs: `integrations`, `entities` (with `*` for anything), `custom_cards`, and the oldest `homeassistant` and `card` versions it works on. An entry can be a list of names, any one of which will do, with a `message` |
+| `setup` | Variables to ask for when it is installed. The answers are written into its `default:` list |
+
+Before installing, from the shared list, a paste or an update, the Share tab shows the details at the top of the entry: who wrote it, the licence, the links and the readme. Under them it lists any requirement this Home Assistant does not meet. That never blocks the install, since installing may be the first step of setting it up, but it says the template may not work until they are there. Then a **Set up** form asks for each `setup` variable, filled in with the template's own default; leave one as it is to keep that default. An update keeps the answers already written.
+
+Write versions in quotes. YAML reads an unquoted `2026.10` as the number `2026.1`, so the Share tab warns about an unquoted version on export and on paste.
+
+Links are shown only when they are `http` or `https`, and the text is trimmed to a sensible length, because a template from a post is someone else's config. The checks a shared template gets before it goes in, such as the addresses it reaches, look past these keys: a `homepage` is a link for you to follow, not something the card fetches.
+
+`author`, `license`, `help`, `homepage`, `readme` and `related` describe one template, so a template made with `extends:` does not inherit them. `requires` and `setup` are inherited, since a child needs what its parent does.
+
+### Filling them in: Sharing details (v2.6.0+)
+
+![The Sharing details panel: author, GitHub login, licence MIT, help and homepage links, a readme, room_tile as a related template, motion asked for on install, frigate needed, and Home Assistant 2026.10 and card 2.6 as the oldest versions](images/v260-sharing-details.png)
+
+At the top of the Share tab, the folded **Sharing details** panel edits all of these without YAML. The lists take one entry per chip. A requirement written with a `message` or as a list of alternatives has no field here; it stays as written and is kept when you save.
+
 ---
 
 ## Importing
@@ -207,6 +266,7 @@ their list refreshes.
 | Every other key it carries: `style`, `variables`, `let`, `description`, `extends` and the rest. `defaults:` goes out folded into `default:`, which every version of the card reads | Custom cards it uses — they install those themselves |
 | The templates it calls or `extends`, under `includes:` *(v1.6.0+)* | Anything it calls that could not be found — named in a comment instead |
 | A note naming custom cards it needs | Which shared post it was installed from, its `source:` *(v2.0.0+)* |
+| Its sharing details, `author` to `setup` *(v2.6.0+)*, and the templates in `related` under `includes:` | |
 
 ---
 

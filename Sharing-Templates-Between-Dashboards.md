@@ -109,9 +109,20 @@ The card editor says where the template came from:
 ![The card editor showing a template borrowed from the library dashboard](images/library-dashboard-editor.png)
 
 The library is read first, so anything else wins a name clash: a dashboard's own templates,
-and any dashboard it names in `decluttering_templates_from`. Its `decluttering_defaults`
-come with its templates, as they do with any dashboard you borrow from. When there is no
+and any dashboard it names in `decluttering_templates_from`. When there is no
 such dashboard nothing is said about it; the card only looks for it.
+
+A template here can be built on with `extends:` from any other dashboard. Before v2.6.0 a dashboard's own template that extended a library one sometimes built on its own, as if the parent were not there, until the page was reloaded.
+
+#### The library's values reach every dashboard (v2.6.0+)
+
+The library's `decluttering_defaults` and `decluttering_variables` now go to every template on every dashboard, not only to the library's own templates. Set a house colour or an icon once on the library, and a template written on any dashboard can use it without saying so. In the example above, a template on another dashboard that uses `[[icon]]` and gets no icon from anywhere else gets `mdi:ceiling-light`.
+
+They sit under everything else: the card, the view and section, the template, the template's own dashboard, and any other dashboard it was borrowed from all win. So they only ever fill a name nothing else does, and nothing that already works changes. A declaration in the library's `decluttering_variables` likewise only describes a variable that no template or dashboard nearer to the card describes.
+
+The library's `decluttering_let` is not shared this way. A `let` beats even the card's own values, so a library `let` reaching every dashboard would force a value onto every card everywhere, with no way to override it from the card. It still reaches the library's own templates, as any lender's does.
+
+A card that builds before the library has been read builds with what it has and builds again once the library arrives, only if the library gives it something.
 
 ---
 
@@ -174,7 +185,7 @@ is the whole reason for it.
 **A borrowed template gets both dashboards' values, yours first.** The lender's are still
 underneath, so a template goes on working where it lives — and borrowing a library never
 means giving up what you set here. The same goes for the lender's `decluttering_variables`
-and `decluttering_let`: a borrowed template gets them, with this dashboard's ahead.
+and `decluttering_let`: a borrowed template gets them, with this dashboard's ahead. Under both come the [library dashboard's](#the-librarys-values-reach-every-dashboard-v260) *(v2.6.0+)*, last of all, for every template wherever it came from; the library's `decluttering_let` is not among them.
 
 `decluttering_defaults` can be written as a mapping, as above, or as a list
 (`- colour: amber`); both are read the same.

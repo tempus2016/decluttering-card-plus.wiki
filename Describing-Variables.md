@@ -49,8 +49,8 @@ card:
 | `default` | any | — | The value to use when a card does not set one. `defaults` *(v2.0.0+)* means the same |
 | `required` *(v1.1.0+)* | boolean | — | Whether the template is unusable without it. See [Insisting on a value](#insisting-on-a-value-v110) |
 
-The checks (`pattern:`, `allowed:`), the `type:` extras (`domain:`, `min:`, `multiline:`…)
-and `group:` are covered further down this page. Every declaration key is listed in one table
+The checks (`pattern:`, `allowed:`), the `type:` extras (`domain:`, `min:`, `multiline:`…),
+`group:`, and `show_if:`/`hide_if:` *(v2.6.0+)* are covered further down this page. Every declaration key is listed in one table
 on [Configuration Reference](Configuration-Reference#variable-declaration).
 
 `description:` on the **template itself** is shown above the controls, so whoever uses it
@@ -398,6 +398,44 @@ variables:
 
 Ungrouped declarations come first, then each group in the order its first declaration
 appears — here `entity` and `name` at the top, then *Style*, then *Behaviour*.
+
+## Showing a field only when it matters: `show_if` and `hide_if` (v2.6.0+)
+
+![The same card twice: with Source set to Frigate the Use zones switch and Zone prefix field show; with Source set to Home Assistant both are gone](images/v260-show-if-both.png)
+
+Some variables only mean something once another has a certain value. `show_if:` and `hide_if:` on a declaration leave its field out of the card editor until it applies:
+
+```yaml
+variables:
+  - name: source
+    type: select
+    allowed: [Frigate, Home Assistant]
+    default: Frigate
+  - name: use_zones
+    type: boolean
+    default: true
+    show_if: source=Frigate
+  - name: zone_prefix
+    show_if: use_zones
+    hide_if: source!=Frigate
+```
+
+They take the same conditions as an [`if:` step](Placeholder-Reference#yes-or-no), without the `if:`:
+
+| Condition | Holds when |
+| --- | --- |
+| `name` | it reads as a yes, the way the [`bool` step](Placeholder-Reference#yes-or-no) reads it: set, and not `false`, `off`, `no`, `0` or empty |
+| `!name` | it does not |
+| `name=text` | it is exactly `text` |
+| `name!=text` | it is anything else, including unset |
+
+Write one, or a list. Any `show_if` holding shows the field, and any `hide_if` holding hides it; with both written it has to pass both. The values read are the ones the card will use, so a variable's default counts, and the field comes and goes as you type. A leading `if:` is allowed and changes nothing. A dotted name such as `room.night` works as it does in `if:`.
+
+It is the editor's business only. A hidden variable keeps its value and its default, and the card builds exactly as it would without these keys. If the card still sets a variable that is now hidden, the editor says so, since that value still goes into the card; clear it in the code editor if it should not. A hidden variable is never reported as missing, even when `required:`.
+
+A condition the card cannot read, such as `source==Frigate`, is skipped rather than treated as false, so a typo never hides a field for good. Template lint names it, and a name in a condition that the template never declares, defaults or uses.
+
+An unset switch is drawn at its declaration's `default: true` or `false` *(v2.6.0+)*. Before, a switch with `default: true` looked off until it was touched, though the card, and now a `show_if` reading it, took it as on. It still writes nothing until you move it.
 
 ## A variable that takes a whole card: `selector: {card: {}}` (v1.8.0+)
 

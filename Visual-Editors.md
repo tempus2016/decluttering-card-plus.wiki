@@ -7,24 +7,61 @@ YAML by hand.
 
 ## The template editor
 
-Add a **Custom: Decluttering Template Plus** card to a view (**+ Add card**, search
-*declutter*). Its editor has a tab strip:
+Add a **Custom: Decluttering Template Plus** card to a view (**+ Add card**, search *declutter*). Its editor has a tab strip, then the example strip, then whichever tab is open. Beside it is a **live preview**, outlined in blue and labelled with the template name, drawn from the template's defaults or the example you pick. Give every variable a default, or the template an example, and the preview shows what you are building as you type.
 
-![The template editor Settings tab, with a live preview underneath](images/editor-template-settings.png)
+![The template editor: the example strip with Example 1 picked and 2 of 2 passing, the Describe panel with name, type, description and category, and the preview of the Living Room tile beside it](images/v260-template-settings.png)
+
+### The example strip (v2.6.0+)
+
+![The example strip: Preview with Example 1: Living Room, a green 2 of 2 pass, and a plus button](images/v260-example-strip.png)
+
+**Preview with** picks what the preview is drawn from: the template's defaults, or one of its [`examples:`](Defining-Templates#showing-how-it-is-used-examples-v200), each listed with a hint of what it sets. The pick is not saved; it only changes the preview, and the Try a placeholder tool below follows it.
+
+Beside it, the badge says how many of the examples build cleanly, the same check [dashboard health](#dashboard-health-v160) runs. It goes amber when one fails, and with a failing example picked, the strip says why underneath. The **+** adds the values the preview is using as a new example, which is the quickest way to keep a set of values you have just got working.
+
+It sits above every tab, so the example stays in view while you edit the card on the Card tab.
 
 ### Settings
+
+From v2.6.0 the Settings tab is three panels: **Describe**, **Variables** and **Tools**. Describe and Variables start open, Tools starts folded.
+
+#### Describe, and `category` (v2.6.0+)
+
+The first panel says what the template is: its name, what kind of thing it builds, what it is for, and now its category, which used to be YAML-only. `category:` groups templates in the card editor's picker, shown as `Lighting · room_tile`, which helps once a dashboard has more than a handful.
+
+```yaml
+room_tile:
+  description: A light tile for one room
+  category: Lighting
+```
 
 | Field | Meaning |
 | --- | --- |
 | **Template to define** | The name other cards will use. Must be unique on the dashboard. |
 | **Type of thing to template** | Card, Badge, Row or Element. Switching this swaps the body for a starter of the new type. A `group:` template shows as Card, and keeps its group. |
 | **Description** | What the template is for. Shown to whoever uses it, and carried with it when shared. |
-| **Variable declarations** | Descriptions of the variables the template takes, so cards using it get real controls. See [Describing Variables](Describing-Variables). |
-| **Variables** | The template's `default` values, as a YAML list (`- name: value` per line) or a mapping. |
+| **Category** | `category:`, the group it is listed under in the picker. |
 
-Underneath is a **live preview**, outlined in blue and labelled with the template name,
-rendered from the defaults. Give every variable a default and the preview shows you what
-you are building as you type.
+#### Help beside each field (v2.6.0+)
+
+![The help popup for Category: the wiki's own paragraph, its YAML example, and a link to open the page](images/v260-help.png)
+
+The **?** beside a field opens the paragraph this wiki has for that setting, with its YAML example and a link to the page. The text is fetched once from the [documentation site](https://tempus2016.github.io/decluttering-card-plus/), so it is always the current wording rather than a second copy inside the card. Without a connection it says so and still offers the link. Esc closes it.
+
+#### Variables: the declarations editor (v2.6.0+)
+
+![The Variables panel: three declared variables as rows with name, type, label, default and required, light's more settings open, with description, group, domain, device class and pattern, the colour row under an Appearance heading, then Add a variable, Take one from the dashboard's shared declarations, Edit as YAML and the Default values field](images/v260-declarations.png)
+
+Each declared variable is a row: **Name**, **Type**, **Label**, **Default** and **Required**. The **⋯** button at the top right of a row opens the rest of its settings: description, group, pattern, and whatever goes with its type (domain and device class for an entity, min, max, step and unit for a number, allowed values for a select, or whenever `allowed:` is set). Rows under a `group:` sit under its heading. See [Describing Variables](Describing-Variables) for what each setting does.
+
+- **Add a variable** puts an empty row at the end.
+- Drag a row by its handle, or use its up and down arrows, to change the order the card editor shows them in. Reordering a mapping writes the declarations back as a list, because Home Assistant does not notice a mapping whose keys only moved; the editor says so when it happens.
+- **Take one from the dashboard's shared declarations** appears when the dashboard has [`decluttering_variables`](Describing-Variables#declarations-shared-by-many-templates-decluttering_variables-v1130). It writes just the name; the shared declaration supplies the rest.
+- **Edit as YAML** swaps the rows for the declarations as YAML, for anything the rows do not cover, such as a full `selector:` or `show_if:`. **Edit as a list** swaps back.
+
+Below the rows, **Default values** is the template's `default:` list, as YAML.
+
+Underneath are the warnings: placeholders that will not work, below, variables declared but never used, and names declared twice. A variable read only through one of its keys, as in `[[dims.width]]`, counts as used *(v2.6.0+)*.
 
 #### Placeholders that will not work (v2.0.0+)
 
@@ -44,11 +81,20 @@ under the form while you write, worked out again on every edit:
   `let:` or reads anywhere else, with a did-you-mean from the names it does have
 - as information, the variables read but neither declared nor defaulted, which every card
   then has to set
+- a `show_if:` or `hide_if:` condition it cannot read, and an `editor_hide:` name it does not know *(v2.6.0+)*
 
 Each says where it is, as a path like `card.entities[0].name`. Only the parts that get
 substituted are read, so a description mentioning `[[name]]` is left alone, and names the
 template gets from a parent it `extends` or from `decluttering_defaults` count as known.
 They are warnings only and never stop a save.
+
+#### Tools, and Try a placeholder (v2.6.0+)
+
+![The Tools panel with Try a placeholder open under example 1: [[room|slug|upper]] traced step by step from Living Room to living_room to LIVING_ROOM, the result a text](images/v260-tools.png)
+
+The Tools panel holds the things you reach for now and then: [Turn a setting into a variable](#turn-a-setting-into-a-variable-v210), the [group's card order](#putting-a-groups-cards-in-order-v210), [Declutter an existing card](#declutter-an-existing-card-v170), and **Try a placeholder**.
+
+Try a placeholder runs one placeholder through the template's values and shows each step's result: where the value came from, what each step turned it into, and what goes into the card, a text, a number, a mapping or the option taken out. Pick one of the placeholders the template already uses, or type your own; the chips under it add a step to the end. It uses the defaults, or the example picked in the strip above, so you can see why `[[room|slug]]` is empty for one example and not another without saving anything. It is the same engine as the [Try a placeholder on the docs site](Trying-It-Out#try-a-placeholder), with this template's values.
 
 ### Card
 
@@ -477,18 +523,14 @@ matters is when the card is open in front of you, about to be edited or deleted.
 
 ### Reordering the declared variables
 
-![The variable order list, three variables each with a drag handle and up and down arrows](images/v210-variable-order.png)
-
-Their order in the list is their order in the form every card using the template gets, and
-changing it used to mean hand-editing the YAML underneath. Use the arrows beside each one, or
-*(v2.1.0+)* drag it by the handle on its left.
+Their order in the list is their order in the form every card using the template gets. From v2.6.0 the rows of the [declarations editor](#variables-the-declarations-editor-v260) are the list: drag one by its handle or use its arrows. *(v2.1.0 to v2.5.0 had a separate order list under the Variables field.)*
 
 ### Putting a group's cards in order (v2.1.0+)
 
 ![The group order list: heading (Kitchen), tile (Light) and tile (Temperature), each with a drag handle and arrows](images/v210-group-order.png)
 
 A template with a [`group:`](Cards#a-set-of-cards-as-one-card-group-v1140) of two or more
-cards gets the same kind of list on its Settings tab, one line per card, named by its type
+cards gets the same kind of list on its Settings tab (in the Tools panel from v2.6.0), one line per card, named by its type
 and whatever it shows. The order there is the order the cards are laid out in the section, so
 drag one, or use its arrows, to move it.
 
@@ -703,6 +745,29 @@ the foot of the editor. Its header counts how many are set.
 Choosing **Show a card of my choosing** writes nothing until a card is picked, so the error
 keeps showing until then.
 
+### Leaving out what a template has no use for: `editor_hide` (v2.6.0+)
+
+A template can say which parts of this editor mean nothing for it, so the people using it see only what matters. A camera card built from one name has no use for *Repeat for each*, and a shared template can keep its users out of settings it was never written for:
+
+```yaml
+decluttering_templates:
+  cam_tile:
+    editor_hide: [repeat, fit, rebuild_on, inherit_variables]
+    card:
+      type: tile
+      entity: '[[camera]]'
+```
+
+| Name | Leaves out |
+| --- | --- |
+| `repeat` | Every repeat field: Repeat for each, the for_each_from source, columns, minimum width, space between copies, lazy building and *Show instead when nothing matches* |
+| `extras` | The **Other variables** box, for values the template does not describe |
+| `fit` | Fit into the layout |
+| `advanced` | The whole [Advanced](#advanced-v250) section |
+| `grid_options`, `style`, `on_error`, `strict`, `rebuild_on`, `debug`, `name`, `inherit_variables` | That one field inside Advanced |
+
+One name or a list, in any case. A part the card already uses is never hidden: a card with a `for_each` still shows its repeat fields, so whatever is written there can be seen and taken out. It only tidies the visual editor; YAML still takes every option. A template made with `extends:` inherits it like any other key, and template lint warns about a name it does not know, with the closest one it does.
+
 ### Replace this card with what it builds (v1.7.0+)
 
 ![The Result panel with the built YAML and a button to replace the card with it](images/editor-eject.png)
@@ -745,6 +810,10 @@ still editable in an **Other variables** box underneath.
 
 It also warns about a variable the template uses that has no value anywhere, and about a
 value set here that the template never reads. Neither stops you saving.
+
+A field can come and go with the values of the others *(v2.6.0+)*: a declaration with [`show_if:` or `hide_if:`](Describing-Variables#showing-a-field-only-when-it-matters-show_if-and-hide_if-v260) is left out while it does not apply, and comes back as soon as it does.
+
+![The same card twice: with Source set to Frigate the Use zones switch and Zone prefix field show; with Source set to Home Assistant both are gone](images/v260-show-if-both.png)
 
 The dropdown includes templates defined in `decluttering_templates`, templates defined as
 cards on any view, and templates

@@ -148,8 +148,8 @@ Under `extends`, the content (`card:` and the rest) is merged key by key, a `nul
 key, and a list is replaced unless edited with `__append__`, `__prepend__`, `__update__` or
 `__remove__` *(v2.0.0+)*. Declarations merge by name; defaults and `let` stack, the child's
 first. Every other key below is inherited whole, and replaced whole if the child sets it
-(a child's `style` replaces the parent's rather than adding to it), except `deprecated` and
-`examples`, which are not inherited.
+(a child's `style` replaces the parent's rather than adding to it), except `deprecated`,
+`examples` and the sharing credits and links (`author`, `license`, `help`, `homepage`, `readme`, `related`) *(v2.6.0+)*, which are not inherited.
 
 ### About the template
 
@@ -160,6 +160,13 @@ first. Every other key below is inherited whole, and replaced whole if the child
 | `name` *(v1.14.0+)* | text | Labels its cards in `debug` console output and in dashboard health. Placeholders are filled; a card's own `name` wins | `name: '[[room]] light'` |
 | `deprecated` *(v2.0.0+)* | `true`, or a message | Marks the template as on its way out: a console warning, a note in the editors, sorted last in the picker. Cards still render. See [Defining Templates](Defining-Templates#retiring-a-template-deprecated-v200) | `deprecated: Use room_tile_v2` |
 | `examples` *(v2.0.0+)* | list of variable sets | Example values: the editor's preview and *Start from example*, and checked by dashboard health. See [Defining Templates](Defining-Templates#showing-how-it-is-used-examples-v200) | `examples: [{light: light.kitchen_ceiling, room: Kitchen}]` |
+| `author` *(v2.6.0+)* | text, or a mapping of `name`, `github`, `email`, `url` | Who wrote it, shown before installing. Not inherited. See [Sharing a Template](Sharing-a-Template#saying-who-wrote-it-and-what-it-needs-v260) | `author: {name: Sam, github: sam}` |
+| `license` *(v2.6.0+)* | text | The licence it is shared under. Not inherited | `license: MIT` |
+| `help`, `homepage` *(v2.6.0+)* | link | A page that explains it, and where it lives. `http` or `https` only. Not inherited | `homepage: https://github.com/sam/templates` |
+| `readme` *(v2.6.0+)* | text (Markdown) | Shown before it is installed. Not inherited | `readme: Needs a **Frigate** camera.` |
+| `related` *(v2.6.0+)* | template name, or a list | Templates that go out with it under `includes:` though it does not call them. Not inherited | `related: [door_badge]` |
+| `requires` *(v2.6.0+)* | mapping of `integrations`, `entities`, `custom_cards`, `homeassistant`, `card` | What it needs, listed before installing when this Home Assistant does not have it. Never blocks. Quote versions | `requires: {integrations: [frigate], homeassistant: '2026.10'}` |
+| `setup` *(v2.6.0+)* | variable name, or a list | Variables asked for when it is installed; the answers become its defaults | `setup: [motion]` |
 | `source` *(v2.0.0+)* | mapping | Written by installing a shared or library template; read only by *Check for updates*. Taken off a paste. See [Sharing a Template](Sharing-a-Template#checking-for-updates-v200) | written for you |
 
 ### How it shows up
@@ -171,6 +178,7 @@ first. Every other key below is inherited whole, and replaced whole if the child
 | `on_error` *(v2.0.0+)* | `hide`, or content of the template's kind | What every card using it shows instead of an error; a card's own wins. See [Using Templates](Using-Templates#when-a-card-cannot-be-built-on_error-v200) | `on_error: hide` |
 | `suggest_for` *(v1.13.0+)* | entity filters | Offers the template in the add-card or add-badge dialog for entities that match. Takes `entities`, `domain`, `device_class`, `integration`, `unit`, `state_class`, `area`, `floor`, `label`, `category`, `exclude`. Card and badge templates only. See [Visual Editors](Visual-Editors#offered-in-the-add-card-dialog-suggest_for-v1130) | `suggest_for: {domain: light}` |
 | `publish` *(v1.14.0+)* | `true`, or a name | Lists the template as a card of its own in the add-card dialog (or the badge dialog, for a badge template). See [Visual Editors](Visual-Editors#listed-as-a-card-of-its-own-publish-v1140) | `publish: Room light` |
+| `editor_hide` *(v2.6.0+)* | a name, or a list | Parts of the card editor to leave out: `repeat`, `extras`, `fit`, `advanced`, or one Advanced field by name. A part the card already uses still shows. See [Visual Editors](Visual-Editors#leaving-out-what-a-template-has-no-use-for-editor_hide-v260) | `editor_hide: [repeat, fit]` |
 
 ```yaml
 decluttering_templates:
@@ -228,6 +236,8 @@ One entry of a template's `variables:` (or of `decluttering_variables`). In the 
 | `pattern` *(v1.8.0+)* | regular expression | The editor warns when the value does not match. Warns, never blocks | `pattern: '^light\.'` |
 | `allowed` *(v1.8.0+)* | list | The values it may take; the editor warns about anything else, and shows a dropdown when there is no `selector` or `type` *(v1.11.0+)* | `allowed: [auto, heat, 'off']` |
 | `group` *(v1.8.0+)* | text | Folds the control into a section of the card editor | `group: Appearance` |
+| `show_if` *(v2.6.0+)* | a condition, or a list | Shows the field only while one of them holds: `name`, `!name`, `name=text`, `name!=text`. Editor only. See [Describing Variables](Describing-Variables#showing-a-field-only-when-it-matters-show_if-and-hide_if-v260) | `show_if: source=Frigate` |
+| `hide_if` *(v2.6.0+)* | a condition, or a list | Hides the field while any of them holds. Editor only | `hide_if: '!use_zones'` |
 
 ```yaml
 variables:
@@ -495,4 +505,5 @@ stops the card.
 | `the variable … says type: …, which is not a type this card knows` | A declaration with an unknown `type:` |
 | `the for_each_from template "…" could not be rendered` / `… which is not a list` | A Jinja `template:` source failed |
 | `\|… works on numbers` / `needs a number after the colon` | A sum on something that is not a number |
+| `… uses […], but there is no item template called … here` *(v2.6.0+)* | A `with:` or `repeat:` names an item template that does not exist. See [Troubleshooting](Troubleshooting#something-appears-on-the-card) |
 | `… is built from other values more than 8 deep, so it was used part-built` | An `if:` reads a variable built from a chain of other variables more than 8 links long |

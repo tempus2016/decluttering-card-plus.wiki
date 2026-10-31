@@ -811,9 +811,16 @@ an entity that is not in an area:
 content: 'In [[entity|area|default:no area]]'
 ```
 
-`or:` supplies words, not structure. If the variable it names holds a mapping or a list,
-it is not used — reach for [`json`](#putting-a-mapping-in-on-purpose-v120) if that is what
-you want.
+When the placeholder is the whole value, `or:` can stand in with a mapping or a list *(v2.6.0+)*: the one it names goes in whole, as if the card had set it. Inside longer text it supplies words only, so a mapping or list there is not used; reach for [`json`](#putting-a-mapping-in-on-purpose-v120) if that is what you want.
+
+```yaml
+default:
+  - standard_size: { columns: 6, rows: 2 }
+card:
+  type: tile
+  entity: '[[entity]]'
+  grid_options: '[[size|or:standard_size]]'   # the card's size, or the standard one
+```
 
 `or:` takes a variable name, not text, so words of your own belong in a `default:`. The name
 can be dotted, to borrow one key of a mapping: `[[name|or:room.label]]`. Put `or:` first and
@@ -851,6 +858,39 @@ card:
 Without it, `[[tap|upper]]` is left visible and
 [says why in the console](Troubleshooting#something-appears-on-the-card) — uppercasing a
 mapping's JSON would only garble its keys.
+
+## What a choose selector picked: `.chosen` (v2.6.0+)
+
+Home Assistant's [`choose` selector](https://www.home-assistant.io/docs/blueprint/selectors/#choose-selector) offers a set of alternatives and keeps whatever was filled in for each, along with which one is picked:
+
+```yaml
+variables:
+  - name: dims
+    selector:
+      choose:
+        choices:
+          Dimensions: { selector: { object: {} } }
+          Ratio: { selector: { text: {} } }
+# a card then holds
+#   dims: { active_choice: Ratio, Dimensions: { width: 4, height: 3 }, Ratio: '16:9' }
+```
+
+`[[dims.chosen]]` is the value of the picked one, here `16:9`, so the template does not have to spell out each choice. Nothing is added when `active_choice` names a key that is not there, and a real key called `chosen` wins. It is a dotted name like any other, so it works in `if:`, `or:` and the rest.
+
+To put a different block in for each choice, gate the picked value with `if:` and let `or:` stand in with the other, each dropping out with `?` when nothing was entered:
+
+```yaml
+default:
+  - ratio_block: '[[ratio_dim_block|if:dims.active_choice=Ratio|if:dims.Ratio?]]'
+  - ratio_dim_block: { aspect_ratio: '[[dims.Ratio]]' }
+card:
+  type: custom:advanced-camera-card
+  cameras:
+    - camera_entity: '[[camera]]'
+  dimensions: '[[dims.chosen|if:dims.active_choice=Dimensions|or:ratio_block?]]'
+```
+
+With Dimensions picked, `dimensions` is the mapping entered for it. With Ratio picked, it is `ratio_dim_block` with the ratio in it. With nothing entered for the picked one, the key goes. An empty `{}` counts as nothing here, because of the `?`.
 
 ## Switching an option on and off: `bool` (v1.12.0+)
 
