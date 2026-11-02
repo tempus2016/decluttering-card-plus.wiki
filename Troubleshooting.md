@@ -540,6 +540,19 @@ Each `with:` and `repeat:` fill gets a section of its own *(v2.3.2+)*, under the
 belongs to: the item template's values as they ended up, and its own placeholders, with fills
 inside fills nested below. `debug: console` logs the same.
 
+#### What each variable worked out to (v2.7.0+)
+
+![The variables table in a debug report, with the columns worked out to and how: fr_low_id written as [[fr_name]]_sub works out to frontporch_sub, through [[fr_name]] and [[fr_camera|object_id]]](images/v270-report-worked.png)
+
+The variables table used to show each value only as it was written, and the placeholder table went one step at a time. A name built from names built from names meant joining rows up by hand to find out what it ended as. Each variable now has two more columns. **worked out to** is its final value, and **how** is the chain of placeholders that got it there, each one followed to the end before the next:
+
+| variable | value | worked out to | how |
+| --- | --- | --- | --- |
+| fr_low_id | `[[fr_name]]_sub` | frontporch_sub | `[[fr_name]]` → `[[fr_camera\|object_id]]`; `[[fr_camera\|object_id]]` → frontporch |
+| unused_zone | `[[zone?]]` | (nothing) | `[[zone?]]` → nothing, so the option is taken out |
+
+Every variable is worked out, including ones the card never shows. A value that comes to nothing says *(nothing)*, and its step says why. An item template's values get the same two columns, from what that fill had. A variable named like a secret is redacted in both columns, as everywhere else in the report.
+
 #### Reading it on the card (v2.1.0+)
 
 ![The debug report opened on the card, formatted: the versions table, then the card as built](images/v210-debug-report.png)

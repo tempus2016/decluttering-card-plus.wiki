@@ -126,6 +126,12 @@ A card that builds before the library has been read builds with what it has and 
 
 ---
 
+#### Item templates come along too (v2.7.0+)
+
+The item templates that [`with:` and `repeat:`](List-Entries#item-templates-a-block-with-defaults-of-its-own) fill in are found in the same places as card templates: on the library dashboard, on the dashboards named in `decluttering_templates_from`, and on the card's own dashboard, which wins. Before v2.7.0 only the card's own dashboard was searched, so an item template kept on the library was reported as missing. A card whose sources are still loading builds again once they arrive.
+
+A template that `extends:` one borrowed from another dashboard also keeps its parent's own defaults ahead of a dashboard default with the same name *(v2.7.0+)*.
+
 ## Rules
 
 **Your own templates win.** A dashboard's own `decluttering_templates` (and its

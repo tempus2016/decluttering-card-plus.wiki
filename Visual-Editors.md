@@ -661,8 +661,7 @@ Add a **Custom: Decluttering Card Plus** card to use a template:
 | --- | --- |
 | **Template to use** | Dropdown of every template available to this dashboard, sorted. You can also type a name that does not exist yet. |
 | **Variables** | The values to substitute — a YAML list (`- name: value` per line) or a single mapping. |
-| **Repeat for each** | Render the template once per item (`for_each`). Card templates only. See [Repeating a Template](Repeating-a-Template). |
-| **Repeat for each thing Home Assistant knows about** *(v1.1.0+)* | `for_each_from`: one copy per entity, area, device, floor, label or view, or per item of a Jinja list, kept up to date. The field's own hint still says "entity or area"; all of them work. See [Repeating a Template](Repeating-a-Template#repeating-over-what-home-assistant-knows-v110). |
+| **Repeat** *(a form of its own from v2.7.0)* | One copy per item of a list you write here (`for_each`), or per entity, area, device, floor, label or view Home Assistant knows about (`for_each_from`). Card templates only. See [Repeat](#repeat-v270) below and [Repeating a Template](Repeating-a-Template). |
 | **Space between copies** *(v1.2.0+)* | `gap`, in pixels. Leave it out for Home Assistant's usual spacing. See [Styling](Styling#spacing-repeated-copies-v120). |
 | **Columns** | How many copies sit side by side. |
 | **Minimum column width** *(v1.1.0+)* | Pixels. Drops a column rather than going narrower. |
@@ -713,6 +712,55 @@ card's own `variables:` only, not a copy: the values each copy gets, such as `[[
 and `[[name]]`, are not known here, so they stay as brackets. Use the
 [match preview](#seeing-what-a-repeat-matches-v120) to see what it repeats over, and
 `debug: console` to see each copy as built.
+
+### Defaults shown in each field (v2.7.0+)
+
+![The card editor with the entity field filled in, colour showing its default amber and label showing the default it works out, sun tile](images/v270-defaults-in-fields.png)
+
+A field the card leaves unset shows the value the template will actually use, instead of standing empty. That is the default that wins, so a view's, section's or dashboard's `decluttering_defaults` beats the template's own. A default built from other variables, like `label: '[[entity|object_id]] tile'` above, is worked out live from what the other fields hold, and stays blank while it can't be worked out yet.
+
+Showing it writes nothing. The card only gets a value when you change the field, so a card that just takes its defaults stays as short as it was. Picking exactly the default writes nothing either, since the card would build the same. It works for every selector: text, numbers, entities, switches and dropdowns.
+
+### Repeat (v2.7.0+)
+
+![The Repeat section set to entities Home Assistant knows about, with the domain light, sort by name, and the rest of the filters](images/v270-repeat-builder-top.png)
+
+The repeat settings are a form rather than two YAML boxes. **One copy per** says what the copies are made for: nothing, a list you write here, or entities, areas, devices, floors, labels or the views of this dashboard. Under it are the filters that collection takes (patterns, domain, area, floor, label, device class, integration, what to leave out) and then the order and size: sort, then by, reverse, at most, skip the first, group by, and whether diagnostic and config entities count. It writes the same `for_each_from` you would write by hand:
+
+```yaml
+type: custom:decluttering-card-plus
+template: light_tile
+for_each_from:
+  domain: light
+  sort: name
+```
+
+![The line under the filters: Matches 4 entities right now, with the list shown](images/v270-repeat-matches.png)
+
+Beside the filters, a line counts what they match right now. **Show** lists the first dozen. It is the [match preview](#seeing-what-a-repeat-matches-v120), moved to where you change what it counts.
+
+![A hand-written list of three items, each with a drag handle, up and down arrows, an edit button and a delete button](images/v270-repeat-list.png)
+
+**A list I write here** shows a `for_each` one row per item. Drag a row by its handle, or use the arrows, to put the copies in order. The edit button opens an item to change its values, and the bin removes it. A source the form can't draw, a Jinja `template:` or a `range:`, is kept as YAML in a box of its own, so nothing you wrote is lost.
+
+A variable the repeat fills in for each copy, like `entity` in a repeat over entities, is greyed out in the form and says *Set by the repeat, one value per copy*. It used to look like a required field left empty.
+
+The layout settings (columns, minimum width, space between copies, lazy building and Fit into the layout) sit under the repeat. [`editor_hide: repeat`](#leaving-out-what-a-template-has-no-use-for-editor_hide-v260) still leaves the whole section out.
+
+### Template by domain (v2.7.0+)
+
+![Template by domain as a table: sun uses tile_t, light uses light_t, anything else uses tile_t, with Add a domain](images/v270-by-domain-table.png)
+
+A card with `template_by_domain` shows it as a table: one row per domain with the template its copies use, a last row for anything else, a bin on each row and **Add a domain**. It writes the same mapping:
+
+```yaml
+template_by_domain:
+  sun: tile_t
+  light: light_t
+  default: tile_t
+```
+
+A row you have just added is kept in the editor until both its domain and template are filled, and is then written like the others. A mapping the table can't read, such as one whose value is not a template name, keeps the note it had before.
 
 ### Show instead when nothing matches (v1.2.0+, a card picker from v2.5.0)
 
@@ -844,7 +892,7 @@ A `for_each_from` is the most powerful thing the card does and used to be comple
 invisible until you saved and looked. A typo in a domain or an area name read as "this card
 is broken" rather than "nothing matched that".
 
-The editor now counts what it matches as you write it, and lists the first dozen. A filter
+The editor now counts what it matches as you write it, and lists the first dozen. From v2.7.0 the count sits under the [repeat's filters](#repeat-v270), with the list a click away. A filter
 that matches nothing says so plainly — and mentions the `empty:` card if one is set, since
 that is what would actually be drawn.
 
