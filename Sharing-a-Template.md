@@ -54,16 +54,23 @@ What that tells the recipient:
   find. Before v1.6.0 an export carried exactly one template and named the rest in a comment;
   anything that still cannot be found is named that way now.
 
-Those lines are ordinary YAML comments. They can be pasted back in as they are, and Home
-Assistant ignores them.
+Those lines are ordinary YAML comments, so they can be pasted back in as they are. They are
+for the person reading the text, though, not for Home Assistant to keep: a dashboard edited in
+the UI drops every comment when it saves, so once the template is in, the notes are gone. Put
+anything the recipient must still know later in the template itself, in `description:`,
+[`requires:` or `readme:`](#saying-who-wrote-it-and-what-it-needs-v260).
 
 A template's `description:` and its
 [variable declarations](Describing-Variables) travel with the export, so a template that
 describes itself arrives self-documenting — whoever imports it gets the same labels, helper
 text and entity pickers you do. Worth doing before sharing one.
 
-> The exported block keeps its `type:`, so it is also just a card. Anyone can paste it straight
-> into a view in the raw configuration editor instead of using the Share tab at all.
+> The exported block keeps its `type:`, so it is also just a card. A template that carries
+> nothing under `includes:` can be pasted straight into a view in the raw configuration editor
+> instead of using the Share tab at all. One that does should go in through the Share tab's
+> [import](#importing): only the import unpacks `includes:` into templates of their own. Pasted
+> as a card, the templates under it are never defined, and whatever calls them says the
+> template was not found.
 
 ## Saying who wrote it and what it needs (v2.6.0+)
 
@@ -266,7 +273,8 @@ their list refreshes.
 | Every other key it carries: `style`, `variables`, `let`, `description`, `extends` and the rest. `defaults:` goes out folded into `default:`, which every version of the card reads | Custom cards it uses — they install those themselves |
 | The templates it calls or `extends`, under `includes:` *(v1.6.0+)* | Anything it calls that could not be found — named in a comment instead |
 | A note naming custom cards it needs | Which shared post it was installed from, its `source:` *(v2.0.0+)* |
-| Its sharing details, `author` to `setup` *(v2.6.0+)*, and the templates in `related` under `includes:` | |
+| Its sharing details, `author` to `setup` *(v2.6.0+)*, and the templates in `related` under `includes:` | Values set around it rather than in it: `decluttering_variables`, dashboard or view variables, the library's defaults. Only the template's own `default:` is sure to go, so put what it needs there before sharing |
+| | Item templates it fills in with `with:` or `repeat:` — send those too, or list them in `related:` so they go under `includes:` |
 
 ---
 
