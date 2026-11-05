@@ -25,12 +25,14 @@ Open the template card in the editor, go to **Share**, and copy what is in the E
 for sending as an attachment or keeping a copy of beside your backups.
 
 A template is only ever as portable as the things it is built from, and YAML on its own cannot
-tell you what those are — so the export says, in comments:
+tell you what those are — so the export says:
 
 ```yaml
-# Requires these custom cards: custom:mushroom-template-card
 type: custom:decluttering-template-plus
 template: room_tile
+requires:
+  custom_cards:
+    - mushroom-template-card
 default:
   - entity: sun.sun
 card:
@@ -48,13 +50,17 @@ includes:
 
 What that tells the recipient:
 
-- **Custom cards they need installed.** This one will not render without Mushroom.
+- **Custom cards they need installed.** This one will not render without Mushroom. Since
+  v2.8.0 they go under [`requires:`](#saying-who-wrote-it-and-what-it-needs-v260), its own and
+  the included templates', after any you listed yourself, so the install check still sees them
+  after the dashboard has saved. Before that they were a comment above the YAML.
 - **The other templates it calls come with it** *(v1.6.0+)*, under `includes:`, and so do the
   templates *those* call, and the ones it is built on with `extends:`. A bundle arrives working rather than with a note about what else to
   find. Before v1.6.0 an export carried exactly one template and named the rest in a comment;
   anything that still cannot be found is named that way now.
 
-Those lines are ordinary YAML comments, so they can be pasted back in as they are. They are
+Anything else the export has to tell you, such as a template it could not find, is still an
+ordinary YAML comment above it, so it can be pasted back in as it is. They are
 for the person reading the text, though, not for Home Assistant to keep: a dashboard edited in
 the UI drops every comment when it saves, so once the template is in, the notes are gone. Put
 anything the recipient must still know later in the template itself, in `description:`,
@@ -71,6 +77,48 @@ text and entity pickers you do. Worth doing before sharing one.
 > [import](#importing): only the import unpacks `includes:` into templates of their own. Pasted
 > as a card, the templates under it are never defined, and whatever calls them says the
 > template was not found.
+
+### The dashboard values it uses (v2.8.0+)
+
+A template can read values it does not set itself: from `decluttering_defaults` on its
+dashboard, or on the [library dashboard](Sharing-Templates-Between-Dashboards). Whoever imports
+it has none of those, so the export brings the ones it uses into its `default:`, after its own,
+which still win. A value built from another (`host: http://frigate:[[frigate_port]]`) brings
+that one too. The included templates get theirs the same way. Values it does not use stay at
+home, and the export names the ones it brought in, so check none of them is private before you
+send it.
+
+#### Keeping a password or token out
+
+List the variable in `setup:`. A name in `setup:` is never brought in from the dashboard: it
+is asked for when the template is installed, which is where the other person's own password
+belongs. Keep your value in `decluttering_defaults` on your dashboard or the library, and leave
+it out of the template's own `default:`:
+
+```yaml
+# The library dashboard (or this one)
+decluttering_defaults:
+  - frigate_password: my-real-password
+  - frigate_port: 5000
+
+decluttering_templates:
+  frigate_camera:
+    setup: [frigate_password, camera]
+    default:
+      - icon: mdi:cctv
+    card:
+      type: iframe
+      title: "[[camera]]"
+      url: "http://frigate:[[frigate_port]]/cameras/[[camera]]?token=[[frigate_password]]"
+```
+
+The template works on your dashboard, the export carries `frigate_port: 5000` but not the
+password, and the person installing it is asked for `frigate_password` and `camera`. The
+export says which values it left out because they are in `setup:`.
+
+Before v2.8.0, a template carried under `includes:` took every value in the dashboard's
+`decluttering_defaults` with it, used or not. If you shared one that called other templates,
+check what went out.
 
 ## Saying who wrote it and what it needs (v2.6.0+)
 
@@ -273,8 +321,10 @@ their list refreshes.
 | Every other key it carries: `style`, `variables`, `let`, `description`, `extends` and the rest. `defaults:` goes out folded into `default:`, which every version of the card reads | Custom cards it uses — they install those themselves |
 | The templates it calls or `extends`, under `includes:` *(v1.6.0+)* | Anything it calls that could not be found — named in a comment instead |
 | A note naming custom cards it needs | Which shared post it was installed from, its `source:` *(v2.0.0+)* |
-| Its sharing details, `author` to `setup` *(v2.6.0+)*, and the templates in `related` under `includes:` | Values set around it rather than in it: `decluttering_variables`, dashboard or view variables, the library's defaults. Only the template's own `default:` is sure to go, so put what it needs there before sharing |
-| | Item templates it fills in with `with:` or `repeat:` — send those too, or list them in `related:` so they go under `includes:` |
+| Its sharing details, `author` to `setup` *(v2.6.0+)*, and the templates in `related` under `includes:` | Dashboard values it does not use, and any named in `setup:` *(v2.8.0+)*. View and section values do not go either |
+| The dashboard values it uses, in its `default:` *(v2.8.0+)* | |
+| Item templates it fills in with `with:` or `repeat:`, under `includes:` *(v2.8.0+)* | |
+| Templates a variable picks (`template: '[[kind]]_tile'`) whose names fit, under `includes:` *(v2.8.0+)* | Ones whose names do not fit — the export says it is picked, so send those yourself |
 
 ---
 
