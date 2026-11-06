@@ -36,6 +36,7 @@ name: '[[room|trim|title|default:Somewhere]]'
 | `[[!name]]` *(v1.1.0+)* | Escaped: written out as the text `[[name]]`, never substituted | `content: 'Type [[!entity]]'` | `Type [[entity]]` |
 | `[[a.b]]` *(v1.2.0+)* | A key inside a variable that holds a mapping, up to three keys down | `'[[room.light]]'` with `room: {light: light.hall}` | `light.hall` |
 | `[[a.chosen]]` *(v2.6.0+)* | What a [`choose` selector](Variables#what-a-choose-selector-picked-chosen-v260) picked: the value under the key its `active_choice` names. A real `chosen` key wins | `'[[dims.chosen]]'` with `dims: {active_choice: Ratio, Ratio: '16:9'}` | `16:9` |
+| `[["text"]]` *(v2.8.0+)* | Quoted: the text itself, never a variable of that name. Single or double quotes. Empty quotes `[[""]]` are a gap, so a `default:` or `?` after it acts | `'[["Kitchen"\|upper]]'` | `KITCHEN` |
 | `[[a.[[b]]]]` *(v1.15.1+)* | A key picked by another variable: the inner placeholder is filled first | `'[[colours.[[level]]\|default:grey]]'` with `colours: {error: red}`, `level: error` | `red` |
 
 Rules that apply to every placeholder:
@@ -50,6 +51,10 @@ Rules that apply to every placeholder:
   (`default:mdi:home` is fine), but never `|`, `[` or `]` written as text. There is no escape
   character. A whole placeholder can stand in as the argument (`default:[[room]]`,
   `add:[[offset]]`), because it is filled in first.
+- **Quotes round an argument are taken off** *(v2.8.0+)*, so `default:"two words"` gives
+  `two words`. That works on `default:`, `contains:`, `if:x=`, `join:`, `split:`, `prefix:`,
+  `suffix:`, `max:`, `find:` and `replace:`; `map:` keeps its quotes. Quoted text still
+  cannot hold `|`, `[` or `]`, and a quoted name cannot be made optional with `?`.
 - **A `?` written against the closing brackets is always the marker**, never part of an
   argument: `[[who|prefix:Mr ?]]` is an optional `who` with `Mr ` in front.
 - **Placeholders work in keys too**, not only values: `'[[key]]': on`.
@@ -179,6 +184,8 @@ are values. With `?`, an empty mapping `{}` is missing too *(v2.6.0+)*, so `[[si
 | --- | --- | --- | --- |
 | `default:text` *(v1.2.0+)* | `text` when the value is missing, or when a step before it found nothing. May hold spaces and colons. Empty (`default:`) gives empty text | `'[[name\|default:Unnamed]]'` with nothing set | `Unnamed` |
 | `or:other` *(v1.2.0+)* | Another variable's value when this one is missing. Chain several | `'[[name\|or:label\|default:Unnamed]]'` with `label: Hall` | `Hall` |
+| `or:"text"` *(v2.8.0+)* | The text itself when the value is missing, never a variable of that name | `'[[name\|or:"Not set"]]'` with nothing set | `Not set` |
+| `or:[[other]]` *(v2.8.0+)* | The same as `or:other`. With steps inside, `or:[[other\|upper]]`, it stands in with what that chain gives | `'[[name\|or:[[label\|upper]]]]'` with `label: Hall` | `HALL` |
 | `[[name?]]` *(v1.1.0+)* | The key is removed when the value is missing (see the list below) | `icon: '[[icon?]]'` with nothing set | no `icon` key |
 | `json` *(v1.2.0+)* | The value written as JSON text: a mapping or list kept whole, a string quoted. Only as the first step | `'[[tap\|json]]'` with `tap: {action: toggle}` | `{"action":"toggle"}` |
 
@@ -220,14 +227,25 @@ More: [Standing in for what nothing set](Variables#standing-in-for-what-nothing-
 | `if:other!=text` *(v2.0.0+)* | Keeps the value only while `other` is anything but `text`, not set included | `'[[colour\|if:mode!=off]]'` with `colour: teal`, `mode: auto` | `teal` |
 | `exists` *(v2.0.0+)* | `true` when Home Assistant knows this entity id, as a state or in the entity registry. Not set or empty is `false` | `'[[sensor\|exists]]'` with `sensor: binary_sensor.hall_motion` | `true` |
 | `if_exists` *(v2.5.0+)* | Keeps the entity id only while Home Assistant knows it, as `exists` reads it; otherwise it counts as missing | `- '[[sensor\|if_exists?]]'` with `sensor: binary_sensor.attic_motion`, which does not exist | the list item is gone |
+| `integration_exists` *(v2.8.0+)* | `true` when the integration the value names is loaded in Home Assistant (`hass.config.components`). An integration Home Assistant lists only by platform, as `sensor.frigate`, counts too | `'[[needs\|integration_exists]]'` with `needs: frigate` | `true` once Frigate is set up |
+| `if_integration_exists` *(v2.8.0+)* | Keeps the value only while that integration is loaded; otherwise it counts as missing | `'[[needs\|if_integration_exists\|or:"Frigate is not installed"]]'` with `needs: frigate` | `frigate`, or the text |
+| `card_exists` *(v2.8.0+)* | `true` when the browser has that card. `custom:` in front is optional, and a name that cannot be a card is a no. A card that loads later builds the card again | `'[[popup\|card_exists]]'` with `popup: custom:bubble-card` | `true` with Bubble Card installed |
+| `if_card_exists` *(v2.8.0+)* | Keeps the card type only while the browser has it; otherwise it counts as missing | `type: '[[fancy\|if_card_exists\|default:tile]]'` with `fancy: custom:mushroom-light-card` | the Mushroom card, or `tile` |
+| `icon_exists` *(v2.8.0+)* | `true` when the icon's set is there: only the part before the colon is checked. `mdi` is always there; no colon is a no | `'[[icon\|icon_exists]]'` with `icon: phu:rooms-kitchen` | `true` with that icon set installed |
+| `if_icon_exists` *(v2.8.0+)* | Keeps the icon only while its set is there; otherwise it counts as missing | `icon: '[[icon\|if_icon_exists\|default:mdi:help]]'` | the icon, or `mdi:help` |
 | `contains:text` *(v2.0.0+)* | On text, `true` when `text` is in it. On a list, `true` when an item is exactly `text`. On a mapping, `true` when it has that key *(v2.4.0+)*. Not set is `false` | `'[[name\|contains:door]]'` with `name: Outdoor Lights` | `true` |
 
-An `if:` that does not hold, or an `if_exists` that finds nothing, makes the value missing,
+An `if:` that does not hold, or an `if_exists`, `if_integration_exists`, `if_card_exists` or
+`if_icon_exists` that finds nothing, makes the value missing,
 so pair it with `?` to drop the key, or `default:` to use something else. Every `if:` in a chain has to hold, wherever it is
 written. The variable `if:` reads may be dotted (`if:room.on`); the text after `=` is
 compared as text, so `if:count=3` matches the number `3`.
 
-`bool`, `exists` and `contains:` put in a real `true` or `false` when they are the whole
+An icon set that loads after the card has built is noticed at Home Assistant's next update,
+not straight away. Use `if_icon_exists` rather than `icon_exists|or:`: `icon_exists` always
+gives an answer, `true` or `false`, so `or:` never runs.
+
+`bool`, `exists`, the three `_exists` steps above and `contains:` put in a real `true` or `false` when they are the whole
 value, and the word `true` or `false` inside longer text. Further steps can turn the answer
 into anything: `[[compact|bool|map:true=Compact,false=Full]]`.
 

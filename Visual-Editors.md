@@ -117,6 +117,47 @@ under **Settings → Show code editor**, and put them in order with
 > is a placeholder, not an entity. The editor does not know that. Ignore the warning — the
 > preview below shows the real card built from your defaults.
 
+#### A template that builds on another (v2.8.0+)
+
+A template with [`extends:`](Defining-Templates) often writes no card type of its own, only
+what it changes: `extends: base_tile` and `color: amber`. The Card tab then shows the card as
+its parents leave it, with a note naming them, instead of an editor that cannot open a card
+with no type. Opening the tab changes nothing. The first edit you make there writes the whole
+card into this template, over the parents' version, which is what the note warns about.
+
+#### A menu on every field: make it a variable (v2.8.0+)
+
+![The Card tab with the menu open beside the Entity field: Make this a variable, Use an existing variable, Copy value](images/v280-field-menu.png)
+
+Each field on the Card tab that holds a plain value gets a ⋮ button at its right edge:
+
+- **Make this a variable** asks for a name, a label, a default and whether it is required,
+  all filled in from the field. The field becomes `[[name]]` and the value it had becomes the
+  default, so every card using the template looks the same as before. It is the same rewrite
+  as [Turn a setting into a variable](#turn-a-setting-into-a-variable-v210), started from the
+  field itself.
+- **Use an existing variable** lists the template's declared variables and points the field
+  at the one you pick.
+- **Copy value** copies what is in the field.
+
+A field that already holds a placeholder has no button, and neither does one whose value is
+not part of the card, such as a feature's own editor.
+
+#### Placeholders in the code editor: colours and completion (v2.8.0+)
+
+![The Card tab's code editor with a placeholder shaded, a legend underneath, and the variables list open after typing two brackets](images/v280-code-editor.png)
+
+With **Show code editor** on, every placeholder in the card's YAML is shaded by what it will
+do: amber when it resolves, grey when nothing sets it but it has a default or is optional, red
+when it will not work (a misspelt step, say). Hover one for its value under the current
+example, or for what is wrong. A legend sits under the editor.
+
+Type `[[` and a list of the template's variables, its `let:` names and the dashboard's shared
+ones opens at the cursor. After a `|` it lists the steps, the most used first, and after a
+step's colon the values that step takes; for an entity it shows what each step would give for
+the example entity. Arrow keys move through it, Enter or Tab puts the choice in, Escape closes
+it.
+
 ### Change card type
 
 Swaps the template body for a different card type, using the standard card picker.
@@ -659,7 +700,7 @@ Add a **Custom: Decluttering Card Plus** card to use a template:
 
 | Field | Meaning |
 | --- | --- |
-| **Template to use** | Dropdown of every template available to this dashboard, sorted. You can also type a name that does not exist yet. |
+| **Template to use** | Every template available to this dashboard, with search *(v2.8.0+)*. See [Picking a template](#picking-a-template-v280) below. |
 | **Variables** | The values to substitute — a YAML list (`- name: value` per line) or a single mapping. |
 | **Repeat** *(a form of its own from v2.7.0)* | One copy per item of a list you write here (`for_each`), or per entity, area, device, floor, label or view Home Assistant knows about (`for_each_from`). Card templates only. See [Repeat](#repeat-v270) below and [Repeating a Template](Repeating-a-Template). |
 | **Space between copies** *(v1.2.0+)* | `gap`, in pixels. Leave it out for Home Assistant's usual spacing. See [Styling](Styling#spacing-repeated-copies-v120). |
@@ -677,6 +718,17 @@ decluttering_templates.*, *Defined in* a view, with a link that opens that view 
 tab, or *This template is borrowed from another dashboard, so it is edited there.* A card is
 often where you notice the template needs changing, and the definition can be anywhere on
 the dashboard, or on another one entirely.
+
+### Picking a template (v2.8.0+)
+
+![The card editor's template box open: a search field, each template with its description and how many cards use it, and the borrowed ones under the dashboard they come from](images/v280-template-picker.png)
+
+**Template to use** is a search box. Type part of a name or a description to narrow the list.
+Each template shows its description and how many cards on this dashboard use it, so an unused
+one stands out. Templates are grouped by their [`category:`](#describe-and-category-v260),
+the ones without a category first, and templates borrowed from another dashboard sit under
+that dashboard's name. A deprecated template says so, with its note in place of the
+description.
 
 ### Edit the template (v2.5.0+)
 
