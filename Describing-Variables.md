@@ -188,6 +188,44 @@ the card editor, instead of a text box that warns after the fact. A `selector:` 
 still wins. Values are compared as text, so `allowed: [1, 2]` accepts the `2` a dropdown
 hands back.
 
+### A dropdown of what Home Assistant has: `options_from:` (v2.9.0+)
+
+When the choices are entities, areas or devices you already have, `options_from:` finds
+them instead of you listing them. It takes the same source a repeat's
+[`for_each_from:`](Repeat-Reference#sources) does, and each thing it finds becomes one option
+in the dropdown:
+
+```yaml
+variables:
+  - name: zone_name
+    label: Zone
+    options_from:
+      entities: 'sensor.*_zone_all_count'
+    option_value: '[[entity|object_id|replace:_all_count:]]'   # what the variable is set to
+    option_label: '[[name]]'                                   # what the dropdown shows
+```
+
+With sensors `sensor.driveway_zone_all_count` and `sensor.garden_zone_all_count`, the
+dropdown offers *Driveway zone* and *Garden zone*, and picking one sets `zone_name` to
+`driveway_zone` or `garden_zone`.
+
+- `option_value:` and `option_label:` are filled in once per thing found, with the same
+  names a repeat copy gets: `entity`, `name`, `area`, `area_id`, `device`, `index` and the
+  rest, listed under [What each copy is given](Repeat-Reference#what-each-copy-is-given).
+- Leave out `option_value:` and an option is the thing itself: its entity id, or its area,
+  device, floor or label id. Leave out `option_label:` and the dropdown shows the value.
+- An option that fills in to nothing is left out, and so is one whose value is already
+  offered: two sensors trimmed to the same name are one choice.
+- A `selector: {select: ...}` written beside it keeps its own settings, such as `multiple:`
+  or `custom_value:`, and only its options are replaced. Any other way of setting the
+  control is ignored while `options_from:` is there.
+- The list is worked out when the card editor opens. Something added while it is open shows
+  up the next time you open it.
+- Entity patterns follow the same rules as a repeat: diagnostic and config entities are left
+  out unless you add `entity_category: all`. A `template:` source gives no options here.
+- It only changes the editor. A card still builds with whatever value it was given, and a
+  value that is not in the list is not warned about; add `allowed:` or `pattern:` for that.
+
 ## Saying what kind of value it takes: `type:` (v2.0.0+)
 
 Spelling out a Home Assistant selector is more than most variables need. A declaration can
