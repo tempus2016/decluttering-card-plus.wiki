@@ -37,12 +37,14 @@ On this page:
 - [Asking for a variable in a different shape](#asking-for-a-variable-in-a-different-shape)
 - [Asking Home Assistant for a value](#asking-home-assistant-for-a-value-v110)
 - [Following an entity's state: `rebuild_on`](#following-an-entitys-state-rebuild_on-v200)
+- [Times: `relative`, `format:` and `age`](#times-relative-format-and-age-v290)
 - [Standing in for what nothing set: `|default:`](#standing-in-for-what-nothing-set-default-v120)
 - [Putting a mapping in on purpose](#putting-a-mapping-in-on-purpose-v120)
 - [Switching an option on and off: `bool`](#switching-an-option-on-and-off-bool-v1120)
 - [A variable the template can do without](#a-variable-the-template-can-do-without-v110)
 - [Keeping a value only while another variable says so: `if:`](#keeping-a-value-only-while-another-variable-says-so-if-v1120)
 - [Building list entries: `with:` and `repeat:`](#building-list-entries-with-and-repeat-v230)
+- [Which template is building: `__template_name__` and its family](#which-template-is-building-__template_name__-and-its-family-v290)
 - [Writing `[[` and meaning it](#writing--and-meaning-it-v110)
 - [Value types](#value-types)
 - [Unresolved placeholders](#unresolved-placeholders)
@@ -563,6 +565,114 @@ placeholder showing. `join`, `first` and `last` of an empty list give the empty 
 `default:` after them can stand in. `first` and `last` always give text, even from a list of
 numbers: `[[sizes|first]]` with `sizes: [1, 2]` gives `"1"`.
 
+### Counting and numbers in the viewer's language: `plural:` and `format_number` (v2.9.0+)
+
+A heading that counts things wants the right word for the number, and a big number wants
+the separators the person reading it is used to. Both depend on who is looking, so both
+follow the language and number format set in their Home Assistant profile:
+
+```yaml
+decluttering_templates:
+  lights_on:
+    card:
+      type: markdown
+      content: |-
+        **[[lights|count]] [[lights|count|plural:light,lights]] on**
+
+        Energy this year: [[energy|format_number:1]] kWh
+
+        Tariff: [[price|format_number:currency=GBP]] per kWh
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: lights_on
+variables:
+  - lights:
+      - light.bedroom
+      - light.hallway
+  - energy: 12345.678
+  - price: 0.28
+```
+
+![A markdown card reading 2 lights on, Energy this year: 12,345.7 kWh, and Tariff: £0.28 per kWh](images/v290-plural-number.png)
+
+`plural:light,lights` picks a word by the number in front of it: the first for one, the
+second for anything else, `0` included. Languages with more than two forms list more words,
+in the order the language uses (`one`, `two`, `few`, `many`, `other`, keeping only the ones
+it has), so Polish takes three: `plural:światło,światła,świateł` reads 1, 3 and 5 right. A
+number past the last word you wrote takes the last one.
+
+`format_number` writes the number with the viewer's separators: `12345.678` is `12,345.678`
+in English and `12.345,678` for someone whose profile uses a decimal comma. After the colon
+it takes a number of decimal places, `format_number:1`, or a currency,
+`format_number:currency=GBP`, which also settles the decimals. With the number format set to *None* in the profile, the
+number is written without grouping.
+
+Both work on numbers, or text that is one. Anything else is left as it was and the console
+says why, and so is a `plural:` with fewer than two words or a `format_number:` given an
+argument it cannot use. `format_number` gives text, not a number, because its commas are
+for reading: put it last.
+
+### Colours worked out from one: `lighten:`, `darken:`, `alpha:`, `mix:` and `contrast` (v2.9.0+)
+
+A template given one colour can work out the rest of its scheme from it, so a card picks a
+colour once and the border, the wash behind it and the text on top follow:
+
+```yaml
+decluttering_templates:
+  swatch:
+    card:
+      type: markdown
+      content: |-
+        **[[name]]** on [[colour]]
+
+        border [[colour|lighten:40]], text [[colour|contrast]]
+      card_mod:
+        style: >-
+          ha-card { background: [[colour]]; color: [[colour|contrast]];
+          border: 4px solid [[colour|lighten:40]]; }
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: swatch
+  variables:
+    - name: Blue
+    - colour: '#1565c0'
+- type: custom:decluttering-card-plus
+  template: swatch
+  variables:
+    - name: Amber
+    - colour: '#ffc107'
+- type: custom:decluttering-card-plus
+  template: swatch
+  variables:
+    - name: Tomato
+    - colour: tomato
+```
+
+![Three cards in blue, amber and tomato, each with a lighter border; white text on the blue, black on the other two](images/v290-colours.png)
+
+*The example styles the card with [card-mod](Styling); the steps work anywhere a colour is written.*
+
+| Step | Gives | `#1565c0` becomes |
+| --- | --- | --- |
+| `lighten:N` | The colour N percent of the way to white | `lighten:20` gives `#4484cd` |
+| `darken:N` | N percent of the way to black | `darken:20` gives `#11519a` |
+| `alpha:N` | The same colour, see-through, N from 0 to 1, as `rgba()` | `alpha:0.12` gives `rgba(21,101,192,0.12)` |
+| `mix:other,N` | N percent of the way to another colour; half way without N | `mix:#ff9800,50` gives `#8a7f60` |
+| `contrast` | `#ffffff` or `#000000`, whichever reads better on it | `#ffffff` |
+
+They read a hex colour (`#1565c0`, `#fff`, with or without an alpha), `rgb()` and `rgba()`,
+and the CSS colour names, and they write hex back (`alpha:` writes `rgba()`), so they chain:
+`[[colour|lighten:40|contrast]]` is the text colour for the lighter shade.
+
+A theme variable such as `var(--primary-color)` has no value until the page is drawn, long
+after the card was built, so it passes through unchanged and the console says the step
+could not work on it. A value that is not a colour is left as written, with a word in the
+console, and so is an argument the step cannot use, such as `alpha:2`.
+
 ---
 
 ## Asking Home Assistant for a value (v1.1.0+)
@@ -587,7 +697,7 @@ decluttering_templates:
 | `device` | The name of its device | The name you gave the device, then the device's own |
 | `area_id` *(v1.2.0+)* | The area's id rather than its name | Its own area, or its device's |
 | `device_id` *(v1.2.0+)* | The device's id | The entity's registry entry |
-| `attr:<name>` | One named attribute | The entity's current attributes |
+| `attr:<name>` | One named attribute; *(v2.9.0+)* only for an entity the card lists in `rebuild_on`, like `state` | The entity's current attributes |
 | `domain` *(v1.7.0+)* | The half before the dot — `light`, `sensor` | The entity id itself |
 | `object_id` *(v1.7.0+)* | The half after the dot | The entity id itself |
 | `labels` *(v1.7.0+)* | The labels it carries, comma separated | The entity's own labels only; its device's are not read |
@@ -599,6 +709,8 @@ decluttering_templates:
 | `device_class` *(v2.0.0+)* | What kind of sensor it is — `temperature`, `motion` | Its state, then its registry entry |
 | `translate` *(v2.0.0+)* | Home Assistant's own word for it, in the dashboard's language | Home Assistant's translations. See [below](#home-assistants-own-words-translate-v200) |
 | `state` *(v2.0.0+)* | Its state, for an entity the card lists in `rebuild_on` only | See [Following an entity's state](#following-an-entitys-state-rebuild_on-v200) |
+| `last_changed` *(v2.9.0+)* | When its state last changed, for an entity the card lists in `rebuild_on` only | Its state. See [Times](#times-relative-format-and-age-v290) |
+| `last_updated` *(v2.9.0+)* | When its state or an attribute last changed, likewise | Its state |
 
 **What Home Assistant gives back is text, never template code** *(v1.15.1+)*. A device,
 entity or attribute whose name happens to contain `[[...]]` is shown with those brackets in
@@ -715,6 +827,10 @@ decluttering_templates:
 
 ![A markdown card showing light translated to Light, met to the Met.no integration's full name, and the humidity key to Humidity](images/v200-translate.png)
 
+From v2.9.0 the card using this lists its weather entity in `rebuild_on:`, or the humidity
+keeps its brackets: `attr:` reads only what the card follows. See
+[Attributes follow the same rule](#attributes-follow-the-same-rule-v290).
+
 A value with no dot in it is an integration, `light` or `met`, and gives the integration's
 name as Home Assistant's own interface shows it. A value with a dot is a whole translation
 key, such as `ui.card.weather.attributes.humidity`. Whatever Home Assistant has no
@@ -764,12 +880,14 @@ variables:
 Pick `full` and the card builds itself again with the slider; pick `compact` and it goes.
 
 `rebuild_on:` takes one entity or a list. The card builds again whenever the state of one
-of them changes, and only then: their attributes and every other entity are ignored, and a
-burst of changes waits a quarter of a second and builds once.
+of them changes, and only then: every other entity is ignored, and so are their attributes,
+unless the template reads one with `attr:` *(v2.9.0+)*. A burst of changes waits a quarter of
+a second and builds once.
 
-`|state` reads the state of those entities and no others. The placeholder can name a
-variable holding the entity id, `[[layout_entity|state]]`, or the entity itself,
-`[[input_select.layout|state]]`, which stands for itself unless a variable has that name.
+`|state` reads the state of those entities and no others, and from v2.9.0 so do `|attr:`,
+`|last_changed` and `|last_updated`. The placeholder can name a variable holding the entity
+id, `[[layout_entity|state]]`, or the entity itself, `[[input_select.layout|state]]`, which
+stands for itself unless a variable has that name.
 For any entity the card does not list, `|state` keeps its brackets and the console says it
 has to be in `rebuild_on`. A `default:` after it does not cover that up on purpose: a state
 read once and never again would be worse than a placeholder you can see.
@@ -779,6 +897,106 @@ a card with it says in its own configuration exactly what it reacts to. The card
 Result preview reads the listed states too, and the editors do not call a listed entity an
 unset variable. Anything in `rebuild_on` that is not an entity id is never followed, and the
 console says so.
+
+### Attributes follow the same rule (v2.9.0+)
+
+Until v2.9.0, `|attr:` read an attribute of any entity, once, when the card was built, and
+never again. An attribute is as live as a state, so it now works the way `|state` does:
+`[[entity|attr:brightness]]` reads the attribute only of an entity the card lists in
+`rebuild_on`, and a card whose template reads an attribute builds again when an attribute of
+a listed entity changes, not only its state. A card that reads no attribute still ignores
+attribute changes, so a busy media player costs nothing to cards that only want its state.
+
+**This changes cards that work today.** From v2.9.0, a card using `attr:` on an entity it
+does not list shows the placeholder's brackets, and the console says the entity has to be in
+`rebuild_on`. When the placeholder names the entity itself, the card editor points at the
+field too, under Advanced. The fix is a line on the card naming the entity it reads, here
+`sun.sun` beside the sensor the card already followed:
+
+```yaml
+type: custom:decluttering-card-plus
+template: sun_times
+rebuild_on:
+  - sensor.sun_next_setting
+  - sun.sun
+variables:
+  - setting: sensor.sun_next_setting
+```
+
+An entity listed there can be named straight in the placeholder, the way `|state` allows:
+`[[sun.sun|attr:next_rising]]`. Listing it is also what keeps the value true: before
+v2.9.0 an attribute was read once and went stale until the card happened to be built again.
+
+What it looks like, and the other ways brackets turn up, is under
+[Troubleshooting](Troubleshooting#an-attr-placeholder-shows-its-brackets-after-updating-v290).
+
+---
+
+## Times: `relative`, `format:` and `age` (v2.9.0+)
+
+Home Assistant keeps a lot of times: when a state last changed, a sensor whose state is a
+date, an attribute such as `next_rising`. Written out as they are,
+`2026-11-07T16:17:14+00:00` is not something to put on a card. Three steps read a time and
+write it the way a person would:
+
+| Step | Gives | For `2026-11-07T16:17:14+00:00` |
+| --- | --- | --- |
+| `relative` | How long ago, or how long until, in the viewer's language | `in 10 hours`; `vor 18 Minuten` in German |
+| `format:<pattern>` | The time written to a pattern | `format:HH:mm` gives `16:17`; `format:dddd D MMMM` gives `Saturday 7 November` |
+| `age` / `age:<unit>` | How long ago, as a real number: in seconds, or `minutes`, `hours`, `days` or `weeks` | `age:hours` gives `-9.9`, since it has not happened yet |
+
+Two more steps read the times Home Assistant keeps on every entity, for an entity the card
+lists in `rebuild_on`, like `|state`:
+
+| Step | Gives |
+| --- | --- |
+| `last_changed` | When its state last changed |
+| `last_updated` | When its state or one of its attributes last changed |
+
+```yaml
+decluttering_templates:
+  sun_times:
+    card:
+      type: markdown
+      content: |-
+        **Sunset** [[setting|state|relative]], at [[setting|state|format:HH:mm]] on [[setting|state|format:dddd D MMMM]]
+
+        **Next sunrise** [[sun.sun|attr:next_rising|format:h:mm a]]
+
+        **The sun went [[sun.sun|state|replace:_: ]]** [[sun.sun|last_changed|relative]] ([[sun.sun|last_changed|age:hours|round:1]] hours)
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: sun_times
+rebuild_on:
+  - sensor.sun_next_setting
+  - sun.sun
+variables:
+  - setting: sensor.sun_next_setting
+```
+
+![A markdown card: Sunset in 10 hours, at 16:17 on Saturday 7 November; Next sunrise 7:42 am; The sun went below horizon 11 hours ago (10.9 hours)](images/v290-dates.png)
+
+A time is read from an ISO date, `2026-11-07` or with a time after it, or from a number of
+seconds since 1970 (milliseconds work too, told apart by size). Anything else, such as a
+state of `unknown`, is left as it was and the console says the step wanted a date.
+
+The letters `format:` knows are `YYYY` `YY` `MMMM` `MMM` `MM` `M` `DD` `D` `dddd` `ddd` `HH` `H`
+`hh` `h` `mm` `m` `ss` `s`, and `A` or `a` for AM or am. Month and day names are in the
+viewer's language, and the time is in the browser's own time zone. Anything else in the
+pattern is written as it is, but because the letters above are read wherever they appear,
+words belong outside the step: `at [[t|format:HH:mm]]`, not `format:at HH:mm`, which would
+turn the `a` into `am`. A `format:` with nothing after the colon leaves the time as it was.
+
+`age` is a number, so the number steps go on from it, `age:hours|round:1` above. A time
+still to come gives a negative age. An `age:` unit it does not know, such as `age:fortnights`,
+leaves the value as it was.
+
+**The words do not tick.** A card is built once, so "11 hours ago" stays that until the card
+builds again, which happens when the state of an entity in its `rebuild_on` changes. Reading
+a time from an entity that changes often keeps it close; a card with `relative` or `age` and
+nothing in `rebuild_on` gets a note in the console saying its words will not keep up.
 
 ---
 
@@ -858,6 +1076,50 @@ card:
 Without it, `[[tap|upper]]` is left visible and
 [says why in the console](Troubleshooting#something-appears-on-the-card) — uppercasing a
 mapping's JSON would only garble its keys.
+
+### As written, or as YAML: `raw` and `yaml` (v2.9.0+)
+
+`json` gives a mapping as one line of JSON. Two more steps write a value out for a person to
+read, which is mostly for a markdown card or a message that shows what a template was given:
+
+- `yaml` writes the value as YAML, the way a dashboard is written: a mapping or a list as its
+  lines, text as itself. Placeholders inside the value are filled in first.
+- `raw` writes the value exactly as it was set, before its own placeholders were filled in.
+  A mapping or a list comes out as its JSON.
+
+````yaml
+decluttering_templates:
+  camera_info:
+    default:
+      - cam_name: porch
+      - camera_entity: camera.[[cam_name]]
+      - tap:
+          action: more-info
+          entity: '[[camera_entity]]'
+    card:
+      type: markdown
+      content: |-
+        camera_entity is written as `[[camera_entity|raw]]` and works out to `[[camera_entity]]`.
+
+        The tap action, as YAML:
+
+        ```yaml
+        [[tap|yaml]]
+        ```
+````
+
+![A markdown card: camera_entity is written as camera.[[cam_name]] and works out to camera.porch, then the tap action as two lines of YAML](images/v290-raw-yaml.png)
+
+`raw` is not the same as `[[!camera_entity]]`. The `!` writes the placeholder itself,
+brackets and all, and never looks at the value; `raw` looks the value up and writes it
+unfilled, so the brackets it shows are the ones inside the value. What `raw` gives is never
+filled in later either, so the brackets reach the card as they are.
+
+Like `json`, both read the variable's own value, so they only work as the first step:
+`[[name|raw]]` and `[[name|yaml]]`, never `[[name|upper|raw]]`. Anywhere else the
+placeholder is left as written and the console says why. Steps after them work on the text
+they give. An unset variable has nothing to write out, so the placeholder stays, or a
+`default:` after it stands in.
 
 ## What a choose selector picked: `.chosen` (v2.6.0+)
 
@@ -1147,6 +1409,54 @@ comma-separated text, `[[entity|labels|split|contains:Outdoor]]`. There are no p
 steps: a step's argument cannot hold `|` or `]`, and a pattern from a shared template could
 hang the browser. (From issue #210.)
 
+### `unless:` and `switch:` (v2.9.0+)
+
+`unless:` is `if:` the other way round, written so that it reads as it is meant:
+`[[name|unless:compact]]` keeps the name unless `compact` is a yes, and
+`[[name|unless:mode=away]]` keeps it in every mode but `away`. It takes everything `if:`
+does, the `!` included (`unless:!compact` is `if:compact`), and when it does not hold the
+value is missing in the same way, so `?` drops it and `default:` or `or:` stand in.
+
+`switch:` picks one value by what the input is, in one step instead of a `map:` or a row of
+`if:`s. Each `match=value` pair is an arm, and `default=` catches everything no arm names:
+
+```yaml
+decluttering_templates:
+  contact_tile:
+    card:
+      type: tile
+      entity: '[[sensor]]'
+      name: '[[name|unless:compact?]]'
+      icon: '[[sensor|state|switch:on=mdi:alert-circle,default=mdi:check-circle]]'
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: contact_tile
+  rebuild_on: binary_sensor.front_door
+  variables:
+    - sensor: binary_sensor.front_door
+    - name: Front door
+- type: custom:decluttering-card-plus
+  template: contact_tile
+  rebuild_on: binary_sensor.hallway_motion
+  variables:
+    - sensor: binary_sensor.hallway_motion
+    - name: Hall
+    - compact: true
+```
+
+![Two tiles: Front door, closed, with a tick; Hallway Motion, detected, with a red alert icon](images/v290-switch-unless.png)
+
+The front door is `off`, so it falls through to the tick. The hall card asks to be compact,
+so its `name` goes and the tile shows the sensor's own name instead.
+
+The arms match the value exactly, as text, and are split at commas, so neither side can hold
+a comma, and the part before the first `=` cannot hold one either. `*=` works as `default=`
+does, so a `map:` can be renamed `switch:` without rewriting it. With no arm matching and no
+`default=`, the value is missing: a `|default:` or `or:` after it still has its say, and
+without one the placeholder stays on the card, like a `map:` with no match.
+
 ---
 
 ## Building list entries: `with:` and `repeat:` (v2.3.0+)
@@ -1192,6 +1502,45 @@ Either must be the only step in its placeholder, and `?` can follow it. A bare
 nothing extra but does use an item template's `default:` list. How the values inside a fill
 rank is on [Placeholder Reference](Placeholder-Reference#list-entries), and the whole story,
 with registry sources for `repeat:`, is on [List Entries](List-Entries).
+
+---
+
+## Which template is building: `__template_name__` and its family (v2.9.0+)
+
+Every build is handed four values about where it is, so a message or a title can say which
+template made it without writing the name in by hand:
+
+| Name | Holds |
+| --- | --- |
+| `__template_name__` | The template being built: the one the card names, whatever it `extends` |
+| `__parent_template_name__` | The template whose card holds this one, for a template card inside another; empty at the top |
+| `__root_template_name__` | The outermost template; the same as `__template_name__` at the top |
+| `__template_path__` | A list of the templates, from the outermost down to this one |
+
+```yaml
+decluttering_templates:
+  room_panel:
+    card:
+      type: vertical-stack
+      cards:
+        - type: markdown
+          content: 'This is **[[__template_name__]]**, the outermost: [[__root_template_name__]]'
+        - type: custom:decluttering-card-plus
+          template: room_line
+  room_line:
+    card:
+      type: markdown
+      content: 'This is **[[__template_name__]]**, inside [[__parent_template_name__]]. Path: [[__template_path__|join: > ]]'
+```
+
+![Two markdown cards: This is room_panel, the outermost: room_panel; then This is room_line, inside room_panel. Path: room_panel > room_line](images/v290-template-names.png)
+
+`__template_path__` is a real list, so `join`, `count`, `first` and `last` work on it. Inside
+text without a step it is written as its JSON, `["room_panel","room_line"]`. A variable you
+set with one of these names wins, as a variable named like an entity does.
+
+A fifth name, `__alerts__`, holds the template's failed checks. It is on
+[Checks and Strict](Checks-and-Strict#showing-what-failed-__alerts__-v290).
 
 ---
 
@@ -1308,9 +1657,9 @@ decluttering_templates:
 ```
 
 A few steps do give a real value as the whole value: `bool`, `exists` and `contains:` give
-`true` or `false`; the sums (except `pad`), `count` and `find:` give a number; `split` gives
-a list; `with:` and `repeat:` give the block they fill in; and a chain of nothing but `if:`
-passes the value through untouched. The full table is on
+`true` or `false`; the sums (except `pad`), `count`, `find:` and `age` *(v2.9.0+)* give a
+number; `split` gives a list; `with:` and `repeat:` give the block they fill in; and a chain
+of nothing but `if:` passes the value through untouched. The full table is on
 [Placeholder Reference](Placeholder-Reference#what-comes-out-text-or-a-real-value).
 
 ### Awkward characters are handled
@@ -1369,13 +1718,17 @@ keep open while writing a template; this one explains why you would reach for ea
 | --- | --- | --- |
 | How a placeholder is written: `?`, `!`, dotted names | `[[name?]]`, `[[!name]]`, `[[a.b]]`, `[[a.[[b]]]]` | [How a placeholder is written](Placeholder-Reference#how-a-placeholder-is-written) |
 | Reshaping text | `slug` `upper` `lower` `title` `kebab` `trim` `capitalize` | [Text](Placeholder-Reference#text) |
-| Text with an argument | `replace:` `prefix:` `suffix:` `max:` `map:` `find:` | [Text with an argument](Placeholder-Reference#text-with-an-argument) |
+| Text with an argument | `replace:` `prefix:` `suffix:` `max:` `map:` `switch:` `find:` | [Text with an argument](Placeholder-Reference#text-with-an-argument) |
 | Lists | `join` `split` `first` `last` `count` | [Lists](Placeholder-Reference#lists) |
 | Sums | `add:` `sub:` `mul:` `div:` `mod:` `round` `pad:` | [Sums](Placeholder-Reference#sums) |
-| Nothing set | `default:` `or:` `json` | [When there is no value](Placeholder-Reference#when-there-is-no-value) |
-| Yes or no | `bool` `if:` `exists` `contains:` | [Yes or no](Placeholder-Reference#yes-or-no) |
-| Home Assistant | `friendly_name` `area` `device` `attr:` `floor` `area_id` `device_id` `domain` `object_id` `labels` `icon` `manufacturer` `model` `area_icon` `floor_icon` `device_class` `translate` `state` | [Asking Home Assistant](Placeholder-Reference#asking-home-assistant) |
+| Numbers and words in the viewer's language | `plural:` `format_number` | [In the viewer's language](Placeholder-Reference#in-the-viewers-language) |
+| Times | `relative` `format:` `age` | [Times](Placeholder-Reference#times) |
+| Colours | `lighten:` `darken:` `alpha:` `mix:` `contrast` | [Colours](Placeholder-Reference#colours) |
+| Nothing set, and writing a value out | `default:` `or:` `json` `raw` `yaml` | [When there is no value](Placeholder-Reference#when-there-is-no-value) |
+| Yes or no | `bool` `if:` `unless:` `exists` `contains:` | [Yes or no](Placeholder-Reference#yes-or-no) |
+| Home Assistant | `friendly_name` `area` `device` `attr:` `floor` `area_id` `device_id` `domain` `object_id` `labels` `icon` `manufacturer` `model` `area_icon` `floor_icon` `device_class` `translate` `state` `last_changed` `last_updated` | [Asking Home Assistant](Placeholder-Reference#asking-home-assistant) |
 | Whole blocks | `with:` `repeat:` | [List entries](Placeholder-Reference#list-entries) |
+| Names every build is given | `__template_name__` `__parent_template_name__` `__root_template_name__` `__template_path__` `__alerts__` | [Names every build is given](Placeholder-Reference#names-every-build-is-given) |
 | Text or a real value | — | [What comes out](Placeholder-Reference#what-comes-out-text-or-a-real-value) |
 | Which value wins when several places set a name | — | [Which value wins](Placeholder-Reference#which-value-wins) |
 | Passes, depth and copy limits | — | [Limits](Placeholder-Reference#limits) |

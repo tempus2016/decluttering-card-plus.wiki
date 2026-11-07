@@ -13,9 +13,11 @@ Every example on this page has been run through the card. Where a result is quot
 
 **On this page:** [How a placeholder is written](#how-a-placeholder-is-written) ·
 [Text](#text) · [Text with an argument](#text-with-an-argument) · [Lists](#lists) ·
-[Sums](#sums) · [When there is no value](#when-there-is-no-value) ·
+[Sums](#sums) · [In the viewer's language](#in-the-viewers-language) · [Times](#times) ·
+[Colours](#colours) · [When there is no value](#when-there-is-no-value) ·
 [Yes or no](#yes-or-no) · [Asking Home Assistant](#asking-home-assistant) ·
-[List entries](#list-entries) · [What comes out: text or a real value](#what-comes-out-text-or-a-real-value) ·
+[List entries](#list-entries) · [Names every build is given](#names-every-build-is-given) ·
+[What comes out: text or a real value](#what-comes-out-text-or-a-real-value) ·
 [Which value wins](#which-value-wins) · [Limits](#limits)
 
 ---
@@ -106,10 +108,11 @@ More: [Asking for a variable in a different shape](Variables#asking-for-a-variab
 | `suffix:text` | `text` after; an empty value stays empty | `'[[n\|suffix: sensors]]'` with `n: 3` | `3 sensors` |
 | `max:n` | At most `n` characters, the last of them replaced by `…`. Anything that is not a positive number leaves the value alone | `'[[name\|max:10]]'` with `name: Kitchen temperature` | `Kitchen t…` |
 | `map:a=x,b=y` | Looks the value up in the pairs. `*=z` catches anything not named, wherever it is written. Matching is exact and case-sensitive. No match and no `*`: the placeholder is left | `'[[level\|map:low=green,high=red,*=grey]]'` with `level: high` | `red` |
+| `switch:a=x,b=y,default=z` *(v2.9.0+)* | `map:` with the catch-all spelled `default=` (`*=` works too). No arm matching and no `default=`: the value is missing, so a `default:` or `or:` after it stands in | `'[[door\|state\|switch:on=Open,off=Shut,default=Unknown]]'` with the door `on` | `Open` |
 | `find:text` *(v2.0.0+)* | Where `text` first appears, counting from 0, or `-1`. A real number | `'[[id\|find:car]]'` with `id: camera_1_car` | `9` |
 
-In `map:`, each pair splits at its first `=`, so a result may contain `=` but a value to
-match may not, and neither may contain a comma. `=none` matches an empty value:
+In `map:` and `switch:`, each pair splits at its first `=`, so a result may contain `=` but
+a value to match may not, and neither may contain a comma. `=none` matches an empty value:
 `map:=none,*=some`.
 
 An argument can hold a placeholder, which is filled in first *(v2.5.0+)*:
@@ -117,7 +120,8 @@ An argument can hold a placeholder, which is filled in first *(v2.5.0+)*:
 `hallway_motion`. Before v2.5.0 the argument stopped at the inner `]`.
 
 More: [Transforms that take an argument](Variables#transforms-that-take-an-argument-v140),
-[`find:`](Variables#turned-round-and-three-more-questions-exists-contains-and-find-v200).
+[`find:`](Variables#turned-round-and-three-more-questions-exists-contains-and-find-v200),
+[`switch:`](Variables#unless-and-switch-v290).
 
 ---
 
@@ -175,6 +179,82 @@ More: [Sums](Variables#sums-add-sub-mul-div-mod-round-and-pad-v200).
 
 ---
 
+## In the viewer's language
+
+*(v2.9.0+)*
+
+Both follow the language and the number format set in the viewer's Home Assistant profile.
+The value has to be a number, or text that is one; anything else is left as it was, with a
+warning in the console. Both give text.
+
+| Step | What it does | Example | Result |
+| --- | --- | --- | --- |
+| `plural:one,other` | The first word for one, the second for any other number, `0` included. Languages with more forms list more words, in the order `one`, `two`, `few`, `many`, `other`, keeping the ones the language has; a number past the last word takes the last | `'[[n\|plural:light,lights]]'` with `n: 3` | `lights` |
+| `format_number` | The number with the viewer's separators | `'[[e\|format_number]]'` with `e: 12345.678` | `12,345.678` in English |
+| `format_number:n` | The same, to `n` decimal places | `'[[e\|format_number:1]]'` with `e: 12345.678` | `12,345.7` |
+| `format_number:currency=XXX` | As money, in the currency named by its three-letter code | `'[[p\|format_number:currency=GBP]]'` with `p: 0.28` | `£0.28` |
+
+`[[lights|count|plural:light,lights]]` counts a list and picks the word in one go. A
+`plural:` with fewer than two words, or a `format_number:` with an argument it cannot use,
+leaves the value as it was.
+
+More: [Counting and numbers in the viewer's language](Variables#counting-and-numbers-in-the-viewers-language-plural-and-format_number-v290).
+
+---
+
+## Times
+
+*(v2.9.0+)*
+
+These read a time: an ISO date such as `2026-11-07T16:17:14+00:00` (or just `2026-11-07`),
+or a number of seconds or milliseconds since 1970. Anything else is left as it was, with a
+warning in the console.
+
+| Step | What it does | Example, for `2026-11-07T16:17:14+00:00` read at about 06:20 that day | Result |
+| --- | --- | --- | --- |
+| `relative` | How long ago or until, in the viewer's language | `'[[t\|relative]]'` | `in 10 hours` |
+| `format:pattern` | The time written to a pattern, in the browser's time zone | `'[[t\|format:dddd D MMMM, HH:mm]]'` | `Saturday 7 November, 16:17` |
+| `age` | How long ago, in seconds. A real number; negative for a time still to come | `'[[t\|age]]'` | a number of seconds, below zero here |
+| `age:unit` | The same in `minutes`, `hours`, `days` or `weeks` | `'[[t\|age:hours\|round:1]]'` | `-9.9` |
+
+Pattern letters: `YYYY` `YY` `MMMM` `MMM` `MM` `M` `DD` `D` `dddd` `ddd` `HH` `H` `hh` `h`
+`mm` `m` `ss` `s`, and `A` or `a` for AM or am. Anything else is written as it is, but the
+letters are read wherever they appear, so keep words outside the step. A `format:` with no
+pattern, or an `age:` with a unit it does not know, leaves the value as it was.
+
+The words are worked out when the card is built and do not tick by themselves. They move
+when the card builds again, which a card with `rebuild_on` does whenever a listed state
+changes. A card using `relative` or `age` with nothing in `rebuild_on` gets a note in the
+console.
+
+More: [Times](Variables#times-relative-format-and-age-v290).
+
+---
+
+## Colours
+
+*(v2.9.0+)*
+
+These read a hex colour (`#1565c0`, `#fff`, with or without alpha), `rgb()` or `rgba()`, or a
+CSS colour name, and give hex back, except `alpha:`, which gives `rgba()`. A theme variable
+such as `var(--primary-color)` passes through unchanged, because it has no value until the
+page is drawn; anything else that is not a colour is left as it was. The console says why
+in both cases.
+
+| Step | What it does | Example, with `c: '#1565c0'` | Result |
+| --- | --- | --- | --- |
+| `lighten:n` | `n` percent of the way to white | `'[[c\|lighten:20]]'` | `#4484cd` |
+| `darken:n` | `n` percent of the way to black | `'[[c\|darken:20]]'` | `#11519a` |
+| `alpha:n` | The colour see-through, `n` from 0 to 1 | `'[[c\|alpha:0.12]]'` | `rgba(21,101,192,0.12)` |
+| `mix:other,n` | `n` percent of the way to another colour; `mix:other` is half way | `'[[c\|mix:#ff9800,50]]'` | `#8a7f60` |
+| `contrast` | `#ffffff` or `#000000`, whichever reads better on the colour | `'[[c\|contrast]]'` | `#ffffff` |
+
+They chain: `[[c|lighten:40|contrast]]` is `#000000`, the text colour for the lighter shade.
+
+More: [Colours worked out from one](Variables#colours-worked-out-from-one-lighten-darken-alpha-mix-and-contrast-v290).
+
+---
+
 ## When there is no value
 
 A value counts as missing when it is not set, is `null`, or is empty text. `0` and `false`
@@ -188,6 +268,8 @@ are values. With `?`, an empty mapping `{}` is missing too *(v2.6.0+)*, so `[[si
 | `or:[[other]]` *(v2.8.0+)* | The same as `or:other`. With steps inside, `or:[[other\|upper]]`, it stands in with what that chain gives | `'[[name\|or:[[label\|upper]]]]'` with `label: Hall` | `HALL` |
 | `[[name?]]` *(v1.1.0+)* | The key is removed when the value is missing (see the list below) | `icon: '[[icon?]]'` with nothing set | no `icon` key |
 | `json` *(v1.2.0+)* | The value written as JSON text: a mapping or list kept whole, a string quoted. Only as the first step | `'[[tap\|json]]'` with `tap: {action: toggle}` | `{"action":"toggle"}` |
+| `yaml` *(v2.9.0+)* | The value written as YAML text, a mapping or list as its lines. Placeholders inside it are filled in first. Only as the first step | `'[[tap\|yaml]]'` with `tap: {action: toggle}` | `action: toggle` |
+| `raw` *(v2.9.0+)* | The value as it was set, before its own placeholders were filled in, and never filled in later. A mapping or list is its JSON. Only as the first step | `'[[camera\|raw]]'` with `camera: camera.[[cam_name]]` | `camera.[[cam_name]]` |
 
 What `?` removes *(v1.1.0+; emptied blocks v1.12.0+)*:
 
@@ -210,9 +292,14 @@ Things worth knowing:
 - A mapping or list that is set passes through `default:` and `or:` untouched *(v2.4.0+)*,
   the same as `[[name]]` on its own.
 
+`json`, `yaml` and `raw` anywhere but first leave the placeholder as written, and the console
+says why. Steps after them work on the text they give. `raw` is not `[[!name]]`: the `!`
+writes the placeholder itself and never reads the value.
+
 More: [Standing in for what nothing set](Variables#standing-in-for-what-nothing-set-default-v120),
 [A variable the template can do without](Variables#a-variable-the-template-can-do-without-v110),
-[Putting a mapping in on purpose](Variables#putting-a-mapping-in-on-purpose-v120).
+[Putting a mapping in on purpose](Variables#putting-a-mapping-in-on-purpose-v120),
+[`raw` and `yaml`](Variables#as-written-or-as-yaml-raw-and-yaml-v290).
 
 ---
 
@@ -225,6 +312,8 @@ More: [Standing in for what nothing set](Variables#standing-in-for-what-nothing-
 | `if:other=text` *(v1.12.0+)* | Keeps the value only while `other` is exactly `text` | `'[[colour\|if:mode=night\|default:amber]]'` with `mode: day` | `amber` |
 | `if:!other` *(v2.0.0+)* | Keeps the value only while `other` is a no, or not set | `'[[note\|if:!compact?]]'` with `compact: true` | the key is gone |
 | `if:other!=text` *(v2.0.0+)* | Keeps the value only while `other` is anything but `text`, not set included | `'[[colour\|if:mode!=off]]'` with `colour: teal`, `mode: auto` | `teal` |
+| `unless:other` *(v2.9.0+)* | `if:` turned round: keeps the value only while `other` is a no, or not set. `unless:!other` is `if:other` | `'[[label\|unless:compact]]'` with `label: Kitchen`, `compact: true` | missing, so left as written |
+| `unless:other=text` *(v2.9.0+)* | Keeps the value only while `other` is anything but `text`. `unless:other!=text` is `if:other=text` | `'[[label\|unless:mode=away\|default:gone]]'` with `mode: away` | `gone` |
 | `exists` *(v2.0.0+)* | `true` when Home Assistant knows this entity id, as a state or in the entity registry. Not set or empty is `false` | `'[[sensor\|exists]]'` with `sensor: binary_sensor.hall_motion` | `true` |
 | `if_exists` *(v2.5.0+)* | Keeps the entity id only while Home Assistant knows it, as `exists` reads it; otherwise it counts as missing | `- '[[sensor\|if_exists?]]'` with `sensor: binary_sensor.attic_motion`, which does not exist | the list item is gone |
 | `integration_exists` *(v2.8.0+)* | `true` when the integration the value names is loaded in Home Assistant (`hass.config.components`). An integration Home Assistant lists only by platform, as `sensor.frigate`, counts too | `'[[needs\|integration_exists]]'` with `needs: frigate` | `true` once Frigate is set up |
@@ -235,10 +324,10 @@ More: [Standing in for what nothing set](Variables#standing-in-for-what-nothing-
 | `if_icon_exists` *(v2.8.0+)* | Keeps the icon only while its set is there; otherwise it counts as missing | `icon: '[[icon\|if_icon_exists\|default:mdi:help]]'` | the icon, or `mdi:help` |
 | `contains:text` *(v2.0.0+)* | On text, `true` when `text` is in it. On a list, `true` when an item is exactly `text`. On a mapping, `true` when it has that key *(v2.4.0+)*. Not set is `false` | `'[[name\|contains:door]]'` with `name: Outdoor Lights` | `true` |
 
-An `if:` that does not hold, or an `if_exists`, `if_integration_exists`, `if_card_exists` or
+An `if:` or `unless:` that does not hold, or an `if_exists`, `if_integration_exists`, `if_card_exists` or
 `if_icon_exists` that finds nothing, makes the value missing,
-so pair it with `?` to drop the key, or `default:` to use something else. Every `if:` in a chain has to hold, wherever it is
-written. The variable `if:` reads may be dotted (`if:room.on`); the text after `=` is
+so pair it with `?` to drop the key, or `default:` to use something else. Every `if:` and `unless:` in a chain has to hold,
+wherever it is written. The variable `if:` reads may be dotted (`if:room.on`); the text after `=` is
 compared as text, so `if:count=3` matches the number `3`.
 
 An icon set that loads after the card has built is noticed at Home Assistant's next update,
@@ -251,6 +340,7 @@ into anything: `[[compact|bool|map:true=Compact,false=Full]]`.
 
 More: [Switching an option on and off](Variables#switching-an-option-on-and-off-bool-v1120),
 [Keeping a value only while another variable says so](Variables#keeping-a-value-only-while-another-variable-says-so-if-v1120),
+[`unless:`](Variables#unless-and-switch-v290),
 [`exists`, `contains:` and `find:`](Variables#turned-round-and-three-more-questions-exists-contains-and-find-v200).
 
 ---
@@ -269,7 +359,7 @@ An entity's area is its own, or its device's when it has none.
 | `friendly_name` *(v1.1.0+)* | The entity's name | `'[[entity\|friendly_name]]'` | `Kitchen Ceiling` |
 | `area` *(v1.1.0+)* | The name of its area | `'[[entity\|area]]'` | `Kitchen` |
 | `device` *(v1.1.0+)* | The name of its device | `'[[entity\|device]]'` | `Ceiling Light` |
-| `attr:name` *(v1.1.0+)* | One of its attributes. A list attribute comes out as `a, b`, a mapping as its JSON *(v2.4.0+)*. `access_token` and `entity_picture` are never given out, nor anything carrying a `token=` | `'[[entity\|attr:brightness]]'` | `"200"` |
+| `attr:name` *(v1.1.0+)* | One of its attributes, **only** for an entity listed in the card's `rebuild_on` *(v2.9.0+)*, like `state`. A list attribute comes out as `a, b`, a mapping as its JSON *(v2.4.0+)*. `access_token` and `entity_picture` are never given out, nor anything carrying a `token=` | `'[[entity\|attr:brightness]]'` with `rebuild_on: light.kitchen_ceiling` | `"200"` |
 | `floor` *(v1.2.0+)* | The name of its area's floor | `'[[entity\|floor]]'` | `Ground Floor` |
 | `area_id` *(v1.2.0+)* | Its area's id | `'[[entity\|area_id]]'` | `kitchen` |
 | `device_id` *(v1.2.0+)* | Its device's id | `'[[entity\|device_id]]'` | `3f9c…` |
@@ -284,17 +374,26 @@ An entity's area is its own, or its device's when it has none.
 | `floor_icon` *(v2.0.0+)* | Its floor's icon; empty text when the floor has none | `'[[entity\|floor_icon]]'` | `mdi:home-floor-0` |
 | `translate` *(v2.0.0+)* | Home Assistant's own word in the dashboard's language: an integration's name for a word without a dot, a translation key for one with. Never left: anything untranslated comes back as written | `'[[entity\|domain\|translate]]'` | `Light` |
 | `state` *(v2.0.0+)* | Its state, **only** for an entity listed in the card's [`rebuild_on`](Variables#following-an-entitys-state-rebuild_on-v200); anything else is left, and `default:` does not cover that | `'[[mode\|state]]'` with `rebuild_on: input_select.mode` | `Away` |
+| `last_changed` *(v2.9.0+)* | When its state last changed, as an ISO time, **only** for an entity in `rebuild_on`. Made for the [time steps](#times) | `'[[sun.sun\|last_changed\|relative]]'` with `rebuild_on: sun.sun` | `11 hours ago` |
+| `last_updated` *(v2.9.0+)* | When its state or one of its attributes last changed, likewise | `'[[sun.sun\|last_updated\|format:YYYY-MM-DD]]'` with `rebuild_on: sun.sun` | `2026-11-07` |
 
 `domain`, `object_id` and the steps after them chain like any others:
 `[[entity|object_id|replace:_: |title]]` gives `Kitchen Ceiling` without asking Home
 Assistant for a name. An entity listed in `rebuild_on` can be named directly:
 `[[input_select.mode|state]]`.
 
+`state`, `attr:`, `last_changed` and `last_updated` all read the entity's live state, so all
+four answer only for an entity the card lists in `rebuild_on`. For any other they keep their
+brackets and the console says so. A card whose template reads `attr:` builds again when an
+attribute of a listed entity changes too, not only its state *(v2.9.0+)*. Before v2.9.0
+`attr:` read any entity, once.
+
 `translate` on a whole entity id treats it as a translation key and gives it back
 unchanged, so it goes after `domain`: `[[entity|domain|translate]]`.
 
 More: [Asking Home Assistant for a value](Variables#asking-home-assistant-for-a-value-v110),
-[Following an entity's state](Variables#following-an-entitys-state-rebuild_on-v200).
+[Following an entity's state](Variables#following-an-entitys-state-rebuild_on-v200),
+[Attributes follow the same rule](Variables#attributes-follow-the-same-rule-v290).
 
 ---
 
@@ -329,6 +428,26 @@ More: [List Entries](List-Entries).
 
 ---
 
+## Names every build is given
+
+*(v2.9.0+)*
+
+Every build is given these, without any card setting them. A variable of the same name that
+a card or template sets wins, except over `__alerts__`.
+
+| Name | Holds | Example | Result |
+| --- | --- | --- | --- |
+| `__template_name__` | The template being built: the one the card names, whatever it extends | `'[[__template_name__]]'` in `room_line` | `room_line` |
+| `__parent_template_name__` | The template whose card holds this template card; empty at the top | `'[[__parent_template_name__]]'` in `room_line`, used inside `room_panel` | `room_panel` |
+| `__root_template_name__` | The outermost template; this one at the top | as above | `room_panel` |
+| `__template_path__` | A real list, from the outermost template down to this one | `'[[__template_path__\|join: > ]]'` as above | `room_panel > room_line` |
+| `__alerts__` | The template's failed [checks](Checks-and-Strict#showing-what-failed-__alerts__-v290): `all` with `count`, `highest_level` and `items`, then `info`, `warn` and `error`, each with `count` and `items` | `'[[__alerts__.error.count]]'` | `1` |
+
+More: [Which template is building](Variables#which-template-is-building-__template_name__-and-its-family-v290),
+[Checks and Strict](Checks-and-Strict).
+
+---
+
 ## What comes out: text or a real value
 
 A placeholder that **is** the whole value keeps its type; one inside longer text is always
@@ -349,7 +468,7 @@ one of these:
 | Ends in | Gives |
 | --- | --- |
 | `bool`, `exists`, `contains:` | a real `true` or `false` |
-| `add` `sub` `mul` `div` `mod` `round` `count` `find:` | a real number |
+| `add` `sub` `mul` `div` `mod` `round` `count` `find:` `age` | a real number |
 | `split`, and text steps after it | a real list |
 | `with:`, `repeat:` | the filled block |
 | only `if:` steps | the value untouched, mapping or list included |
@@ -358,7 +477,8 @@ one of these:
 or `split`: `[[t|round|default:0]]` is still a number when `t` is set. After `bool`,
 `exists` or `contains:`, though, a `default:` or `or:` turns the answer into the text
 `"true"` or `"false"`. Leave them off when an option needs a real boolean; `bool` already
-answers for an unset value. `pad`, `first`, `last`, `json` and everything that asks Home
+answers for an unset value. `pad`, `first`, `last`, `json`, `yaml`, `raw`, `relative`,
+`format:`, `plural:`, `format_number`, the colour steps and everything that asks Home
 Assistant give text. So does a value passed through `default:` or `or:` alone.
 
 More: [Value types](Variables#value-types).
