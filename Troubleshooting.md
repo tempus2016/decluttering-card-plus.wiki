@@ -66,6 +66,41 @@ Causes, in order of likelihood:
 
 ---
 
+## An `attr:` placeholder shows its brackets after updating (v2.9.0+)
+
+![A card with the sunset line filled in, and the sunrise and sun lines still in brackets: [[sun.sun|attr:next_rising|format:h:mm a]] and the rest](images/v290-attr-unlisted.png)
+
+*Only `sensor.sun_next_setting` is in this card's `rebuild_on`, so everything reading
+`sun.sun` keeps its brackets.*
+
+From v2.9.0, `|attr:` reads an attribute only of an entity the card lists in `rebuild_on:`,
+the way `|state` always has, and the card builds again when that attribute changes. A
+template that used `attr:` on any entity before shows the brackets instead, and the console
+says:
+
+> decluttering-card-plus: [[sun.sun|attr:next_rising|format:h:mm a]] asks for the state, or
+> an attribute, of an entity this card does not list in rebuild_on:, so it is rendered as
+> written. List the entity in rebuild_on: on the card, and the card builds again whenever
+> its state changes.
+
+Add the entity to the card, one line, or to the list if it already has one:
+
+```yaml
+rebuild_on:
+  - sensor.sun_next_setting
+  - sun.sun
+```
+
+In the card editor the field is *Rebuild when these change*, under Advanced. When the
+placeholder names the entity itself, as `[[sun.sun|attr:next_rising]]` does, the editor
+points at the field; when a variable holds the entity id, only the console says so. The same
+goes for the two new steps `|last_changed` and `|last_updated`. A `default:` after the step
+does not cover the brackets up, on purpose: an attribute read once and never again would be
+wrong without anyone noticing. See
+[Attributes follow the same rule](Variables#attributes-follow-the-same-rule-v290).
+
+---
+
 ## "The template … doesn't exist"
 
 The name could not be found on this dashboard.
@@ -540,6 +575,19 @@ Each `with:` and `repeat:` fill gets a section of its own *(v2.3.2+)*, under the
 belongs to: the item template's values as they ended up, and its own placeholders, with fills
 inside fills nested below. `debug: console` logs the same.
 
+#### Failed checks (v2.9.0+)
+
+![The debug report opened under a tile saying Entity not found, with Failed checks at the top listing the error There is no sensor.bathroom_temperature in Home Assistant, check "No sensor" on "room_temperature"](images/v290-check-report.png)
+
+A template with [`checks:`](Checks-and-Strict) lists the ones that failed for this card
+under **Failed checks**, at the top of the report and above the warnings, each with its
+level, its message, and which check on which template said it. Failed `info` checks are not
+listed; they are only notes in the console.
+
+A failed `error` check opens the report under the card by itself, without `debug: report`,
+unless the template has an [`alert:`](Checks-and-Strict#a-card-of-its-own-while-something-is-wrong-alert-v290)
+to show instead. Fix what the check names and the report goes again with it.
+
 #### What each variable worked out to (v2.7.0+)
 
 ![The variables table in a debug report, with the columns worked out to and how: fr_low_id written as [[fr_name]]_sub works out to frontporch_sub, through [[fr_name]] and [[fr_camera|object_id]]](images/v270-report-worked.png)
@@ -611,6 +659,12 @@ again before you share a report with anyone.
 
 ## Making the warnings stop a card instead (v1.2.0+)
 
+From v2.9.0 `strict:` takes errors and warnings one at a time, each to be ignored, reported
+or, for errors, refused, and it can be set for a whole dashboard, view or section. That is
+all on [Checks and Strict](Checks-and-Strict#strict-one-level-at-a-time-v290). This section
+is about the refusal itself.
+
+
 Nothing here normally stops a card rendering — a template can be edited after the cards
 that use it, so a card that looks wrong now may be right in a moment. If you are building a
 template for other people, you may want the opposite:
@@ -633,9 +687,31 @@ one a value on the card or a default in the template, or set an
 [`on_error:`](Configuration-Reference#customdecluttering-card-plus) to show something else
 in its place.
 
-`strict` only checks a single card. On a card with `for_each` or `for_each_from` it does
-nothing, and placeholders in `style:` are never checked, so a repeat with a missing value
-still renders its brackets. Use `debug: console` to find those.
+Unset variables are only refused on a single card. On a card with `for_each` or
+`for_each_from` they are not, and placeholders in `style:` are never checked, so a repeat
+with a missing value still renders its brackets. Use `debug: console` to find those.
+
+*(v2.9.0+)* A failed `error` [check](Checks-and-Strict) refuses a card under `strict: true`
+too, a repeat included: one copy failing one refuses the whole card. Before v2.9.0 `strict`
+did nothing at all on a repeat.
+
+## "A check stopped this card being built" (v2.9.0+)
+
+![The error card: Could not build room_temperature. A check stopped this card being built: There is no sensor.bathroom_temperature in Home Assistant.](images/v290-check-error-card.png)
+
+The template has [`checks:`](Checks-and-Strict#checks-checks-v290), and one at `level: error`
+failed with the values this card gave. The rest of the line is the check's own message,
+which should say what to change, so start there. It turns up in one of two ways:
+
+- **As the error card above**, when the card or the dashboard has `strict:` failing on
+  errors, `strict: true` included. Take the strict setting off and the card builds anyway,
+  with the debug report under it.
+- **As a plain red line** with no buttons, when the check itself says
+  `continue_rendering: false`. The template's author wants it stopped whatever the card's
+  settings, so only fixing the values helps, or an `on_error:` to show something else.
+
+Either way, an [`on_error:`](Configuration-Reference#customdecluttering-card-plus) on the
+card shows that instead, `on_error: hide` included.
 
 ## "The template … is being repeated N times on one card" (v1.2.0+)
 
