@@ -71,6 +71,18 @@ you can use it.
 | Get back a template a save deleted or replaced *(v2.1.0+)* | [Visual Editors](Visual-Editors#getting-back-a-deleted-or-replaced-template-v210) |
 | Everything in your own language — Dutch, English, French, German, Portuguese and Spanish so far *(v1.2.0+)* | [Translations](Translations) |
 | A row or a button per item inside one card's own list, from a block written once *(v2.3.0+)* | [List Entries](List-Entries) |
+| Checks a template makes on the values it is given, a card of its own while one fails, and `strict:` set per level or for a whole dashboard *(v2.9.0+)* | [Checks and Strict](Checks-and-Strict) |
+| Times as words, counts and numbers in the viewer's language, colours worked out from one, `unless:`, `switch:`, `raw` and `yaml` *(v2.9.0+)* | [Variables](Variables) |
+| A whole dashboard written once as a template *(v2.9.0+)*, and a section from a template through the section strategy *(v2.9.0+)* | [Page Templates](Page-Templates) · [Repeating Sections and Badges](Repeating-Sections) |
+| A template that leaves a place the card fills with its own cards *(v2.9.0+)* | [Slots](Slots) |
+| Rows and picture elements that repeat in place, and a template that decides which copies are worth building *(v2.9.0+)* | [Repeating a Template](Repeating-a-Template) · [Visibility](Visibility) |
+| Different values while a card or the screen is narrow *(v2.9.0+)* | [Visibility](Visibility#different-values-on-a-phone-variables_mobile-v290) |
+| Presets from a template's examples, versions and what changed, and JSON schemas for YAML editors *(v2.9.0+)* | [Defining Templates](Defining-Templates) |
+| A card that cannot be built names the line that failed and offers the fix *(v2.9.0+)* | [Cards](Cards#when-a-card-cannot-be-built-the-error-card-v290) |
+| Every card with a missing template, an unset variable or a deprecated template, on the dashboard itself *(v2.9.0+)* | [Health Card and Badge](Health) |
+| The debug report as a tree you can search, with warnings first and a box to try a placeholder in *(v2.9.0+)* | [Reading the Debug Report](Debug-Report) |
+| A preview in light and dark at phone and tablet width, a pause for previews that are costly to build, an extends family tree, Compare with, a template gallery, and a converter from button-card and auto-entities *(v2.9.0+)* | [Visual Editors](Visual-Editors) · [Sharing a Template](Sharing-a-Template) |
+| Check YAML dashboards from a shell or on every push *(v2.9.0+)* | [Command-Line Lint](Command-Line-Lint) |
 | Every key, every placeholder step and every repeat option, each with an example | [Configuration Reference](Configuration-Reference) · [Placeholder Reference](Placeholder-Reference) · [Repeat Reference](Repeat-Reference) |
 | Worked, copy-paste examples | [Recipes](Recipes) |
 

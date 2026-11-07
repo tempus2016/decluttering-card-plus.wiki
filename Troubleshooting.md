@@ -657,6 +657,12 @@ Nothing is taken out, and the report says so at the top, in the panel and in the
 so a copy cannot be mistaken for a safe one later. Keep it to yourself, and take the line out
 again before you share a report with anyone.
 
+*(v2.9.0+)* The panel lists every warning first, shows the report as a tree you can search, has
+a Try a placeholder box and a Copy as GitHub issue button: see
+[Reading the Debug Report](Debug-Report). A card that cannot be built shows an error card
+naming the line that failed: see [Cards](Cards#when-a-card-cannot-be-built-the-error-card-v290).
+The [health card](Health) lists every such card on the dashboard.
+
 ## Making the warnings stop a card instead (v1.2.0+)
 
 From v2.9.0 `strict:` takes errors and warnings one at a time, each to be ignored, reported

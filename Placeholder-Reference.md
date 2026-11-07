@@ -411,6 +411,7 @@ placeholder, apart from `|flat` after a `repeat:` *(v2.4.0+)*. The block is an i
 | `repeat:var` | The block once per item of a list, or once per thing a [registry source](Repeat-Reference#sources) finds, spliced into the list it sits in | `- '[[row\|repeat:lights]]'` with `lights: [{entity: light.a}, {entity: light.b}]` | `- {entity: light.a, …}` and `- {entity: light.b, …}` |
 | `with` *(v2.5.0+)* | The same as `with:` with nothing after the colon: the block filled in from the values the card already has, item template defaults included | `- '[[row\|with]]'` with `entity: light.kitchen` on the card | `- {entity: light.kitchen, …}` |
 | `repeat` *(v2.5.0+)* | An item template repeated over its own `for_each` list or `for_each_from` source | `- '[[every_light\|repeat]]'` with `every_light: {for_each_from: {domain: light}, item: …}` | one entry per light |
+| `slot` *(v2.9.0+)* | The card's own card or cards from its `slots:`, put in place; a list splices in, and `slot?` drops out when the card gives none. See [Slots](Slots) | `- '[[body\|slot]]'` with `slots: {body: {type: markdown, content: Hi}}` | `- {type: markdown, content: Hi}` |
 | `repeat:var\|flat` *(v2.4.0+)* | The same, with each copy that is itself a list laid out in the outer list, so a repeat inside a repeat gives one flat list | `- '[[per_type\|repeat:detect_list\|flat]]'` | one entry per row of every copy |
 
 A variable holding a fill, `p: '[[probe|with:n=front_door]]'`, also offers the item

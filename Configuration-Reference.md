@@ -46,6 +46,7 @@ storage mode is edited through ⋮ → **Raw configuration editor**.
 | `decluttering_variables` *(v1.13.0+)* | list, or a mapping *(v2.3.0+)* | [Declarations](#variable-declaration) shared by every template: a template takes one up by declaring the name. The template's own keys win. See [Describing Variables](Describing-Variables#declarations-shared-by-many-templates-decluttering_variables-v1130) | `decluttering_variables: {light: {type: entity, domain: light}}` |
 | `decluttering_let` *(v2.0.0+)* | mapping, or a list | Values worked out for every card from that card's own variables. A card cannot override them. See [Variables](Variables#values-worked-out-for-a-whole-dashboard-view-or-section-decluttering_let-v200) | `decluttering_let: {room_slug: '[[room\|slug]]'}` |
 | `strategy` *(v2.0.0+)* | mapping | With `type: custom:decluttering-card-plus`, generates the whole dashboard. See [below](#the-dashboard-strategy-v200) | `strategy: {type: custom:decluttering-card-plus, views: [...]}` |
+| `decluttering_strict` *(v2.9.0+)* | `true`, `false`, or a mapping | `strict:` for every card on the dashboard, each level taken from the nearest place that sets it. See [Checks and Strict](Checks-and-Strict#for-a-whole-dashboard-view-or-section-decluttering_strict-v290) | `decluttering_strict: {warnings: notice}` |
 
 A dashboard at the URL path `decluttering-templates` *(v1.13.0+)* is a library: every other
 dashboard borrows from it without naming it, and anything else wins over it. See
@@ -85,6 +86,7 @@ views: []
 | `decluttering_defaults` *(v1.10.0+)* | a section | Values for the cards in one section. They beat the view's | `decluttering_defaults: [{colour: teal}]` |
 | `decluttering_let` *(v2.0.0+)* | a view, or a section | As the dashboard's, for one view or section. The nearer one wins | `decluttering_let: {heading: '[[room]] lights'}` |
 | `strategy` *(v1.11.0+)* | a view | With `type: custom:decluttering-card-plus`, generates the view's sections and badges. See [below](#the-view-strategy-v1110) | `strategy: {type: custom:decluttering-card-plus, sections: [...]}` |
+| `decluttering_strict` *(v2.9.0+)* | a view, or a section | As the dashboard's, for one view or section. The nearer one wins, and a card's or template's own `strict:` beats both. Also read from inside a view strategy | `decluttering_strict: {errors: report}` |
 
 ```yaml
 views:
@@ -124,6 +126,7 @@ the template*; two give *This template defines both "…" and "…"*.
 | `element` | A Picture Elements [element](Elements) | in a Picture Elements card's `elements:` | `element: {type: state-icon, entity: '[[light]]'}` |
 | `group` *(v1.14.0+)* | Several cards laid out in the section as if each were written there, or several badges in a view's badges *(v1.15.0+)*. `grid_options` beside `cards:` sizes the group *(v1.15.2+)*. A bare list of cards works too. See [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) | anywhere a card goes | `group: {cards: [{type: tile, entity: '[[light]]'}, ...]}` |
 | `item` *(v2.3.0+)* | A block filled in by `with:` and `repeat:` inside a card's own list. Not usable as a card. See [List Entries](List-Entries#item-templates-a-block-with-defaults-of-its-own) | in a list, through `[[name\|with:…]]` | `item: {entity: '[[entity]]', secondary_info: last-changed}` |
+| `dashboard` *(v2.9.0+)* | A whole dashboard: its views, and anything a dashboard has | Used from the dashboard strategy's `page:`. See [Page Templates](Page-Templates) | `dashboard: {views: [...]}` |
 
 An item template may also carry `for_each` (a list, or a placeholder that fills to one) or
 `for_each_from` (a source): what a bare `[[name|repeat]]` repeats it over *(v2.5.0+)*. See
@@ -179,6 +182,12 @@ first. Every other key below is inherited whole, and replaced whole if the child
 | `suggest_for` *(v1.13.0+)* | entity filters | Offers the template in the add-card or add-badge dialog for entities that match. Takes `entities`, `domain`, `device_class`, `integration`, `unit`, `state_class`, `area`, `floor`, `label`, `category`, `exclude`. Card and badge templates only. See [Visual Editors](Visual-Editors#offered-in-the-add-card-dialog-suggest_for-v1130) | `suggest_for: {domain: light}` |
 | `publish` *(v1.14.0+)* | `true`, or a name | Lists the template as a card of its own in the add-card dialog (or the badge dialog, for a badge template). See [Visual Editors](Visual-Editors#listed-as-a-card-of-its-own-publish-v1140) | `publish: Room light` |
 | `editor_hide` *(v2.6.0+)* | a name, or a list | Parts of the card editor to leave out: `repeat`, `extras`, `fit`, `advanced`, or one Advanced field by name. A part the card already uses still shows. See [Visual Editors](Visual-Editors#leaving-out-what-a-template-has-no-use-for-editor_hide-v260) | `editor_hide: [repeat, fit]` |
+| `checks` *(v2.9.0+)* | list, or a mapping | Conditions the card's values must pass, each with `condition`, `message`, `level` (`info`/`warn`/`error`), `fail_on`, `continue_rendering` and `name`. See [Checks and Strict](Checks-and-Strict#checks-checks-v290) | `checks: [{condition: '[[sensor\|exists]]', fail_on: false, level: error, message: No sensor}]` |
+| `alert` *(v2.9.0+)* | content of the template's kind | Built instead of the content while a `warn` or `error` check fails; reads `[[__alerts__]]`. See [Checks and Strict](Checks-and-Strict#a-card-of-its-own-while-something-is-wrong-alert-v290) | `alert: {type: markdown, content: '[[__alerts__.warn.items\|join:, ]]'}` |
+| `strict` *(v2.9.0+)* | as on a card | `strict:` for every card using the template; a card's own wins | `strict: {errors: fail}` |
+| `visibility` *(v2.9.0+)* | list of conditions | Conditions on the variables, deciding which copies are built at all. See [Visibility](Visibility#a-template-that-decides-which-copies-to-build-v290) | `visibility: [{variable: entity, exists: true}]` |
+| `version` / `changes` *(v2.9.0+)* | number or text / mapping | Which version the template is, and what changed in each; the health panel reads them. See [Defining Templates](Defining-Templates#saying-which-version-a-template-is-version-and-changes-v290) | `version: 3` |
+| `examples` entries as `{name:, values:}` *(v2.9.0+)* | list | Named examples, offered as presets in the card editor. See [Defining Templates](Defining-Templates#examples-as-presets-v290) | `examples: [{name: Kitchen, values: [{area: kitchen}]}]` |
 
 ```yaml
 decluttering_templates:
@@ -277,6 +286,8 @@ card's `entities:`, and in a Picture Elements card's `elements:`. See
 | `template_by_domain` *(v2.0.0+)* | mapping | A template per entity domain, plus `default:`, chosen by the domain of the `entity` variable (the card's, or each copy's). See [Using Templates](Using-Templates#a-template-per-domain-template_by_domain-v200) | `template_by_domain: {light: light_tile, default: plain_tile}` |
 | `inherit_variables` *(v1.13.0+)* | `true` | On a card inside a template's content: take every variable of the card around it, its own winning. See [Defining Templates](Defining-Templates#templates-inside-templates-inherit_variables-v1130) | `inherit_variables: true` |
 | `rebuild_on` *(v2.0.0+)* | entity id, or a list | Build the card again when one of these entities' state changes, and let `\|state` read them. See [Variables](Variables#following-an-entitys-state-rebuild_on-v200) | `rebuild_on: input_select.house_mode` |
+| `slots` *(v2.9.0+)* | mapping | Cards of the card's own, put where the template wrote `[[name\|slot]]`. See [Slots](Slots) | `slots: {body: {type: markdown, content: Hi}}` |
+| `variables_mobile` / `mobile_below` *(v2.9.0+)* | list or mapping / number | Values laid over `variables` while the screen is a phone's, or while the card is narrower than `mobile_below` pixels. See [Visibility](Visibility#different-values-on-a-phone-variables_mobile-v290) | `variables_mobile: [{columns: 1}]` |
 
 ### Changing what it builds
 
@@ -313,7 +324,7 @@ The keys that make one card build many copies. Every key, with examples, is on
 | `debug` *(v1.2.0+)* | `true`, `yaml`, `console` or `report` | `true` shows what the card builds, as JSON, instead of the card; `yaml` *(v1.13.0+)* does the same as YAML; `console` *(v1.13.0+)* leaves the card alone and logs how it was built; `report` *(v2.0.0+)* logs and adds a panel to copy. See [Troubleshooting](Troubleshooting#working-out-what-a-card-actually-built-v120) | `debug: console` |
 | `name` *(v1.14.0+)* | text | Labels this card in debug output and dashboard health, over the template's `name` | `name: '[[room]] tile'` |
 | `redact` *(v2.1.0+)* | `false` | Leaves passwords, tokens and addresses in a `debug: report`. Defaults to `true` | `redact: false` |
-| `strict` *(v1.2.0+)* | `true` | A placeholder nothing fills makes the card an error instead of showing the brackets. Single cards only; not for repeats or `style` | `strict: true` |
+| `strict` *(v1.2.0+)* | `true`, `false`, or `{errors: ignore\|report\|fail, warnings: ignore\|notice\|report}` *(v2.9.0+)* | `true` refuses a card with a placeholder nothing fills; levels set errors and warnings separately. Unset variables are checked on single cards only; a failed `error` check refuses a repeat too. See [Checks and Strict](Checks-and-Strict#strict-one-level-at-a-time-v290) | `strict: {errors: fail, warnings: notice}` |
 
 ```yaml
 type: custom:decluttering-card-plus
@@ -406,6 +417,10 @@ views:
                 template: room_lights
 ```
 
+## The section strategy *(v2.9.0+)*
+
+On a section in a sections view: `strategy: {type: custom:decluttering-card-plus, template: …}`, with `variables:`, or a written-out `section:` in place of `template:`. See [Repeating Sections and Badges](Repeating-Sections).
+
 ## The dashboard strategy *(v2.0.0+)*
 
 On a dashboard, `strategy:` with `type: custom:decluttering-card-plus` writes the views,
@@ -419,6 +434,7 @@ repeating some of them. See
 | `variables` | mapping, or a list | Values for every repeated view; also fill the views written out and the other root keys *(v2.3.0+)* | `variables: {house: The Old Barn}` |
 | `decluttering_*` | | Copied to the dashboard as written: templates, defaults, `let`, declarations, borrowing | `decluttering_templates: {...}` |
 | *anything else* | | Copied to the dashboard's root, filled with `variables` *(v2.3.0+)* | `title: '[[house]]'` |
+| `page` / `decluttering_page` *(v2.9.0+)* | `{template, variables}` | Build the whole dashboard from a page template. See [Page Templates](Page-Templates) | `page: {template: house_page}` |
 
 ---
 
@@ -436,12 +452,26 @@ Classes on the element wrapping the card, for use in `style`. See
 | `child-card-hidden` | a card whose wrapped card has hidden itself (its own visibility, or a conditional) |
 | `decluttering-report` *(v2.0.0+)* | a card showing `debug: report` |
 
+A card still on its way draws a skeleton whose look a theme can set with `--decluttering-skeleton-color` and `--decluttering-skeleton-animation` *(v2.9.0+)*. See [Styling](Styling#while-a-card-is-on-its-way-v290).
+
 ```yaml
 style: |
   :host(.child-card-hidden) { display: none; }
 ```
 
 ---
+
+## `custom:decluttering-card-plus-health-card` *(v2.9.0+)*
+
+Works as a card or as a view badge. See [The Health Card and Badge](Health).
+
+| Key | Default | Description |
+| --- | --- | --- |
+| `dashboards` | `this` | `all` checks every dashboard |
+| `show` | all | `missing`, `unset`, `deprecated`, as a list or separated by commas |
+| `limit` | `5` | Entries listed |
+| `hide_when_clean` | `false` | Hide while there is nothing to look at; always shown in edit mode |
+| `title` | Template health | Heading |
 
 ## Registered card types
 
@@ -484,6 +514,7 @@ to show something else instead.
 | `These templates use each other in a loop (…)` *(v1.2.0+)* | Two or more templates containing each other |
 | `Templates are nested more than 25 deep (…)` *(v1.2.0+)* | Templates inside templates, too deep |
 | `The card this builds needs …, which is not installed or has not loaded.` *(v2.0.0+)* | A custom card the template uses is missing. Shown only with `on_error`; otherwise Home Assistant's own error shows |
+| `A check stopped this card being built: …` *(v2.9.0+)* | A failed `error` check, with `continue_rendering: false` or under `strict:` failing on errors. See [Troubleshooting](Troubleshooting#a-check-stopped-this-card-being-built-v290) |
 
 ## Console warnings
 
@@ -508,3 +539,5 @@ stops the card.
 | `\|… works on numbers` / `needs a number after the colon` | A sum on something that is not a number |
 | `… uses […], but there is no item template called … here` *(v2.6.0+)* | A `with:` or `repeat:` names an item template that does not exist. See [Troubleshooting](Troubleshooting#something-appears-on-the-card) |
 | `… is built from other values more than 8 deep, so it was used part-built` | An `if:` reads a variable built from a chain of other variables more than 8 links long |
+| `a check on template "…" failed: …` *(v2.9.0+)* | A `warn` or `error` check failed; `info` checks log as information |
+| `\|… works on a date / a colour / numbers, but was given "…"` *(v2.9.0+)* | A time, colour, `plural:` or `format_number` step was given something it cannot read, so the value is left as it was |

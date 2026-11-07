@@ -25,11 +25,16 @@
 - [Repeating a Template](Repeating-a-Template)
 - [Repeating Sections and Badges](Repeating-Sections)
 - [List Entries](List-Entries)
+- [Page Templates](Page-Templates)
+- [Slots](Slots)
 - [Sharing Between Dashboards](Sharing-Templates-Between-Dashboards)
 - [Sharing a Template](Sharing-a-Template)
 - [Visibility](Visibility)
+- [Checks and Strict](Checks-and-Strict)
 - [Styling](Styling)
 - [Visual Editors](Visual-Editors)
+- [Health Card and Badge](Health)
+- [Reading the Debug Report](Debug-Report)
 - [Translations](Translations)
 
 **Reference**
@@ -40,4 +45,5 @@
 - [Recipes](Recipes)
 - [Migrating from decluttering-card](Migrating-from-decluttering-card)
 - [Migrating from Streamline card](Migrating-from-Streamline-card)
+- [Command-Line Lint](Command-Line-Lint)
 - [Troubleshooting](Troubleshooting)
