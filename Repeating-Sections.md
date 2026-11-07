@@ -242,6 +242,123 @@ like a generated view. To change the strategy itself, edit the dashboard's raw
 configuration. If Home Assistant offers to take control of the dashboard, saying yes swaps
 the strategy for the views it last wrote, and those stop following the registry.
 
+*(v2.9.0+)* A whole dashboard can also come from one template, kept on the strategy or
+borrowed from another dashboard: see [Page Templates](Page-Templates).
+
+---
+
+## One section from a template: the section strategy (v2.9.0+)
+
+![Three sections in a sections view: Kitchen and Living Room built from one template, Bedroom written out](images/v290-section-strategy.png)
+
+The view strategy repeats sections across a whole view. Sometimes you want one section, in
+an ordinary sections view you otherwise lay out by hand, that is a template: a room's
+heading, its lights and its temperature, the same shape for every room. Give that one
+section a strategy:
+
+```yaml
+decluttering_templates:
+  room_section:
+    description: A heading, a tile per light and the temperature, for one area
+    default:
+      - area: Kitchen
+      - temperature: sensor.kitchen_temperature
+    group:
+      - type: heading
+        heading: '[[area]]'
+        icon: mdi:sofa
+      - type: custom:decluttering-card-plus
+        template: light_tile
+        for_each_from:
+          area: '[[area]]'
+          domain: light
+      - type: tile
+        entity: '[[temperature]]'
+        name: Temperature
+  light_tile:
+    card:
+      type: tile
+      entity: '[[entity]]'
+      features:
+        - type: toggle
+views:
+  - title: Rooms
+    type: sections
+    sections:
+      - strategy:
+          type: custom:decluttering-card-plus
+          template: room_section
+      - strategy:
+          type: custom:decluttering-card-plus
+          template: room_section
+          variables:
+            - area: Living Room
+            - temperature: sensor.living_room_temperature
+      - strategy:
+          type: custom:decluttering-card-plus
+          variables:
+            - area: Bedroom
+          section:
+            type: grid
+            cards:
+              - type: heading
+                heading: '[[area]]'
+              - type: custom:decluttering-card-plus
+                template: light_tile
+                for_each_from:
+                  area: '[[area]]'
+                  domain: light
+              - type: markdown
+                content: Written out here, filled in from [[area]].
+```
+
+The strategy comes in two shapes.
+
+**A template**, with `template:` and anything else a `custom:decluttering-card-plus` card
+takes beside it: `variables:`, a repeat, `on_error:`. The section holds one card built from
+that template. A [`group:`](Cards#a-set-of-cards-as-one-card-group-v1140) template is the
+natural fit, since its cards take their own places in the section's grid; a card template
+gives a section of one card.
+
+**A section written out**, under `section:`, with its placeholders filled from the
+strategy's `variables:`, the way a [repeated section](#how-an-entry-repeats) is filled from
+each item, only once. A templated card inside it is handed those values, as in the bedroom
+above. Leave out the section's `type` and it is a `grid`.
+
+Home Assistant only ever asks a section strategy for one section, so there is nothing here
+to repeat over: a section per item is the [view strategy](#how-an-entry-repeats)'s job.
+
+### Adding one from the dashboard
+
+This needs Home Assistant 2026.11 or later. In edit mode, **Create section** → **Automatic
+section** lists *Decluttering Card Plus* under *Community sections*:
+
+![The Community sections list in Home Assistant's add-section dialog, with a Decluttering Card Plus tile previewing the Kitchen section](images/v290-section-strategy-add.png)
+
+The tile is drawn with the first `group:` template the dashboard can see, its own or a
+borrowed one, or failing that the first card template. It is built with the template's
+defaults (and, for a template with
+[`suggest_for:`](Visual-Editors#offered-in-the-add-card-dialog-suggest_for-v1130),
+the first entity that matches), so a template with no defaults previews with its
+placeholders showing. Picking it opens the section's editor, which is the card editor: choose
+the template, fill in its variables and save.
+
+### Editing one
+
+In edit mode a strategy section is an *Automatic section* with a wand on its corner. Its
+pencil opens the card editor, with the same template picker, variables and preview as a
+card. One thing is missing on purpose: there is no **Replace this card with what it
+builds**, because the section is the strategy, not a card that could be swapped for its
+output.
+
+To take a section over by hand, use Home Assistant's own **⋮ → Convert to manual section**.
+A template section becomes an ordinary section holding the one templated card, which you
+can then edit, move or add cards beside like any other.
+
+A written-out section is written again when the entity, device, area or floor registry
+changes, so it follows a renamed area. A template section has nothing to write again: the
+card in it keeps itself up to date.
+
 ---
 
 ## Keeping up to date
@@ -285,6 +402,8 @@ it.
 | A heading, a background or a reflowing block per copy | A repeated section, here |
 | A badge per person, per light, per anything | A repeated badge, here. A badge template on its own cannot repeat |
 | A whole view per room, per floor, per anything | The [dashboard strategy](#a-view-per-item-the-dashboard-strategy-v200) |
+| One section, in a view you lay out by hand, built from a template *(v2.9.0+)* | The [section strategy](#one-section-from-a-template-the-section-strategy-v290) |
+| A whole dashboard written once and used on several *(v2.9.0+)* | A [page template](Page-Templates) |
 
 ---
 

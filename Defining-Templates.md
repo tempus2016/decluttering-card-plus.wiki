@@ -453,12 +453,9 @@ saved, it only changes the preview:
 
 From v2.6.0 the dropdown sits in the [example strip](Visual-Editors#the-example-strip-v260) above the editor's tabs, with a count of how many examples build cleanly and a **+** that adds the values the preview is using as a new example.
 
-The card editor offers *Start from example 1*, *2* and so on for a card that sets no
-variables yet, filling them in from that example for you to change:
-
-![The card editor for a card using climate_tile with no variables yet, offering Start from example 1 and Start from example 2](images/v200-start-from-example.png)
-
-*A card with no variables yet, offered both examples.*
+The card editor offers the examples as presets, see [below](#examples-as-presets-v290).
+Before v2.9.0 it offered *Start from example 1*, *2* and so on, and only for a card that
+set no variables yet.
 
 And [dashboard health](Visual-Editors#dashboard-health-v160) builds every example of every
 template on the dashboard and reports the ones that do not build cleanly, saying why: a
@@ -474,10 +471,163 @@ every time you open the panel.
 A template made with `extends:` does not take its parent's examples, since they were never
 checked against what the child builds.
 
+### Examples as presets (v2.9.0+)
+
+![The card editor's Preset dropdown listing Living room, Bedroom and Example 3, and below it the question asked before a preset changes a value set by hand](images/v290-presets.png)
+
+The card editor shows a template's examples in a **Preset** dropdown, for any card using
+it, not only a new one. Picking a preset writes its values into the card's variables. A
+variable the preset does not name keeps the value the card has.
+
+An example can carry a name for the dropdown. Write it as a mapping of exactly `name` and
+`values`:
+
+```yaml
+decluttering_templates:
+  climate_tile:
+    description: Temperature and humidity for one room
+    examples:
+      - name: Living room
+        values:
+          room: Living Room
+          temperature: sensor.living_room_temperature
+          humidity: sensor.living_room_humidity
+      - name: Bedroom
+        values:
+          room: Bedroom
+          temperature: sensor.bedroom_temperature
+          humidity: sensor.bedroom_humidity
+      - room: Kitchen
+        temperature: sensor.kitchen_temperature
+    card:
+      type: entities
+      title: '[[room]]'
+      entities:
+        - entity: '[[temperature]]'
+          name: Temperature
+        - entity: '[[humidity]]'
+          name: Humidity
+```
+
+An example without a name is listed as *Example 3*, by its place. Only a mapping with both
+keys and nothing else is read as a named example, so an example that sets a variable called
+`name` is still a whole example of its own.
+
+When a preset would change a value you set by hand, the editor asks first, naming the
+variables: *Apply it anyway* or *Keep my values*. The preset is not saved on the card. The
+dropdown shows a preset's name while every value it sets matches the card, and *None
+matches the values set* once you change one.
+
+## Saying which version a template is: `version:` and `changes:` (v2.9.0+)
+
+A template many cards use changes over time: a variable is renamed, one is dropped. Give
+the template a `version:` and a `changes:` note per version, and the health panel can
+explain the change to the cards still written for an older one:
+
+```yaml
+decluttering_templates:
+  room_light_tile:
+    version: 3
+    changes:
+      3: show_brightness is now brightness_mode
+      2: icon defaults to the entity's own
+    variables:
+      - name: entity
+      - name: brightness_mode
+        default: slider
+    card: ...
+```
+
+A card still passing `show_brightness` is already listed in
+[Dashboard health](Visual-Editors#dashboard-health-v160) as passing a variable the template
+never reads. With the note, the panel adds when and why: *Dropped in version 3: "show_brightness
+is now brightness_mode"*. Because the note says what the variable became, a **Rename to
+brightness_mode** button rewrites those cards in that view, carrying each card's value
+across as it was:
+
+![Dashboard health: cards passing show_brightness, dropped in version 3, with a Rename to brightness_mode button, and a note that the copy on another dashboard is version 2](images/v290-template-version.png)
+
+The panel finds a replacement in a note that says `old is now new`, `old became new`,
+`old renamed to new`, `old replaced by new`, or `old -> new`, with or without backticks round
+the names. A note that only mentions the variable is still shown, without the button. A
+version's note can be a list of lines; the newest note naming the variable is the one shown.
+
+`version:` is a number (`3`, or `'3'`). When a dashboard defines a template that it also
+borrows from another dashboard, and the copy there has a lower version, the panel says so,
+as in the second line above. That needs a version on both copies.
+
+Nothing is enforced. A card written for version 1 still builds; the version is there to
+explain, not to refuse. The [shared-templates store](Sharing-a-Template) does not read
+`version:`: it compares posts, not versions.
+
+---
+
+## Checking YAML as you type: the JSON schemas (v2.9.0+)
+
+A dashboard kept as YAML can be checked while you write it. The card publishes JSON schemas
+for its configuration on the documentation site, and any editor running the YAML language
+server, such as VS Code with Red Hat's YAML extension or the Studio Code Server add-on, uses
+them to complete keys, show what each key is for, and underline a value the card would not
+take.
+
+| Schema | Covers |
+| --- | --- |
+| `https://tempus2016.github.io/decluttering-card-plus/schema/dashboard.json` | a whole dashboard file: `decluttering_templates`, `decluttering_defaults`, `decluttering_variables`, `decluttering_let`, `decluttering_strict`, `decluttering_templates_from`, a dashboard `strategy:` with its `page:`, and the `decluttering_*` keys and strategies of views and sections |
+| `https://tempus2016.github.io/decluttering-card-plus/schema/template.json` | one template, as in a file of its own |
+| `https://tempus2016.github.io/decluttering-card-plus/schema/card.json` | a `custom:decluttering-card-plus` card, or a template card |
+
+Point the editor at one with a line at the top of the file:
+
+```yaml
+# yaml-language-server: $schema=https://tempus2016.github.io/decluttering-card-plus/schema/dashboard.json
+decluttering_templates:
+  ...
+```
+
+Or once for every dashboard file, in VS Code's `settings.json`. Home Assistant's own tags
+need declaring at the same time, or the extension underlines every `!include`:
+
+```json
+{
+  "yaml.schemas": {
+    "https://tempus2016.github.io/decluttering-card-plus/schema/dashboard.json": [
+      "ui-lovelace.yaml",
+      "dashboards/*.yaml"
+    ]
+  },
+  "yaml.customTags": [
+    "!include scalar",
+    "!include_dir_named scalar",
+    "!include_dir_merge_named scalar",
+    "!include_dir_list scalar",
+    "!include_dir_merge_list scalar",
+    "!secret scalar"
+  ]
+}
+```
+
+What it checks: the card's own keys and the shape of their values, the conditions of a
+template's [`visibility:`](Visibility#a-template-that-decides-which-copies-to-build-v290)
+(`exist: true` is underlined), and the steps in a placeholder:
+`[[entity|friendly_name]]` passes and `[[entity|frendly_name]]` is underlined, from the same
+list of steps the card's own warnings use.
+
+What it does not: a key it does not know on a card or a template is let through rather
+than underlined, so a misspelt key is not caught; the card's health panel and its console
+warnings still are. It cannot know your template names, so `template:` takes any text. A
+view, a section or a card that is not a decluttering card is not checked beyond its
+`decluttering_*` keys: a tile's own keys are Home Assistant's to check. The schemas are
+generated from the card's code at every release, so a new key is in the schema the release
+it ships in. The File editor add-on does not run a language server, so it shows none of this.
+
+---
+
 ## Rules
 
 **One content type per template.** A template used by a card must have exactly one of
-`card`, `badge`, `row`, `element` or `group`. With none of them, the card reports:
+`card`, `badge`, `row`, `element` or `group`. A template with `dashboard:` *(v2.9.0+)* is a
+[page template](Page-Templates), used by a dashboard strategy's `page:` rather than by a
+card. With none of them, the card reports:
 
 > You must define one card, badge, element, or row in the template
 

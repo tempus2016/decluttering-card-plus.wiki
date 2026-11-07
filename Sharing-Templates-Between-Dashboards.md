@@ -132,6 +132,32 @@ The item templates that [`with:` and `repeat:`](List-Entries#item-templates-a-bl
 
 A template that `extends:` one borrowed from another dashboard also keeps its parent's own defaults ahead of a dashboard default with the same name *(v2.7.0+)*.
 
+#### Page templates and versions (v2.9.0+)
+
+A [page template](Page-Templates), a whole dashboard under `dashboard:`, is borrowed like
+any other. Keep it on the library dashboard, or on one a strategy names in
+`decluttering_templates_from`, and each dashboard that uses it is a strategy of a few lines:
+
+```yaml
+strategy:
+  type: custom:decluttering-card-plus
+  decluttering_templates_from: house-templates
+  page:
+    template: house_page
+    variables:
+      house: The Granary
+```
+
+A [section strategy](Repeating-Sections#one-section-from-a-template-the-section-strategy-v290)
+reads borrowed templates too, and the add-section dialog previews with one when the
+dashboard has none of its own.
+
+When a dashboard keeps its own copy of a template it also borrows, and the borrowed copy has
+a lower [`version:`](Defining-Templates#saying-which-version-a-template-is-version-and-changes-v290),
+[Dashboard health](Visual-Editors#dashboard-health-v160) points it out: *"room_light_tile"
+on house-templates is version 2; this dashboard's is version 3.* Both copies need a
+`version:` for that.
+
 ## Rules
 
 **Your own templates win.** A dashboard's own `decluttering_templates` (and its

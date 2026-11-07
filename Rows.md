@@ -115,6 +115,28 @@ giving you Home Assistant's own row editor for the body. See
 
 ---
 
+## One entry, many rows (v2.9.0+)
+
+A row template can repeat. One entry with `for_each` or `for_each_from` becomes a row per
+item, in place, between whatever is written before and after it in the entities card:
+
+```yaml
+type: entities
+entities:
+  - sun.sun
+  - type: custom:decluttering-card-plus
+    template: light_row
+    for_each_from:
+      domain: light
+  - type: divider
+```
+
+Each row is given `index`, `count`, `first` and `last`, and the template's own
+[`visibility:`](Visibility#a-template-that-decides-which-copies-to-build-v290) can leave rows
+out. See [Repeating a Template](Repeating-a-Template#rows-and-picture-elements-repeat-too-v290).
+
+---
+
 ## Reference
 
 The keys this page uses, and the common ones beside them.
@@ -129,8 +151,9 @@ The keys this page uses, and the common ones beside them.
 | `variables:` | instance | Values to substitute, as a list (`- name: value`) or a mapping |
 | `row:` *(v1.12.0+)* | instance | Laid over what the template builds, as written — see [Using Templates](Using-Templates#changing-one-card-without-a-new-template-v1120) |
 
-`visibility:` does nothing on a row: Home Assistant only applies it around cards and
-badges. Use a `type: conditional` row, as above, instead.
+`visibility:` on the instance does nothing on a row: Home Assistant only applies it around
+cards and badges. Use a `type: conditional` row, as above, instead. A template's own
+`visibility:` *(v2.9.0+)* is different: it reads variables, not state, and does work on rows.
 
 Every key, with an example of each, is in the
 [Configuration Reference](Configuration-Reference#customdecluttering-card-plus).
