@@ -747,7 +747,7 @@ instead, and the console says why:
 > decluttering-card-plus: The card this builds needs custom:mushroom-template-card, which is
 > not installed or has not loaded. Showing this card's on_error: instead.
 
-Install the card (HACS, or add its resource), then hard refresh. If the card turns up
+Install the card (from the Marketplace, or add its resource), then hard refresh. If the card turns up
 later, this one builds again by itself.
 
 ## Still stuck

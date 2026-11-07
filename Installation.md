@@ -2,24 +2,32 @@
 
 ## Requirements
 
-- Home Assistant 2024.7 or newer, with a Lovelace dashboard. HACS will not offer the card
-  below that.
+- Home Assistant 2024.7 or newer, with a Lovelace dashboard. The Marketplace (HACS) will not
+  offer the card below that.
 - [Badges](Badges) need the **sections** view type, so Home Assistant 2024.8 or newer.
 
 You do **not** need `card-mod`, `lovelace-card-templater` or any other helper — see
 [Styling](Styling).
 
-## Option 1 — HACS (recommended)
+## Option 1 — Marketplace (recommended)
 
-1. Open **HACS** in the Home Assistant sidebar.
+1. Open **Settings → Marketplace**.
 2. Search for **Decluttering Card Plus**.
-3. Click **Download**.
+3. Click **Install**.
 4. Reload your browser with a hard refresh (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>,
    or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> on a Mac).
 
-HACS registers the dashboard resource for you.
+The Marketplace registers the dashboard resource for you.
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=tempus2016&repository=decluttering-card-plus&category=lovelace)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=tempus2016&repository=decluttering-card-plus&category=lovelace)
+
+### Home Assistant older than 2026.11
+
+Before 2026.11 the Marketplace was HACS, a separate install with its own entry in the sidebar.
+Open **HACS**, search for **Decluttering Card Plus**, click **Download** and hard refresh, or
+use [this link](https://my.home-assistant.io/redirect/hacs_repository/?owner=tempus2016&repository=decluttering-card-plus&category=lovelace).
+If you already installed the card through HACS, upgrading Home Assistant moves it into the
+Marketplace for you, and it keeps updating from there.
 
 ## Option 2 — manual
 

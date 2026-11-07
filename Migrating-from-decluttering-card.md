@@ -11,7 +11,8 @@ before. The `decluttering_templates` key is unchanged.
 ## The move
 
 1. Install Decluttering Card Plus — see [Installation](Installation).
-2. **Remove the original `decluttering-card`** (HACS → Decluttering Card → Remove, and
+2. **Remove the original `decluttering-card`** (*Settings → Marketplace → Installed* → Decluttering Card → Uninstall, or
+   HACS → Decluttering Card → Remove before 2026.11, and
    delete its dashboard resource if you added it by hand).
 3. Hard refresh the browser.
 

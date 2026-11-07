@@ -30,7 +30,7 @@ Every card above came from one nine-line template. Adding a fifth room is one mo
 | See what changed in a release | [Releases](https://github.com/tempus2016/decluttering-card-plus/releases) |
 
 > Headings marked **(v1.1.0+)** arrived in that release. If a page describes something your
-> copy does not do, check which version you have in HACS.
+> copy does not do, check which version you have in the Marketplace (HACS before 2026.11).
 
 ## What you can template
 
