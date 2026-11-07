@@ -292,6 +292,28 @@ card:
 Some cards size themselves from it: a statistics or history graph now fills the rows it was
 given instead of overflowing them.
 
+## While a card is on its way (v2.9.0+)
+
+A card that is not built yet, because its template is still being fetched, it is waiting for
+idle time, or it is a lazy copy not yet near the screen, holds its place with a plain block at
+the size it will have. [Cards](Cards#while-a-card-is-on-its-way-v290) says when that happens.
+Two custom properties set its look, from a theme or from `style`:
+
+| Property | Default |
+| --- | --- |
+| `--decluttering-skeleton-color` | `rgba(127, 127, 127, 0.12)`, a faint grey that works on light and dark themes alike |
+| `--decluttering-skeleton-animation` | `none` |
+
+```yaml
+# themes.yaml
+my_theme:
+  decluttering-skeleton-color: 'rgba(46, 94, 168, 0.12)'
+```
+
+The animation property takes a CSS `animation` value. It needs keyframes the card can see,
+which a theme cannot add, so most themes leave it alone. The block keeps the card's
+`--ha-card-border-radius`.
+
 ## Alternatives
 
 `style` covers the common cases without another dependency. For anything deeper —

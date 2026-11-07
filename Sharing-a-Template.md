@@ -297,6 +297,158 @@ replaces the template wherever it is defined. The cards using it are not touched
 change you made to the template itself is lost. It can be
 [undone](Visual-Editors#undoing-the-last-rewrite-v200) like any other rewrite.
 
+### Against the version you started from (v2.9.0+)
+
+**Compare with**, on the Share tab, sets a template beside the starter library's version, the
+newer version of the post it came from, or a copy the trash kept, as a line diff, and can take
+the other version back. See [Visual Editors](Visual-Editors#compare-with-v290).
+
+---
+
+## Browsing as a gallery (v2.9.0+)
+
+![The Add a template gallery: tabs for Starter library, Shared by others and Installed, a search box, chips for All, Cards, Rows and Badges, and tiles each drawn as a real card, room_summary picked, with Preview in full and Install at the foot](images/v290-gallery.png)
+
+The lists on the Share tab tell you a template's name and what it is for. **Browse templates**,
+under *Start from one of these*, shows you what it looks like. It opens a gallery with three
+tabs, each with a count:
+
+- **Starter library**: the built-in examples.
+- **Shared by others**: the [shared templates](#templates-other-people-have-shared-v1150),
+  once you have pressed **Load shared templates** on the Share tab. The gallery never fetches
+  them itself.
+- **Installed**: the ones on this dashboard that came from a shared post.
+
+Each tile is the template drawn as a real card against a sample house, with a lit kitchen
+ceiling and the like, so it shows something without your own entities. A row or a badge has no
+card to draw, so its tile says what it is. Under the picture are the name, the description and
+how many variables it has. A search box looks through names, descriptions and the custom cards
+a template uses, and chips narrow the tiles to cards, rows, badges, picture elements, groups or
+repeats.
+
+Click a tile's text to pick it. The foot then says where it would go and what it would bring:
+the templates it needs installed with it, custom cards you do not have, and for a shared one
+what it would be allowed to do, the same warnings as the list. **Preview in full** shows the
+YAML. **Install** is the same install as the lists, asking twice where they do; a template you
+already have says so.
+
+---
+
+## Bringing templates over from button-card and auto-entities (v2.9.0+)
+
+![Convert from another card: two button-card templates pasted, the decluttering version under it with base_light as the template and room_light under includes extending it, a note that one JavaScript block was kept for button-card, a note that it needs custom:button-card, and Copy and Install](images/v290-convert.png)
+
+**Convert from another card**, on the Share tab under Import, takes a paste from one of two
+other cards and shows what it would be as decluttering templates, underneath. Nothing changes
+until you press **Install**.
+
+### From button-card templates
+
+Paste your `button_card_templates:` block, a few of its entries, or one entry on its own:
+
+```yaml
+button_card_templates:
+  base_light:
+    variables:
+      room: Room
+    show_state: true
+    tap_action:
+      action: toggle
+  room_light:
+    template: base_light
+    entity: '[[[ return variables.light ]]]'
+    name: '[[[ return variables.room ]]]'
+```
+
+Each entry becomes a template that builds a `custom:button-card`:
+
+- its `variables:` become declarations, with their values as defaults;
+- a JavaScript block that only hands a variable back, `[[[ return variables.light ]]]`, becomes
+  the placeholder `[[light]]`, and the variable is declared;
+- its `template:` becomes [`extends:`](Defining-Templates#a-template-built-on-another-extends-v180),
+  so a family of button-card templates comes over as a family. A parent that was not pasted
+  cannot be followed, and a note says so;
+- any other JavaScript is left as it is, for button-card to run, and a note lists where. The
+  variables it reads are passed on to button-card, so it still finds them.
+
+The first entry is the template that is installed; the rest go with it under `includes:`.
+
+### From auto-entities
+
+Paste a `custom:auto-entities` card:
+
+```yaml
+type: custom:auto-entities
+card:
+  type: entities
+  title: Kitchen lights
+filter:
+  include:
+    - domain: light
+      area: kitchen
+      options:
+        secondary_info: last-changed
+  exclude:
+    - entity_id: light.kitchen_hood
+sort:
+  method: name
+```
+
+It becomes a template named `converted_rows` that [repeats](Repeating-a-Template) over the
+registry, and the card to use it:
+
+```yaml
+decluttering_templates:
+  converted_rows:
+    variables:
+      - name: source
+        default:
+          domain: light
+          area: kitchen
+          entities: true
+          exclude:
+            - light.kitchen_hood
+          sort: name
+    let:
+      row:
+        entity: '[[entity]]'
+        secondary_info: last-changed
+    card:
+      type: entities
+      title: Kitchen lights
+      entities:
+        - '[[row|repeat:source]]'
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: converted_rows
+```
+
+The filter's domain, area, floor, label, integration, device class and entity category, an
+`entity_id` pattern, `exclude` entity ids, and sorting by name or entity id with `reverse` and
+`count` all have an equivalent. The rule's `options` go on every row, with `this.entity_id`
+written as `[[entity]]`. An inner card other than an entities card, a glance or a stack say,
+has the list it fills repeated the same way, `card_param` included.
+
+What has no equivalent is left out and named, rather than guessed at:
+
+- **Filters on live state**, `state`, `attributes`, `last_changed` and the like. A decluttering
+  card builds once and follows the registry, not the states, so "the lights that are on" is not
+  something it can do.
+- **More than one include rule.** A repeat has one source, so only the first is converted;
+  make one card per rule.
+- **`show_empty: false`.** Give the card an [`empty:`](Repeating-a-Template) card instead.
+- Sorting by anything but the name or the entity id.
+
+### Installing
+
+**Install** writes every template the conversion made into the dashboard's
+`decluttering_templates` in one save, which can be undone from the toast. When one of the names
+is taken it says which and waits for a second press to replace it. The card for an auto-entities
+conversion is yours to add: **Copy** copies the templates and the card together. The custom
+cards the result needs, `custom:button-card` say, are named under it.
+
 ---
 
 ## Posting yours for everyone (v1.15.0+)

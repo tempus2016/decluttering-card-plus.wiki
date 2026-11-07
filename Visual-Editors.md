@@ -290,6 +290,41 @@ grids and conditional cards, all of which are counted. A template card *defines*
 uses, so it is not counted. Each view in the list is a link, opened in a **new tab** so the
 editor — and anything you have not saved yet — stays exactly where it is.
 
+#### Counts on the tabs (v2.9.0+)
+
+The tab names carry what is behind them, so there is no need to open each one to find out:
+
+- **Where used** shows how many times the template is used, the same count the page under it
+  starts from, plus the templates that build on it with `extends:`. A template nothing uses
+  shows a grey **0**. When cards using it leave a declared variable unset, an amber pill says
+  how many: **1 unset**.
+- **Share** shows a dot when [Check for updates](Sharing-a-Template#checking-for-updates-v200)
+  found a newer version of the post it was installed from, and a grey **trash 2** when the
+  [trash](#getting-back-a-deleted-or-replaced-template-v210) holds copies of a template with
+  this name.
+
+#### The family it belongs to (v2.9.0+)
+
+![Where used for warm_light_tile: the tab with 4 and 1 unset, 3 cards on Lights, then Family: room_light_tile sets type, entity, name and the rest, warm_light_tile used 3 times adds color, reading_light_tile adds icon, and How warm_light_tile is built opened, each key under a comment naming the template it came from](images/v290-family-tree.png)
+
+A template built with [`extends:`](Defining-Templates#a-template-built-on-another-extends-v180)
+is one layer of several, and the YAML only ever shows its own. When a template has a parent or
+a child, Where used draws the whole family as a tree: the template at the top, every template
+built on it below. Each says how many cards use it directly and what it
+does to the one above: **sets** for the top's own keys, then **changes**, **adds** and
+**drops** (a key set to `null`). A deprecated template says so, and a parent that `extends:`
+names but that is nowhere to be found is pointed out.
+
+Each other name is a link to the view holding that template, opened in a new tab; the
+template you are editing has none, and neither does one written under
+`decluttering_templates`, which has no view. The line above
+the tree counts the templates and the cards using any of them, which is everything an edit to
+the top one reaches.
+
+**How warm_light_tile is built** shows the card as the family leaves it for this template, one
+layer after another, each under a `# from` comment naming the template it came from. That is
+the answer to "why does my tile have that icon".
+
 ### Other dashboards using the name (v1.6.0+)
 
 ![The Where used tab noting that another dashboard uses a template of the same name](images/editor-usages-elsewhere.png)
@@ -394,6 +429,33 @@ slowest single builds, and the biggest repeats by copies. A card with a
 It covers the last 500 builds since the page was loaded and is kept for this visit only;
 nothing is stored. Use it to find which of forty cards is the heavy one before reaching for
 `debug: console`.
+
+#### Statistics (v2.9.0+)
+
+![Statistics: 3 cards built, 3 templates in use, 11 ms total build time, 0 rebuilt on state, a table of each template with its view, builds, total, slowest and change since the last reload, then Said while building, this page load](images/v290-statistics.png)
+
+Under the slowest builds, **Statistics** counts what this page has built since it loaded: the
+cards built, the templates in use, the total build time, and how many builds were a card
+building again because something it [rebuilds on](Variables) changed. The table lists each
+template with the views it was built in, how many times, the total with a bar to compare by,
+and its slowest build. Click a heading to sort by it.
+
+**Since last reload** compares each template's total with the same table the last time this
+tab reloaded the page, and says *fewer builds* or *more builds* when the count is why it moved.
+It is kept in the tab's session storage, so it is empty on the first load and goes when the
+tab is closed. **Reset** starts the count again from now, and empties the slowest builds above
+too, since they come from the same log. **Copy as table** copies the table as
+Markdown, for an issue or a forum post. Nothing leaves the browser.
+
+Builds that happened while a view was off the screen are counted but not timed.
+
+**Said while building, this page load** lists the warnings the cards gave while they were
+building, newest first, with the card each came from and how long after the page loaded it was
+said: a placeholder refused, a state read without `rebuild_on`, a deprecated template built.
+It shows the last 50 and says how many came before. None of those can be found by checking the dashboard's configuration, because they only happen
+while a card builds.
+
+The same panel opens from the [health card](Health)'s **Open the full panel**.
 
 ### Renaming a template (v1.1.0+)
 
@@ -551,6 +613,43 @@ If the incoming template has the same name as one you already have, the editor s
 waits for a second press — or takes it in under the next free name (`room_tile_2`) and
 leaves the one you already had alone, so the two can be compared rather than chosen between
 blind.
+
+#### Compare with (v2.9.0+)
+
+![Compare with the starter library's room_light_tile: +3 −0 in 2 places, the diff with vertical, light-color-temp and features_position added, Before and after in full folded, and Take that version](images/v290-compare.png)
+
+A template installed from the starter library or a shared post drifts as you change it, and a
+template you replaced may have been better before. **Compare with**, further down the Share
+tab, sets this template beside another version of it as a line diff, the same diff
+[What one card becomes](#as-a-line-diff-v200) draws: what the other version has that this one
+lost on red, what this one added on green. The line above it counts the lines added and taken
+away and how many separate places they are in.
+
+The dropdown offers, in this order:
+
+- **Starter library**: every template in the [library](#starting-from-something-v120), the one
+  with the same name first.
+- **Shared post**: the newer version of the post this template was installed from, once
+  [Check for updates](Sharing-a-Template#checking-for-updates-v200) has found one.
+- **In the trash**: each copy the [trash](#getting-back-a-deleted-or-replaced-template-v210)
+  kept of a template with this name, newest first, with how long ago it was removed or
+  replaced.
+
+**Take that version**, pressed twice, replaces this template's content with the other
+version's, keeping its name, and saves the dashboard straight away. The undo on the toast puts
+it back, the open editor included. It is only offered while the two differ.
+
+#### Browse templates (v2.9.0+)
+
+**Browse templates**, under *Start from one of these*, opens the starter library, the shared
+templates and the ones already installed as a gallery of tiles, each a real card drawn against
+a sample house. See [Sharing a Template](Sharing-a-Template#browsing-as-a-gallery-v290).
+
+#### Convert from another card (v2.9.0+)
+
+**Convert from another card**, under Import, takes a `button_card_templates:` entry or a
+`custom:auto-entities` card and shows it as a decluttering template, ready to install. See
+[Sharing a Template](Sharing-a-Template#bringing-templates-over-from-button-card-and-auto-entities-v290).
 
 ---
 
@@ -765,6 +864,64 @@ and `[[name]]`, are not known here, so they stay as brackets. Use the
 [match preview](#seeing-what-a-repeat-matches-v120) to see what it repeats over, and
 `debug: console` to see each copy as built.
 
+#### Light, dark, and the width of a phone (v2.9.0+)
+
+![What it builds in Rendered, with Light, Dark and Both and Desktop, Tablet and Phone above it: Both picked, the Living room tile drawn on a light card and a dark one side by side](images/v290-preview-frame.png)
+
+On **Rendered**, two switches sit over the card. **Light**, **Dark** or **Both** draws it under
+the dashboard's theme in light mode, dark mode, or the two side by side, so a colour that
+vanishes on a dark phone at night shows up before you save. **Desktop**, **Tablet** or
+**Phone** draws it at the width of the preview, of a tablet (768 px) or of a phone's column
+(388 px).
+
+The card is Home Assistant's own, built with the dashboard's theme, so it is the real thing
+and not a picture of it. A caption under it gives the width it was drawn at. When a phone or
+tablet is wider than the space the dialog has, it says so: *196 px (asked for 388 px, but the
+dialog is narrower)*. For a repeat it also says how many columns the copies would take at that
+width, worked out from `columns` and `min_column_width`.
+
+The template editor's **Card** tab has the same switches over its preview, under the example
+picked in the [example strip](#the-example-strip-v260).
+
+#### Pause the preview (v2.9.0+)
+
+![The card editor with the preview paused: Resume preview, Render now and Copy under What it builds, the YAML still showing the new name, and the preview saying it is paused, with a Render now button](images/v290-preview-paused.png)
+
+Home Assistant's edit dialog builds its preview again on every edit, and so does What it
+builds. Most cards do not mind. A card that asks a server for something does: a camera card
+with a camera name half typed asks for a stream that is not there on every keystroke, and each
+failed request is logged. One user's Home Assistant fell over under the pile.
+
+**Pause preview**, under What it builds, stops both. The preview takes the card away and says
+it is paused, and nothing is built while you edit. **Render now**, beside it or in the preview,
+builds the card once as it stands, and the next edit holds it again. **Resume preview** goes
+back to building on every edit. The YAML view goes on updating while paused, since it only
+writes the config out and builds no card.
+
+The pause lasts for the page, not the dialog, so you can close a broken card and open it again
+without the first preview firing the request again. That first preview, which Home Assistant
+builds before the editor beside it has arrived, is held too *(v2.9.0+)*. Nothing on the
+dashboard behind the dialog is affected, and a reload starts unpaused.
+
+#### Waiting for a required variable (v2.9.0+)
+
+![The card editor for a card that leaves entity unset: the YAML shows entity as [[entity]], the editor says the template needs entity, and the preview says Fill in [[entity]] to see the card, with Render now](images/v290-preview-required.png)
+
+While a card is open in the editor, a variable the template marks
+[`required: true`](Describing-Variables#insisting-on-a-value-v110) that has no value yet holds
+the preview back, paused or not: *Fill in [[entity]] to see the card. The template needs it,
+so the preview waits for it.* The card inside is not made with a half-finished config, so a
+camera card is never handed `camera: '[[camera]]'`. Fill the variable in and the preview
+builds. **Render now** builds it anyway, brackets and all.
+
+Only the edit dialog waits. On the dashboard, the card builds as it always has, and a repeat
+still drops the copies that leave a required variable unset.
+
+A card set to [`strict:`](Checks-and-Strict) that refuses an unset variable now refuses before
+the card inside is made, rather than after, so a strict card never makes that request either,
+on the dashboard or in the editor. It shows the
+[error card](Cards#when-a-card-cannot-be-built-the-error-card-v290) instead.
+
 ### Defaults shown in each field (v2.7.0+)
 
 ![The card editor with the entity field filled in, colour showing its default amber and label showing the default it works out, sun tile](images/v270-defaults-in-fields.png)
@@ -964,6 +1121,49 @@ them are still counted here, so the card can show fewer. A `range:` lists its nu
 
 The template dropdown also shows each template's description beside its name, which matters
 once a dashboard has twenty of them.
+
+## In edit mode: the chip on each card (v2.9.0+)
+
+![A masonry view in edit mode: each templated card wears a small chip with its template's name, and the chip on a warm_light_tile card is open with Edit template, Where used, Show what it built and Eject from the template](images/v290-edit-chip.png)
+
+In edit mode, outside a sections view, every templated card wears a small chip at its top left naming
+its template, so you can see which card comes from which template without opening each one. A
+repeat adds its copy count, **×4**, and a template borrowed from another dashboard adds that
+dashboard's name after a dot. Click the chip for a menu:
+
+| Item | Does |
+| --- | --- |
+| **Edit template** | Opens the template's editor. For a template card, that card's own editor. For one written under `decluttering_templates`, the same editor in a dialog of its own, saved like any other rewrite and undoable from the toast. For a borrowed one, the dashboard it comes from, in edit mode, in a new tab |
+| **Where used** | The same, opened at the [Where used](#where-used-v110) tab |
+| **Show what it built** | Swaps the card for the YAML it built, and back with **Show the card again** |
+| **Eject from the template** | Replaces the card with what it builds, the same as [Replace this card with what it builds](#replace-this-card-with-what-it-builds-v170). Undoable from the toast |
+
+Edit template and Where used are left out when the template cannot be opened from here, such as
+one defined inside a stack.
+
+Outside edit mode nothing is drawn. There is no chip:
+
+- **in a sections view.** Home Assistant lays its own edit overlay over every card there, so a
+  chip could never be clicked; the card's own **Edit** button does the job;
+- on a card with [`fit: contents`](Styling#when-a-card-comes-out-spread-across-the-row-v110),
+  which has no box to hang it on;
+- on a row, a badge or a picture element;
+- on the template card itself, or on the preview inside an edit dialog.
+
+## Keyboard and screen readers (v2.9.0+)
+
+Both editors can be worked from the keyboard and read out:
+
+- **The tab strip.** The arrow keys move from tab to tab and show each one, leaving the focus
+  on the strip so you can keep going. **Enter** or **Space** goes into the tab, putting the
+  focus on its first heading, so the next **Tab** reaches the first control in it rather than
+  the top of the dialog. A click leaves the focus where it was.
+- **Announcements.** A screen reader is told when the export is copied, and when a rewrite has
+  saved the dashboard and can be undone.
+- **Drag handles** are labelled for a screen reader: on the declared variables, a group's
+  cards and the items of a repeat's list.
+- **Reduced motion.** When the system asks for less motion, the editors, the gallery and the
+  card drop their transitions and animations.
 
 ## Editing rows and elements
 

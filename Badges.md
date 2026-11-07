@@ -158,6 +158,31 @@ badges:
       - person: person.john
 ```
 
+## When a badge cannot be built
+
+A card that cannot be built shows [the error card](Cards#when-a-card-cannot-be-built-the-error-card-v290)
+*(v2.9.0+)*, with the line that failed and buttons to fix it. A badge has no room for that, so
+it keeps Home Assistant's red alert with the message, as before. The message is the same one
+the error card would give, and the editor's [dashboard health](Visual-Editors#dashboard-health-v160)
+lists it too.
+
+## A badge for the dashboard's health (v2.9.0+)
+
+![The health badge: an amber exclamation mark, 4 to look at, Templates](images/v290-health-badge.png)
+
+The health card is a badge as well: put it in a view's badges and it says how many templated
+cards need a look, or **All fine**. Click it for the full health panel. With
+`hide_when_clean: true` it is only there on a bad day:
+
+```yaml
+badges:
+  - type: custom:decluttering-card-plus-health-card
+    hide_when_clean: true
+```
+
+It counts the view's templated badges as well as its cards. See
+[The Health Card and Badge](Health).
+
 ---
 
 ## Reference
