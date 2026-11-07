@@ -408,10 +408,51 @@ For a template that declares its variables, the card editor shows:
 Nothing is lost either way. Values the template never declared stay editable in that box,
 and a template that declares nothing shows the plain YAML box exactly as before.
 
-Leaving a control empty sets nothing, so the template's own default applies. That is why a
-variable with a default shows an empty control rather than the default value — writing it
-into every card is the duplication templates exist to remove. To set a variable to an
-actual empty string, use the **Other variables** box.
+Leaving a control empty sets nothing, so the template's own default applies. Since v2.7.0
+the control shows that default rather than standing empty, but showing it writes nothing
+into the card: writing it into every card is the duplication templates exist to remove. See
+[Defaults shown in each field](Visual-Editors#defaults-shown-in-each-field-v270). To set a
+variable to an actual empty string, use the **Other variables** box.
+
+### A default built from an item template (v2.9.0+)
+
+A declaration's `default:` can be a whole block that an
+[item template](List-Entries#item-templates-a-block-with-defaults-of-its-own) fills in, with
+`[[name|with]]` or `[[name|repeat:...]]`. The card editor now works it out the way the card
+does, with the dashboard's item templates, and shows what it comes to:
+
+```yaml
+decluttering_templates:
+  temp_row:
+    default:
+      - room: '[[entity|object_id|replace:_temperature|replace:_: |title]]'
+    item:
+      entity: '[[entity]]'
+      name: '[[room]]'
+  every_temperature:
+    default:
+      - sensors:
+          entities: sensor.*_temperature
+    item:
+      - '[[temp_row|repeat:sensors]]'
+  temperatures:
+    variables:
+      - name: rows
+        label: Rows
+        selector:
+          object: {}
+        default: '[[every_temperature|with]]'
+    card:
+      type: entities
+      title: Temperatures
+      entities: '[[rows]]'
+```
+
+![The Rows field in the card editor showing five rows worked out from the default, one per temperature sensor, each with its entity and a name such as Bedroom or Living Room](images/v290-computed-default.png)
+
+A card using `temperatures` with nothing set gets one row per temperature sensor, and its
+editor shows those rows in the field, where before v2.9.0 the field stayed blank. Edit them
+and the card keeps your rows instead; leave them and it still writes nothing.
 
 ---
 
