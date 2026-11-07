@@ -563,3 +563,52 @@ at `0`. `with:` hands each floor its lights as `entities`, a list of ids the Ent
 takes as it is, and a floor with no lights is left out.
 
 See [Repeating a Template](Repeating-a-Template#repeating-over-devices-floors-and-labels-devices-floors-labels-v180).
+
+---
+
+## 15. A warning at the top of the dashboard when a template breaks (v2.9.0+)
+
+You want to know when a card has lost its template or been left without a value, without
+opening an editor to find out, and you do not want anything there on a good day.
+
+```yaml
+views:
+  - title: Home
+    badges:
+      - type: custom:decluttering-card-plus-health-card
+        hide_when_clean: true
+```
+
+The badge counts the templated cards and badges on the dashboard that point at a template
+that is not there, leave a declared variable unset, or use a deprecated template. While there
+are none it takes itself away and the row closes up. Click it for the full list, with a button
+to open each card.
+
+See [The Health Card and Badge](Health).
+
+---
+
+## 16. Checking YAML dashboards on every push (v2.9.0+)
+
+Your dashboards are YAML files in a Git repository, and you want a misspelt template or step
+caught before it reaches Home Assistant.
+
+```yaml
+# .github/workflows/dashboards.yml
+name: Check dashboards
+on: [push, pull_request]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: tempus2016/decluttering-card-plus
+          ref: v2.9.0
+          path: dcp
+      - run: node dcp/bin/dcp-lint.js lint --format=github dashboards/
+```
+
+A template that does not exist fails the run; a misspelt step shows as a warning on
+the file in the pull request. See [Checking Dashboards from the Command Line](Command-Line-Lint).

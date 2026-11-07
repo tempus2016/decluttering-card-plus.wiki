@@ -302,6 +302,91 @@ See [Visibility](Visibility).
 `type: divider` inside an Entities card is technically a row rather than a card. It is
 handled correctly whichever key you put it under.
 
+## When a card cannot be built: the error card (v2.9.0+)
+
+![Three error cards: room_ligth_tile not found with Did you mean room_light_tile, temperature_graph needing custom:mini-graph-card which is not registered, and strict_tile refusing because entity has no value](images/v290-error-cards.png)
+
+A card that cannot be built used to show Home Assistant's red error box with one sentence in
+it. It now shows a card that says which template, points at the line that failed, and offers
+the fix. There are four kinds:
+
+| What went wrong | What it shows |
+| --- | --- |
+| The template does not exist | `template: room_ligth_tile ← not found`, and the nearest name with how many cards here use it: *Did you mean room_light_tile? It is used by 2 other cards here.* |
+| The card the template builds is not installed | `type: custom:mini-graph-card ← not registered`, and *Install it from HACS, or pick another card in the template.* |
+| A variable is unset and the card is [strict](Checks-and-Strict) | `entity: ← (unset) has no value` |
+| A template's [check](Checks-and-Strict) failed at level `error` under strict | The check's own message |
+
+![The error card for a misspelt template in edit mode, with Use room_light_tile, Fix in editor and Show what was passed](images/v290-error-card-edit.png)
+
+While the dashboard is in edit mode, an administrator gets buttons under it:
+
+- **Use room_light_tile** points the card at the nearest name and saves. Like every rewrite,
+  it can be [undone](Visual-Editors#undoing-the-last-rewrite-v200) from the toast.
+- **Fix in editor** opens the card's own editor. For an unset variable the button names it:
+  **Set entity**.
+- **Open template**, for a card that is not installed, opens the template's editor, where the
+  card type is.
+- **Show what was passed** shows the card's `variables:` as YAML, and the full error message
+  folded under **Details**.
+
+Outside edit mode, and for anyone who is not an administrator, it is the message and the line
+only.
+
+Some things keep the plain red alert:
+
+- **A row, a badge or a picture element.** There is no room in an entities card's row or a
+  badge for a card's worth of explanation.
+- **In a sections view in edit mode**, the card shows without its buttons. Home Assistant lays
+  its edit overlay over every card there, so the buttons could never be clicked; the card's
+  own **Edit** does the job.
+- **A card inside a stack** has no address of its own for **Fix in editor**, so that button is
+  left out; open the stack instead.
+
+A card with [`on_error:`](Using-Templates#when-a-card-cannot-be-built-on_error-v200) shows
+what that asks for, as before. The error card is what you get when it asks for nothing.
+
+## While a card is on its way (v2.9.0+)
+
+A card that is not ready to build yet holds its place with a plain block, the colour of a card
+and slightly dimmed, instead of taking no room and pushing everything up when it lands. That
+happens while a [borrowed](Sharing-Templates-Between-Dashboards) template is being fetched,
+while the card waits for Home Assistant, for a [lazy](Repeating-a-Template#long-repeats-lazy-v200)
+copy not yet near the screen, and for a card waiting for idle time (below).
+
+In a sections view the block is as tall as the card's or the template's `grid_options` asks
+for, so the layout is final from the first paint. A card that asks for no height holds one
+row. In a masonry view it holds the height of an ordinary card. A theme can change its look:
+see [Styling](Styling#while-a-card-is-on-its-way-v290).
+
+### Cards off the screen build later (v2.9.0+)
+
+In a sections view, a card that is off the screen when the page lays out does not build
+straight away. It holds its place, the cards you can see build and paint first, and it builds
+in the browser's idle time, two seconds later at the most, so it is there by the time you
+scroll to it. The work is the same; it is moved behind the first paint, which matters on a
+view with dozens of templated cards and a slow tablet.
+
+Some cards never wait:
+
+- every card in a **masonry view**. Masonry lays its columns out from each card's real size,
+  so a card that waited would hold up the ones on screen too;
+- a card in an **edit dialog** or a preview;
+- a card with **`debug:`** set, including `debug: report`, since the build is the point;
+- a [`group:`](#a-set-of-cards-as-one-card-group-v1140) template, which the section lays out a
+  card at a time;
+- a card that has **built before**: a rebuild on a state change or a section move is
+  immediate.
+
+There is nothing to set. To see which builds waited, the browser's performance tools show a
+mark, `decluttering-card-plus:idle-build`, for each one.
+
+## A card for the dashboard's health (v2.9.0+)
+
+`custom:decluttering-card-plus-health-card` lists every card on the dashboard pointing at a
+missing template, leaving a variable unset or using a deprecated template, with a button to
+open each. See [The Health Card and Badge](Health).
+
 ---
 
 ## Reference
