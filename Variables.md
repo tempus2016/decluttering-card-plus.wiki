@@ -976,7 +976,7 @@ variables:
   - setting: sensor.sun_next_setting
 ```
 
-![A markdown card: Sunset in 10 hours, at 16:17 on Saturday 7 November; Next sunrise 7:42 am; The sun went below horizon 11 hours ago (10.9 hours)](images/v290-dates.png)
+![A markdown card: Sunset in 10 hours, at 16:17 on Saturday 7 November; Next sunrise 7:42 am; The sun went below horizon 11 hours ago (11.0 hours)](images/v290-dates.png)
 
 A time is read from an ISO date, `2026-11-07` or with a time after it, or from a number of
 seconds since 1970 (milliseconds work too, told apart by size). Anything else, such as a
@@ -1446,7 +1446,7 @@ decluttering_templates:
     - compact: true
 ```
 
-![Two tiles: Front door, closed, with a tick; Hallway Motion, detected, with a red alert icon](images/v290-switch-unless.png)
+![Two tiles: Front door, closed, with a tick; Hallway Motion, detected, with an amber alert icon](images/v290-switch-unless.png)
 
 The front door is `off`, so it falls through to the tick. The hall card asks to be compact,
 so its `name` goes and the tile shows the sensor's own name instead.
