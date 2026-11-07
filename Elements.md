@@ -162,8 +162,9 @@ elements:
 
 Positioning still goes on the instance's `style:`, just as it does in a Picture Elements card.
 
-Each instance is still one element. A template cannot add several entries to another card's
-list on its own. To hand a card a whole list that changes from one dashboard to the next,
+One entry can stand for several elements *(v2.9.0+)*: see
+[One entry, many elements](#one-entry-many-elements-v290). To hand a card a whole list that
+changes from one dashboard to the next,
 put the card in a [card template](Cards) and pass the list in as a variable. A placeholder
 that is the [entire value](Variables#the-placeholder-is-the-entire-value) is replaced with
 the list itself:
@@ -176,6 +177,46 @@ decluttering_templates:
       cameras: '[[cameras]]'
       elements: '[[elements]]'
 ```
+
+---
+
+## One entry, many elements (v2.9.0+)
+
+An element template can repeat. One entry with `for_each` or `for_each_from` becomes an
+element per item, so a floor plan gets an icon per light from one entry. Each element is
+placed by its own values, so put the position in the template's `style:` and give each item
+its own:
+
+```yaml
+decluttering_templates:
+  light_marker:
+    element:
+      type: state-icon
+      entity: '[[entity]]'
+      tap_action:
+        action: toggle
+      style:
+        left: '[[x]]%'
+        top: '[[y]]%'
+```
+
+```yaml
+type: picture-elements
+image: /local/floorplan.svg
+elements:
+  - type: custom:decluttering-card-plus
+    template: light_marker
+    for_each:
+      - entity: light.kitchen
+        x: 73
+        y: 36
+      - entity: light.bedroom
+        x: 26
+        y: 80
+```
+
+See [Repeating a Template](Repeating-a-Template#rows-and-picture-elements-repeat-too-v290)
+for the options a repeat takes, and the picture this builds.
 
 ---
 

@@ -73,6 +73,157 @@ the conditions apply again.
 
 The same is true of the preview inside the card editor dialog.
 
+## A template that decides which copies to build (v2.9.0+)
+
+A card's `visibility:` builds the card and then hides it, following an entity's state.
+`visibility:` written on the **template**, beside `card:`, reads the variables instead, and a
+copy that fails a condition is never built at all. A repeat over five rooms can come out as
+three tiles, and a forty-room repeat stays cheap.
+
+```yaml
+decluttering_templates:
+  room_climate:
+    variables:
+      - name: area
+      - name: temperature
+        type: entity
+    visibility:
+      - variable: temperature
+        exists: true
+      - variable: area
+        not_in: [Garage, Shed]
+    card:
+      type: tile
+      entity: '[[temperature]]'
+      name: '[[area]]'
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_climate
+columns: 2
+for_each:
+  - area: Kitchen
+    temperature: sensor.kitchen_temperature
+  - area: Garage
+    temperature: sensor.garage_temperature
+  - area: Bedroom
+    temperature: sensor.bedroom_temperature
+  - area: Loft
+  - area: Living Room
+    temperature: sensor.living_room_temperature
+```
+
+Three tiles are built. Out of edit mode the garage and the loft are simply not there. In edit
+mode each copy left out is drawn as a dashed slot naming the copy and the condition that
+closed it, so a missing room is a visible decision rather than a silent gap:
+
+![Edit mode: Kitchen, Bedroom and Living Room tiles, with dashed slots reading Garage, not built and Loft, not built, each with its reason](images/v290-template-visibility.png)
+
+*The garage fails `not_in`, the loft has no temperature sensor.*
+
+Each condition names a `variable:` and one test:
+
+| Condition | Holds when the variable |
+| --- | --- |
+| `exists: true` | has a value (`exists: false`: has none). An empty string counts as none |
+| `equals: x` | is `x` |
+| `not_equals: x` | is anything but `x`, or has no value |
+| `in: [a, b]` | is one of the list |
+| `not_in: [a, b]` | is none of the list, or has no value |
+| `matches: 'living*'` | fits the pattern, `*` standing for anything |
+
+Every condition listed must hold. A single condition can be written as a mapping instead of
+a list. `in` and `not_in` also take a comma-separated string, `in: yes, maybe`. Values are
+compared as text, so `equals: true` matches the yes/no value `true`, and `equals: 3`
+matches the number 3.
+
+A variable with no value fails `equals`, `in` and `matches`, since there is nothing to
+compare. `required: true` on a declaration is still the short way of writing `exists: true`
+for one variable.
+
+### What the conditions can read
+
+The variables as they end up for that copy: the item's own values, the card's
+`variables:`, the template's defaults and `let:` values, worked out first. Never an entity's
+state: the conditions are settled once, when the card is built, and cost nothing after. For
+a card that should come and go with a state, use the card's own `visibility:` above.
+
+In a repeat they can read the copy's place too, `index`, `index0`, `count`, `first` and
+`last`, counted among all the candidates. `variable: first` with `equals: true` keeps only
+the first; `variable: index` with `not_equals: 1` drops it. The copies that are built are
+numbered again afterwards, so `[[index]]` on the page runs 1, 2, 3 with no gaps.
+
+### Where it applies
+
+| Used by | A copy that fails |
+| --- | --- |
+| a repeating card | is not built. Edit mode shows its dashed slot, named by the item's `name`, `area`, `friendly_name`, `floor`, `label`, `device`, `entity` or `item`, or by its number |
+| a single card | hides itself and gives up its place. Edit mode shows the dashed slot, named by the template |
+| a `group:` template | hides the whole group, and a section holding nothing else disappears |
+| a repeated row or picture element | is not built. Nothing is drawn in its place, in edit mode either |
+
+---
+
+## Different values on a phone: `variables_mobile` (v2.9.0+)
+
+![Four lights in a row of four tiles on a wide screen, and the same card on a phone as a two-by-two grid of vertical tiles](images/v290-variables-mobile.png)
+
+Not hiding a card on a phone, but building it differently. `variables_mobile:` on the card
+is a second set of values, laid over `variables:` while the screen is a phone's:
+
+```yaml
+decluttering_templates:
+  light_strip:
+    card:
+      type: custom:decluttering-card-plus
+      template: light_tile
+      columns: '[[columns]]'
+      for_each_from:
+        domain: light
+        sort: name
+      variables:
+        - vertical: '[[vertical]]'
+  light_tile:
+    card:
+      type: tile
+      entity: '[[entity]]'
+      vertical: '[[vertical|bool]]'
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: light_strip
+variables:
+  - columns: 4
+  - vertical: false
+variables_mobile:
+  - columns: 2
+  - vertical: true
+```
+
+A phone's screen is decided the way Home Assistant decides it for its own narrow layout: 870
+pixels wide or less. So a card in a narrow column on a desktop is not "mobile", and a
+desktop window dragged narrow is. When the card should go by its own width instead, say
+where with `mobile_below:`, in pixels, and the card is measured itself:
+
+```yaml
+type: custom:decluttering-card-plus
+template: light_strip
+mobile_below: 500
+variables:
+  - columns: 4
+variables_mobile:
+  - columns: 2
+```
+
+A mobile value beats the card's own value of the same name, and anything the card does not
+set again in `variables_mobile:` keeps its usual value. A template's `let:` still beats both,
+as it beats everything a card sets. Crossing the line, by turning a tablet or resizing a
+window, builds the card again once; nothing happens between one pixel and the next. A card
+without `variables_mobile:` never watches its width, so `mobile_below:` on its own does
+nothing.
+
 ## Conditions on the instance
 
 `visibility` also works on the `custom:decluttering-card-plus` card itself, where Home

@@ -12,6 +12,10 @@ On this page:
 - [Item templates: a block with defaults of its own](#item-templates-a-block-with-defaults-of-its-own)
 - [Limits](#limits)
 
+*(v2.9.0+)* When what goes in the list is whole cards, chosen by each card that uses the
+template rather than filled in by the template, use a [slot](Slots) instead:
+`'[[body|slot]]'` puts the cards a card gives under `slots:` into the list where it stands.
+
 ---
 
 ## A block used more than once: `with:`

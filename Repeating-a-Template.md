@@ -52,6 +52,7 @@ On this page:
 - [One copy per group: `group_by:`](#one-copy-per-group-group_by-v180)
 - [Numbering the copies](#numbering-the-copies-v110)
 - [Leaving out a copy that has nothing to show](#leaving-out-a-copy-that-has-nothing-to-show-v110)
+- [Rows and picture elements repeat too](#rows-and-picture-elements-repeat-too-v290)
 - [Layout](#layout)
 - [Long repeats: `lazy:`](#long-repeats-lazy-v200)
 - [What it needs](#what-it-needs)
@@ -900,6 +901,14 @@ say to drop a divider after the last copy.
 An item that sets any of these names itself wins, and so does the card's own `variables:`,
 so a template already using those names for something else keeps working.
 
+*(v2.9.0+)* Every kind of repeat gives these five: a card's copies, the rows and picture
+elements [below](#rows-and-picture-elements-repeat-too-v290), repeated sections, badges and
+views, and the copies `repeat:` puts in a [list](List-Entries). A template's own
+[`visibility:`](Visibility#a-template-that-decides-which-copies-to-build-v290) can read them
+too, so `variable: first` with `equals: true` keeps only the first copy. Visibility sees each
+copy's place among all the candidates; the copies that are built are then numbered again,
+so the numbers on the page always run 1, 2, 3 with no gaps.
+
 ---
 
 ## Leaving out a copy that has nothing to show (v1.1.0+)
@@ -932,6 +941,98 @@ for_each:
 That renders two cards, not four, with no gaps where the other two would have been. A
 template that requires nothing renders every item as before. See
 [Describing Variables](Describing-Variables) for `required`.
+
+*(v2.9.0+)* For more than "this one is set", a template can say which copies are worth
+building with `visibility:`, and edit mode then shows a dashed slot naming the reason for
+each one left out. See [Visibility](Visibility#a-template-that-decides-which-copies-to-build-v290).
+
+---
+
+## Rows and picture elements repeat too (v2.9.0+)
+
+![An entities card with a row per light between the Sun row and a switch, and a floor plan with a light icon in each room](images/v290-row-repeat.png)
+
+A repeat used to need a card template. A `row:` template given `for_each` or
+`for_each_from` now becomes a row per item, in place, inside an ordinary entities card. The
+entries written before and after it stay where they were:
+
+```yaml
+decluttering_templates:
+  light_row:
+    row:
+      entity: '[[entity]]'
+      secondary_info: last-changed
+```
+
+```yaml
+type: entities
+title: Lights
+entities:
+  - sun.sun
+  - type: custom:decluttering-card-plus
+    template: light_row
+    for_each_from:
+      domain: light
+      sort: name
+  - type: divider
+  - switch.heater
+```
+
+An `element:` template does the same inside a picture-elements card: one entry becomes an
+element per item, each placed by its own values, so a floor plan gets an icon per light
+from one entry:
+
+```yaml
+decluttering_templates:
+  light_marker:
+    element:
+      type: state-icon
+      entity: '[[entity]]'
+      tap_action:
+        action: toggle
+      style:
+        left: '[[x]]%'
+        top: '[[y]]%'
+```
+
+```yaml
+type: picture-elements
+image: /local/floorplan.svg
+elements:
+  - type: custom:decluttering-card-plus
+    template: light_marker
+    for_each:
+      - entity: light.living_room
+        x: 26
+        y: 36
+      - entity: light.kitchen
+        x: 73
+        y: 36
+      - entity: light.bedroom
+        x: 26
+        y: 80
+      - entity: light.hallway
+        x: 73
+        y: 80
+```
+
+The position goes in the template's `style:` here, filled from each item, rather than in a
+`style:` on the entry, since one entry now stands for several elements.
+
+Every repeat option works as it does for cards: the sources and filters, `sort`, `limit`,
+`exclude`, `require`, `overrides`, `template_by_domain` (every template it picks has to be
+a row, or every one an element), `empty`, and the template's own
+[`visibility:`](Visibility#a-template-that-decides-which-copies-to-build-v290). An `empty:`
+here is a row or an element, such as `{type: section, label: No fans}`.
+
+The options that lay copies out in a grid, `columns`, `min_column_width`, `gap`, `lazy` and
+`lazy_eager`, mean nothing in a list of rows or on a picture. They are ignored, and the
+console says so:
+
+> columns mean nothing for a repeated row ("numbered_row") and are ignored - rows run down the card and elements sit where their style puts them.
+
+Badges still cannot repeat on their own, since Home Assistant gives a badge nowhere to put a
+second copy; a view can repeat them, see [Repeating Sections and Badges](Repeating-Sections).
 
 ---
 
@@ -992,17 +1093,15 @@ scroll. See also
 
 ## What it needs
 
-A repeat only works on a template that defines a **card**. Home Assistant gives a row, a
-badge or a picture element a single slot to fill, so there is nowhere for a second copy to
-go — put what you want repeated inside a card template, and repeat that. Badges are the
-exception from v1.11.0: a view can repeat them itself, see
-[Repeating Sections and Badges](Repeating-Sections).
+A repeat needs a template that defines a **card**, a **row** *(v2.9.0+)* or a **picture
+element** *(v2.9.0+)*. Home Assistant gives a badge a single slot, so there is nowhere for a
+second copy to go, and asking for one is an error:
 
+> for_each needs a template that defines a card, a row or a picture element. "porch_badge" defines a badge, which Home Assistant gives one slot - put what you want repeated inside a card template instead.
 
-`for_each` needs a template that defines a **`card`**. A [row](Rows), [badge](Badges) or
-[element](Elements) has nothing to stack, and asking for one is an error:
-
-> for_each needs a template that defines a card
+Badges can still be repeated by a view: see
+[Repeating Sections and Badges](Repeating-Sections). Before v2.9.0 rows and elements were
+refused the same way.
 
 An **empty list renders nothing** rather than failing the card, so a list you build up over
 time can start out empty without breaking the dashboard.
@@ -1041,7 +1140,7 @@ card and the position all set the same name.
 
 | Key | Type | Description |
 | --- | --- | --- |
-| `for_each` | list | One copy of the template per item; each item is that copy's variables. A single mapping counts as a list of one |
+| `for_each` | list | One copy of the template per item; each item is that copy's variables. A single mapping counts as a list of one. The template can build a card, or *(v2.9.0+)* a row or a picture element |
 | `columns` | number | How many copies sit side by side. Defaults to 1 |
 | `min_column_width` *(v1.1.0+)* | number | Pixels. Drops a column rather than going narrower, so one card suits a phone too |
 | `for_each_from` *(v1.1.0+)* | mapping | What to repeat over, read from Home Assistant instead of written out. See [its keys](Repeat-Reference#sources) |

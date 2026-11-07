@@ -24,7 +24,8 @@ and [List Entries](List-Entries) (an entry per item inside a card's own list).
 | `for_each_from` *(v1.1.0+)* | A copy per thing Home Assistant knows about: entities, areas, devices, floors, labels, the dashboard's views, or a list a Jinja template works out | `for_each_from: {domain: light, area: Kitchen}` |
 
 When both are set, `for_each` wins. Both work on a `custom:decluttering-card-plus` card (the
-template has to build a card), in a view or dashboard strategy, and inside a card's own
+template has to build a card, or *(v2.9.0+)* a row or a picture element), in a view or
+dashboard strategy and in a [page template](Page-Templates)'s views, and inside a card's own
 lists through `repeat:`.
 
 ```yaml
@@ -220,6 +221,12 @@ Everything Home Assistant supplies is plain text, never read as a placeholder.
 | the mapping's keys, or `item` *(v2.0.0+)* | `template` | what the template listed; a list of entity ids gives the entity values instead |
 | the item's keys | `for_each` | whatever each item holds |
 
+*(v2.9.0+)* `index`, `index0`, `count`, `first` and `last` are given by every kind of repeat:
+cards, rows, picture elements, sections, badges, views and list entries. A template's own
+[`visibility:`](Visibility#a-template-that-decides-which-copies-to-build-v290) reads them as
+each copy's place among all the candidates; the copies built are then numbered again, so
+`count` is how many were built.
+
 `count` and `total` differ when `limit` or `offset` cuts the list, and when a template's
 [`required: true`](Describing-Variables#insisting-on-a-value-v110) declaration drops copies
 with nothing for that variable: `total` is what matched, `count` is what was built.
@@ -270,6 +277,10 @@ Beside `for_each` or `for_each_from` on a `custom:decluttering-card-plus` card.
 | `template_by_domain` *(v2.0.0+)* | Lets each copy pick its own template by its entity's domain. Each one has to build a card | `template_by_domain: {light: light_tile, default: plain_tile}` |
 | `grid_options` *(v1.2.0+)* | The size of the whole repeat in a sections view | `grid_options: {columns: full}` |
 
+A repeated row or picture element *(v2.9.0+)* ignores `columns`, `min_column_width`, `gap`,
+`lazy` and `lazy_eager`, and says so in the console. See
+[Rows and picture elements repeat too](Repeating-a-Template#rows-and-picture-elements-repeat-too-v290).
+
 More than 50 copies on one card logs a warning suggesting `lazy: true`. See
 [Repeating a Template](Repeating-a-Template#long-repeats-lazy-v200).
 
@@ -292,6 +303,10 @@ An entry with a repeat but no `section:`, `badge:` or `view:` produces nothing. 
 source inside a dashboard strategy produces nothing either, since there are no views yet.
 Generated view paths are made safe for a URL (`Living Room` becomes `living-room`), and a
 path someone wrote by hand keeps it.
+
+A section strategy *(v2.9.0+)* writes one section and repeats nothing: Home Assistant asks
+it for a single section. See
+[One section from a template](Repeating-Sections#one-section-from-a-template-the-section-strategy-v290).
 
 More: [The view strategy](Configuration-Reference#the-view-strategy-v1110),
 [The dashboard strategy](Configuration-Reference#the-dashboard-strategy-v200),
