@@ -58,7 +58,7 @@ The shape is always:
 ```yaml
 decluttering_templates:
   <template name>:
-    <card|badge|row|element|group|item>:
+    <card|badge|row|element|group|item|dashboard>:
       # the content, with [[variables]] in it
     default:
       # optional fallback values
@@ -76,6 +76,7 @@ The content key says what the template builds, and a template has exactly one of
 | `element` | an element of a picture-elements card | [Elements](Elements) |
 | `group` *(v1.14.0+)* | several cards laid out on a sections grid as if each were written there. Its cards go under `cards:`; a bare list of cards is read the same way | [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) |
 | `item` *(v2.3.0+)* | a block of configuration for another template to fill in. Used only through `[[name\|with:…]]` and `[[name\|repeat:…]]`, never by a card directly | [List Entries](List-Entries#item-templates-a-block-with-defaults-of-its-own) |
+| `dashboard` *(v2.9.0+)* | a whole dashboard: its views and anything else a dashboard has. Used by a dashboard strategy's `page:`, never by a card | [Page Templates](Page-Templates) |
 
 A template can also carry any of these keys beside its content. Every one is listed, with
 its type, on [Configuration Reference](Configuration-Reference#template-definition).
@@ -97,6 +98,13 @@ its type, on [Configuration Reference](Configuration-Reference#template-definiti
 | `style` | CSS for every card using it | [Styling](Styling#on-the-template) |
 | `grid_options` *(v1.2.0+)* | its size in a sections grid | [Styling](Styling#asking-for-a-size-once-v120) |
 | `source` *(v2.0.0+)* | written for you when a template is installed, so *Check for updates* knows where it came from | [Sharing a Template](Sharing-a-Template#checking-for-updates-v200) |
+| `author`, `license`, `help`, `homepage`, `readme`, `related`, `requires`, `setup` *(v2.6.0+)* | who wrote it, what it needs and what to ask when it is installed, shown to whoever installs a shared copy | [Sharing a Template](Sharing-a-Template#saying-who-wrote-it-and-what-it-needs-v260) |
+| `editor_hide` *(v2.6.0+)* | parts of the card editor to leave out for cards using it | [Visual Editors](Visual-Editors#leaving-out-what-a-template-has-no-use-for-editor_hide-v260) |
+| `checks` *(v2.9.0+)* | conditions the card's values must pass, each with a message and a level | [Checks and Strict](Checks-and-Strict#checks-checks-v290) |
+| `alert` *(v2.9.0+)* | what to build instead of the content while a `warn` or `error` check fails | [Checks and Strict](Checks-and-Strict#a-card-of-its-own-while-something-is-wrong-alert-v290) |
+| `strict` *(v2.9.0+)* | how hard every card using it takes errors and warnings; a card's own `strict:` wins | [Checks and Strict](Checks-and-Strict#where-it-can-be-written-v290) |
+| `visibility` *(v2.9.0+)* | conditions on the variables that decide which copies are built at all | [Visibility](Visibility#a-template-that-decides-which-copies-to-build-v290) |
+| `version`, `changes` *(v2.9.0+)* | which version the template is and what changed in each, for the health panel | [below](#saying-which-version-a-template-is-version-and-changes-v290) |
 
 If you keep your dashboard in YAML mode, this goes in your `ui-lovelace.yaml` (or whichever
 file that dashboard uses) and you can split it out with `!include`:
@@ -131,7 +139,11 @@ default:
 In edit mode it renders with a blue outline and its name in the corner, showing a preview
 built from the `default` values. From v1.10.0 the preview is built the way a card using the
 template would be: the dashboard's, view's and section's `decluttering_defaults` apply, and
-a template that `extends:` another shows its parent too.
+a template that `extends:` another shows its parent too. (`decluttering_defaults` is a set
+of values written on the dashboard, a view or a section that every card under it falls back
+on; it is explained under
+[Shared default values](Sharing-Templates-Between-Dashboards#shared-default-values-v110)
+and listed on [Configuration Reference](Configuration-Reference#dashboard-root).)
 
 ![A template card in edit mode, outlined in blue and labelled quick_light](images/edit-mode-template-card.png)
 
@@ -369,7 +381,8 @@ Both tiles get the toggle; the second keeps its own light and name:
 Placeholders in the values are filled in by the outer card before they are handed down, and
 it works through any number of levels as long as each nested card asks. Two things stay
 behind: the outer template's `let:` values, which are its own internals, and the dashboard's
-`decluttering_defaults`, which every card reads for itself anyway. It is off unless asked
+[`decluttering_defaults`](Sharing-Templates-Between-Dashboards#shared-default-values-v110),
+which every card reads for itself anyway. It is off unless asked
 for, because a value handed down beats the nested template's own default for the same name.
 
 ## Retiring a template: `deprecated:` (v2.0.0+)

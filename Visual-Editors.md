@@ -795,7 +795,7 @@ and from dashboards named in `decluttering_templates_from` can be published too.
 
 Add a **Custom: Decluttering Card Plus** card to use a template:
 
-![The card editor with a template dropdown, variables field and live preview](images/editor-card-instance.png)
+![The card editor with the template picked: Template to use with its search hint, What it builds as rendered or YAML, the Variables box and the Repeat fields](images/first-editor.png)
 
 | Field | Meaning |
 | --- | --- |

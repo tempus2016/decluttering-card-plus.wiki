@@ -109,7 +109,45 @@ key in a check that is not one of the six above.
 A card stopped by `continue_rendering: false` fails the way any card that cannot be built
 does: its [`on_error:`](Configuration-Reference#customdecluttering-card-plus) decides what
 shows instead, `on_error: hide` included, and without one it shows *A check stopped this
-card being built:* and the message.
+card being built:* and the message. The template at the top of the page, with that one line
+added to its error check:
+
+```yaml
+decluttering_templates:
+  room_temperature_stop:
+    default:
+      - sensor: sensor.[[room]]_temperature
+    checks:
+      - name: No sensor
+        condition: '[[sensor|exists]]'
+        fail_on: false
+        level: error
+        message: There is no [[sensor]] in Home Assistant.
+        continue_rendering: false
+    card:
+      type: tile
+      entity: '[[sensor]]'
+      name: '[[name?]]'
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: room_temperature_stop
+  variables:
+    - room: kitchen
+    - name: Kitchen
+- type: custom:decluttering-card-plus
+  template: room_temperature_stop
+  variables:
+    - room: bathroom      # there is no sensor.bathroom_temperature
+    - name: Bathroom
+```
+
+![A kitchen temperature tile, and under it a red error card reading: A check stopped this card being built: There is no sensor.bathroom_temperature in Home Assistant.](images/v290-check-stop.png)
+
+The kitchen card builds as before. The bathroom card is not built at all: where the tile
+saying *Entity not found* was, there is only the error card with the check's message, and
+no debug report, since there is no card for it to sit under.
 
 Each failure is said in the console once per card, not on every rebuild, so a card that
 follows a busy sensor with `rebuild_on:` does not repeat itself.

@@ -90,4 +90,4 @@ uses, is not reported there.
 
 ---
 
-→ [Recipes](Recipes#16-checking-yaml-dashboards-on-every-push-v290) · [Visual Editors](Visual-Editors#dashboard-health-v160) · [Troubleshooting](Troubleshooting)
+→ [Recipes](Recipes#34-checking-yaml-dashboards-on-every-push-v290) · [Visual Editors](Visual-Editors#dashboard-health-v160) · [Troubleshooting](Troubleshooting)

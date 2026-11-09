@@ -101,8 +101,21 @@ A repeating card hands its slots to every copy. Each copy builds the frame with 
 values and puts the same cards in the slot:
 
 ```yaml
+decluttering_templates:
+  light_frame:
+    card:
+      type: vertical-stack
+      cards:
+        - type: heading
+          heading: '[[entity|friendly_name]]'
+        - type: tile
+          entity: '[[entity]]'
+        - '[[extra|slot?]]'
+```
+
+```yaml
 type: custom:decluttering-card-plus
-template: light_frame          # a heading with [[entity|friendly_name]], then '[[extra|slot?]]'
+template: light_frame
 for_each:
   - entity: light.kitchen
   - entity: light.bedroom
@@ -111,6 +124,10 @@ slots:
     - type: markdown
       content: Lights go off at eleven.
 ```
+
+![Two stacks, Pendants and Bedside, each a heading, a light tile and the same note under it](images/slots-repeat.png)
+
+*Each copy builds the frame for its own light and puts the same note in the slot.*
 
 In a `group:` template a slot's cards take their places in the section like the group's
 other cards, each in a grid cell of its own:
@@ -123,6 +140,23 @@ decluttering_templates:
         heading: '[[area|title]]'
       - '[[body|slot]]'
 ```
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_group
+variables:
+  - area: kitchen
+slots:
+  body:
+    - type: tile
+      entity: light.kitchen
+    - type: tile
+      entity: sensor.kitchen_temperature
+```
+
+![A section: a Kitchen heading, then a light tile and a temperature tile as cards of their own](images/slots-group.png)
+
+*The heading and the two tiles are three cards of the section, as a group always lays out.*
 
 ## Slots or a card-valued variable
 

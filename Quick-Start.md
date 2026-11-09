@@ -19,6 +19,10 @@ easiest way to get there is the raw editor.
 
 You are now looking at the whole dashboard as YAML.
 
+> The auto-generated Overview dashboard has no YAML of its own until you take it over
+> (**⋮** → **Edit dashboard** → **Take control**). A new dashboard from
+> **Settings → Dashboards** is the easier place to try this.
+
 ## Step 2 — add a template
 
 At the very top of the file, above `views:`, add:
@@ -46,6 +50,10 @@ What each part does:
 | `card:` | This template holds a **card**. See [Cards](Cards) and the other content types. |
 | `'[[light]]'` | A **variable**. It gets replaced when you use the template. |
 
+A template can also carry a `default:` block beside `card:`, with a fallback value for any
+variable a card leaves out, written `- room: Somewhere` like the variables on a card.
+[Your First Template](Your-First-Template#a-value-a-card-can-leave-out-default) adds one.
+
 > **Quote variables that stand alone on a line.** `entity: '[[light]]'` is right,
 > `entity: [[light]]` is not valid YAML — `[` starts a list. See [Variables](Variables).
 
@@ -66,7 +74,7 @@ variables:
 
 You will see the card render live in the preview as you type.
 
-![The Decluttering Card Plus editor: template dropdown, variables, live preview](images/editor-card-instance.png)
+![The Decluttering Card Plus editor: the template picked, what it builds, and the variables box](images/first-editor.png)
 
 Click **Save**.
 
@@ -94,7 +102,7 @@ variables:
   - room: Bedroom
 ```
 
-![Three tiles built from one template](images/variables.png)
+![Four tiles built from one template: the three above, and a Hallway added the same way](images/variables.png)
 
 ## Step 5 — see the point
 
@@ -120,6 +128,7 @@ Save. **All three cards change together.** That is the whole idea.
 
 | Next step | Page |
 | --- | --- |
+| The same walk, slower, from a tile you already have, with every line explained | [Your First Template](Your-First-Template) |
 | Give variables sensible fallbacks so you can pass fewer of them | [Variables](Variables) |
 | Build templates by clicking instead of typing | [Visual Editors](Visual-Editors) |
 | Template badges, entity rows or picture-elements icons | [Badges](Badges), [Rows](Rows), [Elements](Elements) |

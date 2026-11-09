@@ -11,21 +11,53 @@ naming the template and saying what is different.
 
 On this page:
 
+- [The smallest page](#the-smallest-page)
 - [A dashboard from a template](#a-dashboard-from-a-template)
 - [Views that repeat](#views-that-repeat)
 - [Keeping the page somewhere else](#keeping-the-page-somewhere-else)
+- [The same request as `decluttering_page`](#the-same-request-as-decluttering_page)
 - [What is filled in, and by what](#what-is-filled-in-and-by-what)
 - [When the page cannot be built](#when-the-page-cannot-be-built)
 - [Editing it](#editing-it)
 
 ---
 
-## A dashboard from a template
+## The smallest page
 
 Page templates are read by the [dashboard strategy](Repeating-Sections#a-view-per-item-the-dashboard-strategy-v200),
 because the strategy is the one place Home Assistant hands a whole dashboard to a card. On a
 dashboard of your own, open the pencil, then **⋮ → Raw configuration editor**, and replace
 what is there with:
+
+```yaml
+strategy:
+  type: custom:decluttering-card-plus
+  decluttering_templates:
+    hello_page:
+      dashboard:
+        title: '[[house]]'
+        views:
+          - title: Home
+            cards:
+              - type: markdown
+                content: Hello from [[house]].
+  page:
+    template: hello_page
+    variables:
+      house: The Old Barn
+```
+
+![A dashboard with one view, Home, holding one card that says Hello from The Old Barn](images/page-hello.png)
+
+That is the whole of it: a template whose content is under `dashboard:` rather than `card:`,
+and a `page:` that names it and gives it values. What is under `dashboard:` is what you would
+otherwise have written in the raw configuration editor, with placeholders wherever a copy of
+the dashboard might differ. Change `house` and save, and the dashboard is written again.
+
+## A dashboard from a template
+
+The same shape carries a real dashboard. A welcome view, then a view per area with a light in
+it, from one template:
 
 ```yaml
 strategy:
@@ -137,6 +169,28 @@ strategy:
 
 The cards inside the page find their templates the same way, so `entity_tile` can live
 beside `house_page` on the lending dashboard.
+
+## The same request as `decluttering_page`
+
+`page:` can also be written `decluttering_page:`. The two are read the same way and nothing
+else about the dashboard changes; the longer name matches the strategy's other
+`decluttering_*` keys. A second house, borrowing the `hello_page` above from a dashboard at
+the path `house-templates`:
+
+```yaml
+strategy:
+  type: custom:decluttering-card-plus
+  decluttering_templates_from: house-templates
+  decluttering_page:
+    template: hello_page
+    variables:
+      house: The Granary
+```
+
+![A dashboard with one view, Home, holding one card that says Hello from The Granary](images/page-decluttering-page.png)
+
+Whichever name asked for the page, the dashboard it writes carries neither, so nothing asks
+for the page a second time. When both are given, `page:` is the one read.
 
 ## What is filled in, and by what
 

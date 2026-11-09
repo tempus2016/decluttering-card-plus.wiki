@@ -31,6 +31,11 @@ to change.
 It does the same work as [Find similar cards](Visual-Editors#similar-cards-v200) in the
 editor, without needing the card installed. Nothing you paste leaves your browser.
 
+![The template builder with four tiles pasted in: it found one template, light_tile_card, with entity, name and an optional icon, and starts writing out what to paste](images/try-builder.png)
+
+*The page's own example: four tiles, three with an icon. One template comes back, with
+`icon` marked optional, and the cards to paste in their place.*
+
 ### Nothing to paste yet
 
 The same page can write a template from a description instead. Say what it makes - cards,
@@ -62,6 +67,10 @@ The type matters when the placeholder is the whole value of an option -
 `columns: '[[count]]'` gets the number, not the text. Inside a longer piece of text
 everything becomes text, and the page shows both. See [Value types](Variables#value-types).
 
+![Try a placeholder with count: 3 and offset: 2 typed in and the placeholder above entered: 10 as a number for a whole value, "10" as text inside text, then count, add and mul step by step](images/try-placeholder.png)
+
+*The example above, typed in. The chips under the placeholder box are other things to try.*
+
 It runs the card's own code, so what it shows is what a card gets. The steps that ask Home
 Assistant - `area`, `state`, `friendly_name` and the rest - read a small made-up house
 described on the page, because a web page has no Home Assistant. For your own entities, use
@@ -81,18 +90,29 @@ everything you can ask Home Assistant. It needs v2.0.0 or later.
    and save.
 3. Change the values under `decluttering_defaults` and watch the cards follow.
 
+![The sandbox dashboard: cards titled Your values, Text, Numbers, Lists and mappings, Only while another says so, When there is nothing to give, Your turn and Asking Home Assistant, each line a placeholder as written and what it gave](images/try-sandbox.png)
+
+*The sandbox with `entity` set to a kitchen light. Every line is a placeholder as written,
+then what it turned into.*
+
 ```yaml
 decluttering_defaults:
   entity: sun.sun
   text: Back Garden lights
+  messy: '  hall light  '
+  room_id: living_room
   number: 7
   offset: 2
+  decimal: 21.456
   list: [kitchen, hall, study]
+  csv: 'a, b, c'
   level: warning
   colours:
     error: red
     warning: amber
     good: green
+  mode: night
+  empty: ''
 ```
 
 Set `entity` to one of your lights. `sun.sun` works anywhere, but it has no area, device or

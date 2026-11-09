@@ -27,12 +27,14 @@ do from the one page. Each row links to where it is explained.
 | `inherit_variables` *(v1.13.0+)* | On a card inside a template: take every variable of the card around it | [below](#nesting) |
 | `for_each`, `for_each_from` | Builds a copy of the template per item | [Repeating a Template](Repeating-a-Template) |
 | `columns`, `min_column_width`, `gap`, `empty`, `lazy`, `lazy_eager` | How a repeat is laid out | [Repeat Reference](Repeat-Reference#keys-on-the-card) |
+| `slots` *(v2.9.0+)* | Cards of this card's own, put where the template left a `[[name\|slot]]` | [Slots](Slots) |
+| `variables_mobile`, `mobile_below` *(v2.9.0+)* | Values laid over `variables` on a phone, or while the card is narrow | [Visibility](Visibility#different-values-on-a-phone-variables_mobile-v290) |
 | `grid_options` *(v1.2.0+)* | The size it asks for in a sections view | [Styling](Styling#asking-for-a-size-once-v120) |
 | `visibility` | Home Assistant's conditions for showing it | [Visibility](Visibility) |
 | `style` | CSS for this card | [Styling](Styling) |
 | `fit` *(v1.1.0+)* | `contents` gives up the card's own box | [Styling](Styling#when-a-card-comes-out-spread-across-the-row-v110) |
 | `debug` *(v1.2.0+)*, `name` *(v1.14.0+)*, `redact` *(v2.1.0+)* | Show or log what the card built | [Troubleshooting](Troubleshooting#working-out-what-a-card-actually-built-v120) |
-| `strict` *(v1.2.0+)* | Make a placeholder nothing fills an error instead of showing it | [Troubleshooting](Troubleshooting#making-the-warnings-stop-a-card-instead-v120) |
+| `strict` *(v1.2.0+)* | Refuse the card, or report, when a placeholder is left unfilled; from v2.9.0 one setting each for errors and warnings | [Checks and Strict](Checks-and-Strict#strict-one-level-at-a-time-v290) |
 
 Every key, with its type and an example, is on
 [Configuration Reference](Configuration-Reference#customdecluttering-card-plus).
@@ -189,6 +191,10 @@ decluttering_templates:
             sensor: 'sensor.[[room|slug]]_temperature'
 ```
 
+The `|slug` after `room` is a step: it turns `Living Room` into `living_room`, so a room's
+name can make an entity id. Steps are introduced on
+[Variables](Variables#asking-for-a-variable-in-a-different-shape).
+
 The outer template's `let:` values and the dashboard's `decluttering_defaults` are not handed
 down; the inner card works its own out. More:
 [Templates inside templates](Defining-Templates#templates-inside-templates-inherit_variables-v1130).
@@ -336,7 +342,9 @@ code editor.
 
 ## When a card cannot be built: `on_error` (v2.0.0+)
 
-A card that cannot be built shows Home Assistant's red error card. `on_error:` shows
+A card that cannot be built shows an error card that names the template, points at the line
+that failed and, in edit mode, offers the fix *(v2.9.0+; before that, Home Assistant's red
+error box)*: see [the error card](Cards#when-a-card-cannot-be-built-the-error-card-v290). `on_error:` shows
 something of your choosing instead, or nothing at all. It can go on the card, or on the
 template for every card using it, and the card's wins.
 
@@ -366,7 +374,8 @@ decluttering_templates:
 ![The red error for a misspelled template name, the markdown stand-in for the missing custom card, and a section where the hidden card leaves no gap above a tile](images/v200-on-error.png)
 
 *Without `on_error`, with it on the template, and `on_error: hide`, which leaves only the
-tile written after it.*
+tile written after it. The first is the red error of v2.0.0; from v2.9.0 it is the
+[error card](Cards#when-a-card-cannot-be-built-the-error-card-v290).*
 
 It applies when the template does not exist, templates use each other in a loop or nest too
 deep, `strict: true` refuses, the template defines two things or none, a repeat cannot be
@@ -380,7 +389,7 @@ does. It gets the card's variables substituted, with the template's defaults whe
 a template; when the template is the thing that is missing, only the card's own variables
 are there to use, and the stand-in is shown as a badge in a view's badges and as a card
 anywhere else. The original error still goes to the browser console, saying `on_error` was
-shown instead, and a stand-in that fails too shows the normal error.
+shown instead, and a stand-in that fails too shows the error card.
 
 ## Using a template in a place it was not meant for
 

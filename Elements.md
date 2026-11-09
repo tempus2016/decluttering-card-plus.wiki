@@ -133,6 +133,62 @@ decluttering_templates:
         navigation_path: '[[path]]'
 ```
 
+On the floorplan, two labels and two buttons from those:
+
+```yaml
+- type: picture-elements
+  image: /local/floorplan.svg
+  elements:
+    - type: custom:decluttering-card-plus
+      template: temp_label
+      variables:
+        - entity: sensor.living_room_temperature
+      style:
+        top: 40%
+        left: 26%
+    - type: custom:decluttering-card-plus
+      template: temp_label
+      variables:
+        - entity: sensor.kitchen_temperature
+        - prefix: 'Kitchen '
+      style:
+        top: 40%
+        left: 72%
+    - type: custom:decluttering-card-plus
+      template: room_button
+      variables:
+        - icon: mdi:bed
+        - title: Bedroom
+        - path: /lovelace/bedroom
+      style:
+        top: 80%
+        left: 26%
+    - type: custom:decluttering-card-plus
+      template: room_button
+      variables:
+        - icon: mdi:coat-rack
+        - title: Hallway
+        - path: /lovelace/hallway
+      style:
+        top: 80%
+        left: 72%
+```
+
+![A floorplan with a temperature label in the living room and the kitchen, and an icon in the bedroom and the hallway](images/elements-types.png)
+
+*The kitchen label has a prefix; the living room one takes the empty default.*
+
+## An element template, or `repeat:` inside one card
+
+An element template is for a marker reused on different pictures, or placed by hand at its
+own coordinates, as above. When one card carries many of the same marker, a floorplan with
+an icon per light, one entry can [repeat](#one-entry-many-elements-v290) instead, with the
+coordinates in each item. A card template with `'[[marker|repeat:lights]]'` in its
+`elements:` list does the same from inside the template; see
+[List Entries](List-Entries#a-block-per-item-repeat). The rule of thumb is the same as for
+rows: a template per element when the element is reused or hand-placed, a repeat when one
+card lists many of the same thing.
+
 ## In other cards' `elements:` lists
 
 An element template is not limited to Picture Elements. Any card that draws its overlay
@@ -234,6 +290,7 @@ The keys this page uses, and the common ones beside them.
 | `variables:` | instance | list or mapping | Values to substitute |
 | `style:` | instance | mapping | Position within the Picture Elements card, or any card that uses its elements |
 | `element:` *(v1.12.0+)* | instance | mapping | Laid over what the template builds, as written — see [Using Templates](Using-Templates#changing-one-card-without-a-new-template-v1120) |
+| `for_each:`, `for_each_from:` *(v2.9.0+)* | instance | list or mapping | An element per item; see [One entry, many elements](#one-entry-many-elements-v290) |
 
 Every key, with an example of each, is in the
 [Configuration Reference](Configuration-Reference#customdecluttering-card-plus).

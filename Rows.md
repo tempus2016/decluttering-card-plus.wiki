@@ -107,6 +107,51 @@ decluttering_templates:
       type: divider
 ```
 
+In an Entities card, one of each:
+
+```yaml
+- type: entities
+  title: Bedroom
+  entities:
+    - type: custom:decluttering-card-plus
+      template: plain_row
+      variables:
+        - entity: sensor.bedroom_temperature
+        - name: Temperature
+    - type: custom:decluttering-card-plus
+      template: action_row
+      variables:
+        - entity: light.bedroom
+        - name: Bedside lamp
+    - type: custom:decluttering-card-plus
+      template: line
+    - type: custom:decluttering-card-plus
+      template: when_on_row
+      variables:
+        - entity: light.reading_lamp
+        - name: Reading lamp is on
+    - type: custom:decluttering-card-plus
+      template: when_on_row
+      variables:
+        - entity: switch.cd_heater_switch
+        - name: Heater is on
+```
+
+![An Entities card titled Bedroom: a temperature row, a Bedside lamp row with a Toggle button, a divider, and a Reading lamp is on row with its toggle](images/rows-types.png)
+
+*The heater is off, so its conditional row is not drawn; the reading lamp is on, so its row is.*
+
+## A row template, or `repeat:` inside one card
+
+Two ways give an Entities card a row per thing, and they suit different cards. A row template
+is for a row that is reused across different cards, or placed by hand between rows written
+out, as above: each card names the template and gives it values. `repeat:` inside a card
+template is for one card that lists many of the same thing, every light in the house say:
+the template holds the row once, as an [item](List-Entries#a-block-per-item-repeat), and the
+card writes `'[[row|repeat:lights]]'` where the rows go. A row template can repeat too, with
+`for_each` on its entry (below), which is the middle ground: a hand-placed entry that becomes
+several rows.
+
 ## Editing rows visually
 
 The template editor offers a **Row** tab when the template's content type is set to Row,
@@ -150,6 +195,7 @@ The keys this page uses, and the common ones beside them.
 | `template:` | instance | Name of the template |
 | `variables:` | instance | Values to substitute, as a list (`- name: value`) or a mapping |
 | `row:` *(v1.12.0+)* | instance | Laid over what the template builds, as written — see [Using Templates](Using-Templates#changing-one-card-without-a-new-template-v1120) |
+| `for_each:`, `for_each_from:` *(v2.9.0+)* | instance | A row per item, in place; see [One entry, many rows](#one-entry-many-rows-v290) |
 
 `visibility:` on the instance does nothing on a row: Home Assistant only applies it around
 cards and badges. Use a `type: conditional` row, as above, instead. A template's own

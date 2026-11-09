@@ -4,6 +4,36 @@ What the pieces are called, what each one is for, and where to read more. This p
 teach any one thing in detail; it is the map. If you have used the card for a while and keep
 hunting for where something lives, the [table at the end](#where-to-find-things) is for you.
 
+```mermaid
+flowchart TB
+  subgraph lender["A lending dashboard, or the library"]
+    lent["decluttering_templates: lent to every dashboard that borrows"]
+  end
+  subgraph dash["Your dashboard"]
+    tpl["decluttering_templates:<br/>room_light, written once, with placeholders<br/>for the light and the room"]
+    def["default: in the template<br/>decluttering_defaults: on the dashboard, a view or a section"]
+    steps["Steps reshape a value as it goes in:<br/>title, slug, area, friendly_name, add"]
+    c1["Card: template room_light<br/>variables: the kitchen light"]
+    c2["Card: template room_light<br/>variables: the bedroom light"]
+    rep["Card: template room_light<br/>for_each_from: every light"]
+    b1["A tile for the kitchen"]
+    b2["A tile for the bedroom"]
+    bn["A tile per light"]
+  end
+  lent -. borrowed with decluttering_templates_from .-> tpl
+  tpl --> c1 --> b1
+  tpl --> c2 --> b2
+  tpl --> rep --> bn
+  def -. fill what a card leaves out .-> c1
+  def -.-> c2
+  steps -.-> tpl
+```
+
+One template, written once at the top; cards that name it and give it values; defaults for what
+a card leaves out; steps that reshape a value on its way in; a repeat that fans one template
+out over everything Home Assistant knows; and a dashboard that lends its templates to the
+others. The rest of this page takes those one at a time.
+
 ---
 
 ## Templates and the cards that use them
@@ -75,9 +105,13 @@ The same `custom:decluttering-card-plus` type is used in every one of those plac
 [List Entries](List-Entries).
 
 **Strategies** are different: they are not templates, but they build whole sections, badges
-or views from a description, repeating some of them. A view strategy writes a view; a
-dashboard strategy writes a whole dashboard. Templated cards inside them work as usual.
-More: [Repeating Sections and Badges](Repeating-Sections).
+or views from a description, repeating some of them. A view strategy writes a view; a section
+strategy writes one section of a sections view; a dashboard strategy writes a whole dashboard.
+Templated cards inside them work as usual. More: [Repeating Sections and Badges](Repeating-Sections).
+
+One more kind, `dashboard:`, holds a whole dashboard: its title, its views and the cards in
+them. A dashboard strategy's `page:` names it, and the dashboard becomes what it builds. More:
+[Page Templates](Page-Templates).
 
 ---
 
@@ -102,6 +136,41 @@ One more key looks similar but is not a value at all:
 
 So `variables:` means *values* on a card and *descriptions* in a template. A declaration can
 carry a `default:` of its own, which counts as a default.
+
+The same template, with a value from each place:
+
+```yaml
+decluttering_templates:
+  room_tile:
+    card:
+      type: tile
+      entity: '[[light]]'
+      name: '[[room]] light'
+      color: '[[accent]]'
+    default:
+      - accent: amber               # the template's author: when nothing else says
+    let:
+      light: light.[[room|slug]]    # worked out from room; nothing overrides it
+
+views:
+  - decluttering_defaults:
+      accent: teal                  # this view's choice, nearer than the template's
+    cards:
+      - type: custom:decluttering-card-plus
+        template: room_tile
+        variables:
+          room: Kitchen             # the card: what differs from card to card
+      - type: custom:decluttering-card-plus
+        template: room_tile
+        variables:
+          room: Bedroom
+          accent: purple            # the card beats every default
+```
+
+![Two tiles from one template: Kitchen light in teal from the view's default, Bedroom light in purple from the card](images/concept-values.png)
+
+*The kitchen takes the view's teal, which is nearer than the template's amber. The bedroom card
+says purple itself. Both lights were worked out by `let`.*
 
 When several give the same name a value, the order is: `let` first (nobody can override
 it), then the card's `variables:`, then defaults, the nearest first (section, view, template,
@@ -195,6 +264,7 @@ in Away mode), list that entity in `rebuild_on:` on the card, and read it with
 | Template builder | Paste cards you already have and get the template they are copies of | [Trying It Out](Trying-It-Out) |
 | Try a placeholder | See what each step of a chain gives, in the browser | [Trying It Out](Trying-It-Out) |
 | `debug:` on a card | Shows or logs what the card built and where every value came from | [Troubleshooting](Troubleshooting#working-out-what-a-card-actually-built-v120) |
+| The health card and badge | List every card on the dashboard pointing at a missing template or leaving a variable unset | [Health](Health) |
 
 ---
 

@@ -25,8 +25,10 @@ On this page:
 - [`custom:decluttering-card-plus`](#customdecluttering-card-plus)
 - [`custom:decluttering-template-plus`](#customdecluttering-template-plus)
 - [The view strategy](#the-view-strategy-v1110)
+- [The section strategy](#the-section-strategy-v290)
 - [The dashboard strategy](#the-dashboard-strategy-v200)
 - [Host classes](#host-classes)
+- [`custom:decluttering-card-plus-health-card`](#customdecluttering-card-plus-health-card-v290)
 - [Registered card types](#registered-card-types)
 - [Error messages](#error-messages)
 - [Console warnings](#console-warnings)
@@ -162,7 +164,7 @@ first. Every other key below is inherited whole, and replaced whole if the child
 | `category` *(v1.8.0+)* | text | Groups the template in the picker: `Lighting · room_tile` | `category: Lighting` |
 | `name` *(v1.14.0+)* | text | Labels its cards in `debug` console output and in dashboard health. Placeholders are filled; a card's own `name` wins | `name: '[[room]] light'` |
 | `deprecated` *(v2.0.0+)* | `true`, or a message | Marks the template as on its way out: a console warning, a note in the editors, sorted last in the picker. Cards still render. See [Defining Templates](Defining-Templates#retiring-a-template-deprecated-v200) | `deprecated: Use room_tile_v2` |
-| `examples` *(v2.0.0+)* | list of variable sets | Example values: the editor's preview and *Start from example*, and checked by dashboard health. See [Defining Templates](Defining-Templates#showing-how-it-is-used-examples-v200) | `examples: [{light: light.kitchen_ceiling, room: Kitchen}]` |
+| `examples` *(v2.0.0+)* | list of variable sets | Example values: the template editor's preview, the card editor's **Preset** dropdown *(v2.9.0+; Start from example before that)*, and checked by dashboard health. An entry can be `{name, values}` to name the preset. See [Defining Templates](Defining-Templates#examples-as-presets-v290) | `examples: [{light: light.kitchen_ceiling, room: Kitchen}]` |
 | `author` *(v2.6.0+)* | text, or a mapping of `name`, `github`, `email`, `url` | Who wrote it, shown before installing. Not inherited. See [Sharing a Template](Sharing-a-Template#saying-who-wrote-it-and-what-it-needs-v260) | `author: {name: Sam, github: sam}` |
 | `license` *(v2.6.0+)* | text | The licence it is shared under. Not inherited | `license: MIT` |
 | `help`, `homepage` *(v2.6.0+)* | link | A page that explains it, and where it lives. `http` or `https` only. Not inherited | `homepage: https://github.com/sam/templates` |
@@ -294,7 +296,7 @@ card's `entities:`, and in a Picture Elements card's `elements:`. See
 | Key | Type | What it does | Example |
 | --- | --- | --- | --- |
 | `card` / `badge` / `row` / `element` *(v1.12.0+)* | mapping | Laid over what the template builds, taken as written. `null` removes a key; under a list, `__append__`, `__prepend__`, `__update__` and `__remove__` edit it *(v2.0.0+)*. Must match the template's kind. See [Using Templates](Using-Templates#changing-one-card-without-a-new-template-v1120) | `card: {features: {__append__: [{type: light-brightness}]}}` |
-| `style` | text (CSS) | Extra CSS, after the template's. See [Styling](Styling) | `style: 'ha-card { --ha-card-border-width: 0; }'` |
+| `style` | text (CSS) | Extra CSS, after the template's. Only custom properties set on `:host` reach the wrapped card; an `ha-card` selector never matches it. See [Styling](Styling#read-this-first-what-css-can-reach) | `style: ':host { --ha-card-border-width: 0; }'` |
 | `style` | mapping | **In a Picture Elements card only**: the element's position, read by Home Assistant. See [Elements](Elements) | `style: {top: 40%, left: 25%}` |
 | `grid_options` *(v1.2.0+)* | mapping | The size it asks for in a sections view. Beats the template's. Placeholders are not filled here | `grid_options: {columns: 12}` |
 | `visibility` | list | Home Assistant's own visibility conditions, for cards and badges. See [Visibility](Visibility) | `visibility: [{condition: state, entity: input_boolean.guests, state: 'on'}]` |
@@ -419,7 +421,48 @@ views:
 
 ## The section strategy *(v2.9.0+)*
 
-On a section in a sections view: `strategy: {type: custom:decluttering-card-plus, template: …}`, with `variables:`, or a written-out `section:` in place of `template:`. See [Repeating Sections and Badges](Repeating-Sections).
+On one section of a sections view, `strategy:` with `type: custom:decluttering-card-plus`
+writes that section: a card built from a template, or a section written out with its
+placeholders filled. Home Assistant 2026.11 lists it under **Community sections** when a
+section is added. See
+[Repeating Sections and Badges](Repeating-Sections#one-section-from-a-template-the-section-strategy-v290).
+
+| Key | Type | What it does | Example |
+| --- | --- | --- | --- |
+| `type` | text | `custom:decluttering-card-plus` | |
+| `template` | text | The section is one `custom:decluttering-card-plus` card built from this template. A `group:` template lays its cards out across the section; a card template gives a section of one card | `template: room_section` |
+| `variables` | mapping, or a list | With `template`, the card's variables. With `section`, the values its placeholders are filled from | `variables: {area: Kitchen}` |
+| *anything a card takes* | | With `template`, carried onto the card as written: a repeat, `on_error`, `strict`, `grid_options`… | `for_each_from: {area: Kitchen}` |
+| `section` | mapping | In place of `template`: the section as written, placeholders filled from `variables` once, and templated cards in it handed those values. Without `type` it is a `grid`. Written again when the entity, device, area or floor registry changes | `section: {cards: [...]}` |
+
+Nothing here repeats: Home Assistant asks a section strategy for one section, so a section
+per item is the [view strategy](#the-view-strategy-v1110)'s job.
+
+```yaml
+views:
+  - title: Rooms
+    type: sections
+    sections:
+      - strategy:
+          type: custom:decluttering-card-plus
+          template: room_section
+          variables:
+            - area: Living Room
+            - temperature: sensor.living_room_temperature
+      - strategy:
+          type: custom:decluttering-card-plus
+          variables:
+            - area: Bedroom
+          section:
+            cards:
+              - type: heading
+                heading: '[[area]]'
+              - type: custom:decluttering-card-plus
+                template: light_tile
+                for_each_from:
+                  area: '[[area]]'
+                  domain: light
+```
 
 ## The dashboard strategy *(v2.0.0+)*
 
@@ -451,6 +494,7 @@ Classes on the element wrapping the card, for use in `style`. See
 | `decluttering-fit-contents` *(v1.1.0+)* | a card set to `fit: contents` |
 | `child-card-hidden` | a card whose wrapped card has hidden itself (its own visibility, or a conditional) |
 | `decluttering-report` *(v2.0.0+)* | a card showing `debug: report` |
+| `decluttering-many` *(v2.9.0+)* | a row or picture element entry that repeats: the rows or elements it built take the slot and the wrapper has no box of its own |
 
 A card still on its way draws a skeleton whose look a theme can set with `--decluttering-skeleton-color` and `--decluttering-skeleton-animation` *(v2.9.0+)*. See [Styling](Styling#while-a-card-is-on-its-way-v290).
 
@@ -480,19 +524,24 @@ Works as a card or as a view badge. See [The Health Card and Badge](Health).
 | `custom:decluttering-card-plus` | Uses a template. In the card picker and the badge picker |
 | `custom:decluttering-template-plus` | Defines a template |
 | `custom:decluttering-card-plus-group` *(v1.14.0+)* | What a `group:` template builds; you never need to write it |
+| `custom:decluttering-card-plus-health-card` *(v2.9.0+)* | The [health card](Health), in the card picker and the badge picker |
 | `custom:decluttering-card` | Alias, registered only when the original card is not installed |
 | `custom:decluttering-template` | Alias, likewise |
 
 A template with `publish:` also gets an entry of its own in the picker, which inserts an
 ordinary `custom:decluttering-card-plus` card. The same resource registers the view strategy
-*(v1.11.0+)* and the dashboard strategy *(v2.0.0+)*, both as `custom:decluttering-card-plus`.
+*(v1.11.0+)*, the dashboard strategy *(v2.0.0+)* and the section strategy *(v2.9.0+)*, all as
+`custom:decluttering-card-plus`.
 See [Migrating from decluttering-card](Migrating-from-decluttering-card).
 
 ---
 
 ## Error messages
 
-Shown on the card in place of what it builds. Set [`on_error`](Using-Templates#when-a-card-cannot-be-built-on_error-v200)
+Shown in place of what the card builds. From v2.9.0 that is the card's own
+[error card](Cards#when-a-card-cannot-be-built-the-error-card-v290), which names the template and the line that
+failed and keeps the message under **Details**; a row, a badge or a picture element shows
+the plain red alert. Set [`on_error`](Using-Templates#when-a-card-cannot-be-built-on_error-v200)
 to show something else instead.
 
 | Message | Meaning |
@@ -509,11 +558,11 @@ to show something else instead.
 | `for_each needs a template that defines a card. …` | A repeat of a badge, row or element template |
 | `A repeated card can only build cards, but template_by_domain picked "…", which builds a …` *(v2.0.0+)* | A repeat's `template_by_domain` picked a non-card template |
 | `No template for the domain "…" in template_by_domain, and no default: or template: to fall back on.` *(v2.0.0+)* | `template_by_domain` met a domain it has no entry for |
-| `This variable has no value: …` / `These variables have no value: …` *(v1.2.0+)* | `strict: true`, and a placeholder nothing fills |
+| `This variable has no value: …` / `These variables have no value: …` *(v1.2.0+)* | `strict: true`, or `errors: fail`, and a placeholder nothing fills. The error card shows the line, `name: ← (unset) has no value` *(v2.9.0+)* |
 | `The template "…" uses itself (…), which would never finish.` *(v1.2.0+)* | A template that contains itself. See [Troubleshooting](Troubleshooting#the-tab-stops-responding-when-a-dashboard-loads-v120) |
 | `These templates use each other in a loop (…)` *(v1.2.0+)* | Two or more templates containing each other |
 | `Templates are nested more than 25 deep (…)` *(v1.2.0+)* | Templates inside templates, too deep |
-| `The card this builds needs …, which is not installed or has not loaded.` *(v2.0.0+)* | A custom card the template uses is missing. Shown only with `on_error`; otherwise Home Assistant's own error shows |
+| `The card this builds needs …, which is not installed or has not loaded.` *(v2.0.0+)* | A custom card the template uses is missing. The error card shows the line, `type: custom:… ← not registered` *(v2.9.0+; before that, Home Assistant's own error)* |
 | `A check stopped this card being built: …` *(v2.9.0+)* | A failed `error` check, with `continue_rendering: false` or under `strict:` failing on errors. See [Troubleshooting](Troubleshooting#a-check-stopped-this-card-being-built-v290) |
 
 ## Console warnings

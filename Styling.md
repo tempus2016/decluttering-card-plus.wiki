@@ -149,6 +149,7 @@ The wrapper element carries a class you can target:
 | `decluttering-fit-contents` *(v1.1.0+)* | A card set to `fit: contents` |
 | `child-card-hidden` | The wrapped card has hidden itself, through its `visibility` conditions or as a `conditional` card, or `on_error: hide` is hiding it. The wrapper hides with it, so it leaves no gap |
 | `decluttering-report` *(v2.0.0+)* | A card set to `debug: report`, which shows the report panel under the card |
+| `decluttering-many` *(v2.9.0+)* | A row or element entry that repeats, where the rows or elements it built take the slot and the wrapper has no box of its own |
 
 ```css
 :host(.decluttering-container) {
@@ -209,6 +210,48 @@ fit: contents
 | absent, or `box` | Keeps a box of its own — how it has always worked |
 | `contents` | Gives that box up |
 
+The same three buttons both ways, from a template that gives its `custom:button-card` a width:
+
+```yaml
+decluttering_templates:
+  nav_button:
+    card:
+      type: custom:button-card
+      name: '[[name]]'
+      icon: '[[icon]]'
+      styles:
+        card:
+          - width: 120px
+```
+
+```yaml
+type: horizontal-stack
+cards:
+  - type: custom:decluttering-card-plus
+    template: nav_button
+    fit: contents
+    variables:
+      - name: Home
+      - icon: mdi:home
+  - type: custom:decluttering-card-plus
+    template: nav_button
+    fit: contents
+    variables:
+      - name: Lights
+      - icon: mdi:lightbulb
+  - type: custom:decluttering-card-plus
+    template: nav_button
+    fit: contents
+    variables:
+      - name: Heating
+      - icon: mdi:radiator
+```
+
+![Two rows of the same three buttons: without fit they sit spread across the row, with fit: contents they sit together at the left](images/style-fit.png)
+
+*Without `fit` each button sits at the left of a third of the row. With `fit: contents` the
+stack lays the buttons out itself, so they sit together.*
+
 **It is not the default, and cannot be.** A card with no box of its own has nothing for
 `style` to paint on: `:host(.decluttering-container) { border: ... }` simply stops showing,
 and the card editor warns if you set both. The `height: 100%` this card normally carries
@@ -235,6 +278,10 @@ gap: 16
 
 `gap` is the space between copies, in pixels. Leave it out and they sit at whatever
 Home Assistant uses everywhere else, which is 8px at the time of writing.
+
+![The same five light tiles twice, three to a row: with gap: 24 they sit well apart, with gap left out they sit at Home Assistant's usual 8px](images/style-gap.png)
+
+*`gap: 24` above, nothing set below.*
 
 It is not only for repeats. On a card whose template builds a `vertical-stack`,
 `horizontal-stack` or `grid`, `gap` spaces the cards inside that too:
@@ -313,6 +360,25 @@ my_theme:
 The animation property takes a CSS `animation` value. It needs keyframes the card can see,
 which a theme cannot add, so most themes leave it alone. The block keeps the card's
 `--ha-card-border-radius`.
+
+The block is easiest to see on a [lazy](Repeating-a-Template#long-repeats-lazy-v200) repeat,
+where every copy that has not come near the screen yet holds its place this way:
+
+```yaml
+type: custom:decluttering-card-plus
+template: light_tile
+for_each:
+  - entity: light.living_room
+  - entity: light.kitchen
+  # ...twenty entries
+columns: 2
+lazy: true
+```
+
+![A sections view of light tiles two to a row: the first fourteen are built, the last six are plain grey blocks the size of a tile](images/style-skeleton.png)
+
+*The copies below the fold are grey blocks at a tile's height until the page is scrolled
+towards them.*
 
 ## Alternatives
 

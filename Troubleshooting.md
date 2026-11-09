@@ -45,12 +45,13 @@ Causes, in order of likelihood:
 1. **Typo.** The name in the template and the name in `variables` must match exactly, and
    they are case sensitive. `[[Light]]` ≠ `[[light]]`.
 2. **No default and nothing passed.** Add it to the template's `default`.
-3. **A word after the bar that is not a transform.** `|slug`, `|upper`, `|lower`, `|title`,
-   `|kebab`, `|trim` and `|capitalize` are transforms, as are `|replace:`, `|prefix:`,
+3. **A word after the bar that is not a step.** `|slug`, `|upper`, `|lower`, `|title`,
+   `|kebab`, `|trim` and `|capitalize` are steps, as are `|replace:`, `|prefix:`,
    `|suffix:`, `|max:` and `|map:` with an argument. Anything else after the bar is not
    recognised, and nothing is substituted — one unknown word leaves the whole placeholder
    alone rather than applying half the chain. See
-   [Variables](Variables#asking-for-a-variable-in-a-different-shape). From v2.0.0 the
+   [Variables](Variables#asking-for-a-variable-in-a-different-shape), and every step on
+   [Placeholder Reference](Placeholder-Reference). From v2.0.0 the
    template editor [says so while you write](Visual-Editors#placeholders-that-will-not-work-v200),
    with the step you probably meant.
 4. **A `with:` or `repeat:` naming an item template that is not there** *(v2.6.0+ says so)*. `[[camera_entri|with:camera=…]]`, with the template called `camera_entry`, is left as written. The console now says *… uses [[camera_entri|with:…]], but there is no item template called camera_entri here*, and [`debug: console`](#in-the-browser-console-debug-console-v1130) shows the same reason against that placeholder. Check the name, that the template has an `item:` body rather than `card:`, and that it is in this dashboard's `decluttering_templates`. See [List Entries](List-Entries#item-templates-a-block-with-defaults-of-its-own). Before v2.6.0 it said only that nothing gave the placeholder a value.
@@ -108,7 +109,8 @@ The name could not be found on this dashboard.
 ![The card editor showing "No template exists with this name" under the template field](images/missing-template.png)
 
 *The editor says so under the template field, and the preview gives the name it looked
-for — quicker than reading the red card on the dashboard.*
+for. On the dashboard the [error card](Cards#when-a-card-cannot-be-built-the-error-card-v290) *(v2.9.0+)* says the
+same, with the nearest name and, in edit mode, a button to use it.*
 
 - **Check the spelling** against the template's name.
 - **Check where you defined it.** `decluttering_templates` must be at the **root** of the
@@ -437,7 +439,9 @@ A template name that does not exist now offers the closest one that does:
 
 Usually that is a typo, or a template that was renamed. If the name you wanted is on
 another dashboard, list that dashboard in
-[`decluttering_templates_from`](Sharing-Templates-Between-Dashboards).
+[`decluttering_templates_from`](Sharing-Templates-Between-Dashboards). From v2.9.0 the
+[error card](Cards#when-a-card-cannot-be-built-the-error-card-v290) on the dashboard makes the same offer, and in
+edit mode an administrator gets a **Use room_tile** button that rewrites the card.
 
 ## Working out what a card actually built (v1.2.0+)
 
@@ -665,15 +669,10 @@ The [health card](Health) lists every such card on the dashboard.
 
 ## Making the warnings stop a card instead (v1.2.0+)
 
-From v2.9.0 `strict:` takes errors and warnings one at a time, each to be ignored, reported
-or, for errors, refused, and it can be set for a whole dashboard, view or section. That is
-all on [Checks and Strict](Checks-and-Strict#strict-one-level-at-a-time-v290). This section
-is about the refusal itself.
-
-
-Nothing here normally stops a card rendering — a template can be edited after the cards
-that use it, so a card that looks wrong now may be right in a moment. If you are building a
-template for other people, you may want the opposite:
+`strict:` is a feature, not a fault, and it has a page of its own:
+[Checks and Strict](Checks-and-Strict#strict-one-level-at-a-time-v290) says what it refuses,
+what it reports, and where it can be written. This section is for when a card has refused
+and you want it back.
 
 ```yaml
 type: custom:decluttering-card-plus
@@ -683,7 +682,10 @@ strict: true
 
 ![A card refusing because a variable has no value](images/strict.png)
 
-Any placeholder still unfilled once the card is built makes it refuse, naming them:
+Any placeholder still unfilled once the card is built makes it refuse, naming them. From
+v2.9.0 that is the [error card](Cards#when-a-card-cannot-be-built-the-error-card-v290), with the line that failed,
+`room: ← (unset) has no value`, and in edit mode a **Set room** button; the full message is
+under **Details**:
 
 > This variable has no value: [[room]]. The card is set to strict, so it refuses rather than
 > rendering the brackets.
@@ -692,6 +694,11 @@ With more than one, it starts *These variables have no value:* and lists them. G
 one a value on the card or a default in the template, or set an
 [`on_error:`](Configuration-Reference#customdecluttering-card-plus) to show something else
 in its place.
+
+If the card does not say `strict:` itself, something above it does *(v2.9.0+)*: the
+template, beside its `card:`, or a `decluttering_strict:` on the section, the view or the
+dashboard. The nearest setting wins, and `strict: false` on the card opts it out of all of
+them. See [where it can be written](Checks-and-Strict#where-it-can-be-written-v290).
 
 Unset variables are only refused on a single card. On a card with `for_each` or
 `for_each_from` they are not, and placeholders in `style:` are never checked, so a repeat
@@ -739,10 +746,13 @@ scroll, and you can ignore it if that is what you want.
 ## "The card this builds needs …, which is not installed or has not loaded" (v2.0.0+)
 
 The template builds a `custom:` card, such as `custom:mushroom-template-card`, that is not
-installed, or whose resource has not loaded. Without `on_error:` you get Home Assistant's
-own red *Custom element doesn't exist* card, the same as writing the card by hand. With
-`on_error:` set, the card waits two seconds for the resource, then shows its `on_error:`
-instead, and the console says why:
+installed, or whose resource has not loaded. The card waits two seconds for the resource,
+the same wait Home Assistant gives one, then shows the
+[error card](Cards#when-a-card-cannot-be-built-the-error-card-v290) *(v2.9.0+)* with the line that failed,
+`type: custom:mushroom-template-card ← not registered`, and in edit mode an **Open
+template** button. Before v2.9.0 it was Home Assistant's own red *Custom element doesn't
+exist* card, the same as writing the card by hand. With `on_error:` set, the card shows that
+instead, and either way the console says why:
 
 > decluttering-card-plus: The card this builds needs custom:mushroom-template-card, which is
 > not installed or has not loaded. Showing this card's on_error: instead.

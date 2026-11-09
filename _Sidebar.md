@@ -4,6 +4,7 @@
 - [Home](Home)
 - [Installation](Installation)
 - [Quick Start](Quick-Start)
+- [Your First Template](Your-First-Template)
 - [Trying It Out](Trying-It-Out)
 - [Template Builder](https://tempus2016.github.io/decluttering-card-plus/builder.html)
 - [Try a Placeholder](https://tempus2016.github.io/decluttering-card-plus/playground.html)

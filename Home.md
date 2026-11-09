@@ -8,7 +8,7 @@ many times as you like — passing in the bits that change as *variables*.
 
 ![Four room cards built from a single template](images/overview.png)
 
-Every card above came from one nine-line template. Adding a fifth room is one more line.
+Every card above came from one template of about twenty lines, the room card on [Cards](Cards). Adding a fifth room is one more card naming its light and sensor.
 
 ---
 
@@ -18,6 +18,7 @@ Every card above came from one nine-line template. Adding a fifth room is one mo
 | --- | --- |
 | Get it installed | [Installation](Installation) |
 | Build your first template in five minutes | [Quick Start](Quick-Start) |
+| Turn a tile card you already have into a template, every line explained | [Your First Template](Your-First-Template) |
 | Make a template from cards you already have, or by answering a few questions | [Template Builder](https://tempus2016.github.io/decluttering-card-plus/builder.html) |
 | See what a placeholder gives back, step by step | [Try a Placeholder](https://tempus2016.github.io/decluttering-card-plus/playground.html) |
 | See how the pieces fit together before diving in | [How It Fits Together](Concepts) |

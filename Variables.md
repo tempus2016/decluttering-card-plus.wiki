@@ -40,6 +40,7 @@ On this page:
 - [Times: `relative`, `format:` and `age`](#times-relative-format-and-age-v290)
 - [Standing in for what nothing set: `|default:`](#standing-in-for-what-nothing-set-default-v120)
 - [Putting a mapping in on purpose](#putting-a-mapping-in-on-purpose-v120)
+- [What a choose selector picked: `.chosen`](#what-a-choose-selector-picked-chosen-v260)
 - [Switching an option on and off: `bool`](#switching-an-option-on-and-off-bool-v1120)
 - [A variable the template can do without](#a-variable-the-template-can-do-without-v110)
 - [Keeping a value only while another variable says so: `if:`](#keeping-a-value-only-while-another-variable-says-so-if-v1120)
@@ -371,14 +372,35 @@ ever mentioning the entity id.
 
 | Transform | Does | `John's Back Garden` becomes |
 | --- | --- | --- |
-| `slug` | Lower case; anything that is not a letter or digit becomes `_` | `john_s_back_garden` |
+| `slug` | Lower case; every run of anything but a letter a to z or a digit becomes one `_`, trimmed from the ends | `john_s_back_garden` |
 | `upper` | Upper case | `JOHN'S BACK GARDEN` |
 | `lower` | Lower case | `john's back garden` |
 | `title` | Capitalises each word | `John's Back Garden` |
-| `kebab` *(v1.1.0+)* | Lower case; anything that is not a letter or digit becomes `-` | `john-s-back-garden` |
+| `kebab` *(v1.1.0+)* | As `slug`, with `-` | `john-s-back-garden` |
 
 Transforms chain, left to right: `[[room|slug|upper]]` gives `JOHN_S_BACK_GARDEN`. Order
 matters, since `slug` lower-cases first — `[[room|upper|slug]]` gives `john_s_back_garden`.
+
+Only the letters a to z count as letters, so `slug` and `kebab` replace an accented one like
+any other character: `Café Bar` becomes `caf_bar`, and `Café` on its own becomes `caf`, the
+`_` at the end trimmed.
+
+`kebab` is for the places Home Assistant wants hyphens, a view's path above all. A button
+that opens a room's own view can build the link from the room's name:
+
+```yaml
+decluttering_templates:
+  room_button:
+    card:
+      type: button
+      entity: '[[light]]'
+      name: '[[room]]'
+      tap_action:
+        action: navigate
+        navigation_path: '/lovelace/[[room|kebab]]'
+```
+
+With `room: Living Room` the button goes to `/lovelace/living-room`.
 
 ### Tidying up text somebody typed (v1.3.0+)
 
@@ -465,9 +487,10 @@ garble it, so the placeholder stays visible instead. The
 [sums](#sums-add-sub-mul-div-mod-round-and-pad-v200) and
 [list steps](#lists-join-split-first-last-and-count-v200) below are the exceptions.
 
-> **Only those twelve are transforms**, alongside the steps covered further down (the sums
-> and list steps, `json`, `bool`, `if:`, `exists`, `contains:`, `find:`, `default:`, `or:`,
-> `with:`, `repeat:` and the ones that ask Home Assistant). A word after the bar
+> **Only those twelve are transforms**, alongside the steps covered further down and on
+> [Placeholder Reference](Placeholder-Reference): the sums, list, colour and time steps,
+> `json`, `raw`, `yaml`, `bool`, `if:`, `unless:`, `switch:`, `exists`, `contains:`, `find:`,
+> `default:`, `or:`, `with:`, `repeat:` and the ones that ask Home Assistant. A word after the bar
 > that is none of those is not recognised, so nothing is substituted and you are left looking at `[[room|shout]]` in the
 > card. That is deliberate: a silent empty string would be far harder to spot. The same goes
 > for a chain: one unknown word in it leaves the whole placeholder alone rather than
@@ -514,6 +537,57 @@ of it. Results are tidied to fifteen significant digits, so
 The number after the colon can come from another variable: `[[index|add:[[offset]]]]` waits
 for `offset` and then adds what it became.
 
+`pad:` is for numbering. A repeat's `index` runs 1, 2, 3, and `pad:2` writes it `01`, `02`,
+`03`, so the names line up and sort:
+
+```yaml
+decluttering_templates:
+  numbered_lamp:
+    card:
+      type: tile
+      entity: '[[entity]]'
+      name: 'Lamp [[index|pad:2]]'
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: numbered_lamp
+for_each:
+  - entity: light.living_room
+  - entity: light.kitchen
+  - entity: light.bedroom
+```
+
+The three tiles are *Lamp 01*, *Lamp 02* and *Lamp 03*. A tenth would be *Lamp 10*: `pad:`
+only adds zeros to a number shorter than asked.
+
+`mod:` is the remainder, which is how a repeat gives every other copy a different look.
+`[[index|mod:2]]` is `1` for the first, third and fifth copy and `0` for the rest, and a
+`map:` after it turns that into a colour:
+
+```yaml
+decluttering_templates:
+  striped_tile:
+    card:
+      type: tile
+      entity: '[[entity]]'
+      color: '[[index|mod:2|map:1=teal,0=amber]]'
+      features:
+        - type: toggle
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: striped_tile
+for_each:
+  - entity: light.living_room
+  - entity: light.kitchen
+  - entity: light.bedroom
+  - entity: light.hallway
+```
+
+![Four light tiles in turn teal, amber, teal and amber](images/vars-mod.png)
+
 A value that is not a number, a decimal handed to `pad`, or an argument that cannot be used
 (`div:0`, `mod:0`, `round` beyond 15 places, a word where a number should be) leaves the
 value exactly as it was, and the browser console says why. A `null` is not a number either,
@@ -556,6 +630,20 @@ decluttering_templates:
       title: Lights
       entities: '[[lights|split]]'
 ```
+
+`first` and `last` pick the two ends of a list, which is enough for a heading that names a
+range without listing it:
+
+```yaml
+decluttering_templates:
+  room_span:
+    card:
+      type: heading
+      heading: '[[rooms|split|first]] to [[rooms|split|last]]'
+      icon: mdi:home-group
+```
+
+With `rooms: Living Room, Kitchen, Hallway` the heading reads *Living Room to Hallway*.
 
 A `default:` or `or:` reached after a `split` is split the same way, so
 `[[rows|split|or:name]]` splits `name` when `rows` is not set, and the result is always a
@@ -628,10 +716,13 @@ decluttering_templates:
         **[[name]]** on [[colour]]
 
         border [[colour|lighten:40]], text [[colour|contrast]]
-      card_mod:
-        style: >-
-          ha-card { background: [[colour]]; color: [[colour|contrast]];
-          border: 4px solid [[colour|lighten:40]]; }
+    style: |
+      :host {
+        --ha-card-background: [[colour]];
+        --primary-text-color: [[colour|contrast]];
+        --ha-card-border-color: [[colour|lighten:40]];
+        --ha-card-border-width: 4px;
+      }
 ```
 
 ```yaml
@@ -654,7 +745,9 @@ decluttering_templates:
 
 ![Three cards in blue, amber and tomato, each with a lighter border; white text on the blue, black on the other two](images/v290-colours.png)
 
-*The example styles the card with [card-mod](Styling); the steps work anywhere a colour is written.*
+*The template's own `style:` block does the colouring, through the custom properties every
+card reads (see [Styling](Styling)); nothing else needs installing. The steps work anywhere
+a colour is written.*
 
 | Step | Gives | `#1565c0` becomes |
 | --- | --- | --- |
@@ -672,6 +765,69 @@ A theme variable such as `var(--primary-color)` has no value until the page is d
 after the card was built, so it passes through unchanged and the console says the step
 could not work on it. A value that is not a colour is left as written, with a word in the
 console, and so is an argument the step cannot use, such as `alpha:2`.
+
+Each step earns its place on an ordinary tile. `darken:` gives the border a shade deeper
+than the tile's own colour, so the two read as one:
+
+```yaml
+decluttering_templates:
+  tinted_tile:
+    card:
+      type: tile
+      entity: '[[entity]]'
+      color: '[[colour]]'
+      features:
+        - type: toggle
+    style: |
+      :host {
+        --ha-card-border-color: [[colour|darken:20]];
+        --ha-card-border-width: 2px;
+      }
+```
+
+![Two light tiles, one blue with a darker blue border, one amber with a darker amber border](images/vars-darken.png)
+
+*`colour: '#1565c0'` and `colour: '#ffc107'`; the borders come out `#11519a` and `#cc9a06`.*
+
+`alpha:` is the wash behind it: the same colour at twelve percent, as `rgba()`, so the
+card's background takes the tint without hiding the text:
+
+```yaml
+decluttering_templates:
+  washed_tile:
+    card:
+      type: tile
+      entity: '[[entity]]'
+      color: '[[colour]]'
+      features:
+        - type: toggle
+    style: |
+      :host {
+        --ha-card-background: [[colour|alpha:0.12]];
+      }
+```
+
+With `colour: '#1565c0'` the background is `rgba(21,101,192,0.12)`.
+
+`mix:` is for a colour between two others. A heading over a pair of rooms that each have a
+colour can take the one half way between them, the second colour coming from another
+variable, which is filled in first:
+
+```yaml
+decluttering_templates:
+  pair_heading:
+    card:
+      type: heading
+      heading: '[[title]]'
+      heading_style: title
+    style: |
+      :host {
+        --primary-text-color: [[left|mix:[[right]]]];
+      }
+```
+
+With `left: '#1565c0'` and `right: '#ff9800'` the heading is written in `#8a7f60`.
+`mix:[[right]],25` stays nearer the first colour, `#507290`.
 
 ---
 
@@ -740,6 +896,41 @@ card:
   name: 'Motion in [[entity|area]]'
 ```
 
+`device` is the name of the device the entity belongs to, which is the natural title for a
+card listing that device's entities:
+
+```yaml
+decluttering_templates:
+  device_card:
+    card:
+      type: entities
+      title: '[[entity|device]]'
+      entities:
+        - '[[entity]]'
+        - '[[other]]'
+```
+
+With `entity: sensor.sun_next_rising` and `other: sensor.sun_next_setting` the card is
+titled *Sun*, the device both sensors belong to, and the rows keep their own names.
+
+`device_id` is for a link. Home Assistant's page for a device is at
+`/config/devices/device/<id>`, so a tile can open it:
+
+```yaml
+decluttering_templates:
+  device_link:
+    card:
+      type: tile
+      entity: '[[entity]]'
+      icon: mdi:cog
+      tap_action:
+        action: navigate
+        navigation_path: '/config/devices/device/[[entity|device_id]]'
+```
+
+With `entity: sensor.sun_next_rising` the path is
+`/config/devices/device/6f6df03cc7e404eb4b621e6f0a66cb6f`, the Sun device's own page.
+
 ### `domain`, `object_id` and `labels` (v1.7.0+)
 
 ![Two cards showing domain, object_id, labels and a let variable resolved for a light and a sensor](images/resolvers-and-let.png)
@@ -806,6 +997,52 @@ icon chosen also gives the empty string. `manufacturer` and `model` are the devi
 
 An entity Home Assistant does not know, one with no device, or one in no area leaves the
 placeholder visible like every other resolver here.
+
+`icon` lets a heading borrow the icon chosen for a helper, with a fallback for one that has
+none:
+
+```yaml
+decluttering_templates:
+  entity_heading:
+    card:
+      type: heading
+      heading: '[[entity|friendly_name]]'
+      icon: '[[entity|icon|default:mdi:toggle-switch]]'
+```
+
+For `input_boolean.guest_mode`, given `mdi:account-group` when it was made, the heading
+shows that icon. For `light.hallway`, which has no icon of its own, `icon` is the empty
+string and the default stands in.
+
+`floor_icon` does the same for the floor, so a heading for a whole floor is two placeholders
+on any entity that lives there:
+
+```yaml
+decluttering_templates:
+  floor_heading:
+    card:
+      type: heading
+      heading: '[[entity|floor]]'
+      icon: '[[entity|floor_icon|default:mdi:home]]'
+```
+
+`entity: light.kitchen` gives *Ground floor* with `mdi:home-floor-g`, the icon chosen for
+that floor.
+
+`device_class` names what a sensor measures, which beside `area` makes a name nobody had to
+type:
+
+```yaml
+decluttering_templates:
+  reading_tile:
+    card:
+      type: tile
+      entity: '[[entity]]'
+      name: '[[entity|area]] [[entity|device_class]]'
+```
+
+`sensor.kitchen_temperature` comes out as *Kitchen temperature* and
+`sensor.living_room_humidity` as *Living Room humidity*.
 
 ### Home Assistant's own words: `translate` (v2.0.0+)
 
@@ -1365,6 +1602,42 @@ decluttering_templates:
 
 ![A list of the new steps and their results, then a hallway card with its motion sensor and a bedroom card without one](images/v200-if-exists-contains-find.png)
 
+`find:` is for text that holds several things, such as the zones a camera watches written
+`garden,driveway,porch`. It gives where a zone starts in that text, or `-1` when it is not
+there, and a `map:` turns that into an icon. The zone to look for is another variable,
+filled in before `find:` runs:
+
+```yaml
+decluttering_templates:
+  zone_tile:
+    card:
+      type: tile
+      entity: '[[sensor]]'
+      name: '[[zone|title]]'
+      icon: 'mdi:[[zones|find:[[zone]]|map:-1=cctv-off,*=cctv]]'
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: zone_tile
+  variables:
+    - sensor: binary_sensor.hallway_motion
+    - zones: garden,driveway,porch
+    - zone: driveway
+- type: custom:decluttering-card-plus
+  template: zone_tile
+  variables:
+    - sensor: binary_sensor.hallway_motion
+    - zones: garden,driveway,porch
+    - zone: garage
+```
+
+![Two motion tiles, Driveway with a camera icon and Garage with a crossed-out one](images/vars-find.png)
+
+`find:driveway` is `7` and `find:garage` is `-1`. `find:garden` would be `0`, the very start,
+which is why the test is for `-1` rather than for a yes or no. When yes or no is all that is
+wanted, `contains:` says it directly.
+
 ### Keeping an entity only while it exists: `if_exists` (v2.5.0+)
 
 `if_exists` folds the `let:` and the `if:` above into one step. It keeps an entity id while
@@ -1588,7 +1861,7 @@ variables:
   - cols: 12                     # inserted as the number 12, not "12"
 ```
 
-![One template rendered at six, four and three column widths](images/sections.png)
+![One template rendered at twelve, six and four columns: one tile across the whole section, two at half width, then three at a third](images/sections.png)
 
 This matters: `columns: "12"` would be a string and Home Assistant would ignore it.
 
@@ -1725,9 +1998,9 @@ keep open while writing a template; this one explains why you would reach for ea
 | Times | `relative` `format:` `age` | [Times](Placeholder-Reference#times) |
 | Colours | `lighten:` `darken:` `alpha:` `mix:` `contrast` | [Colours](Placeholder-Reference#colours) |
 | Nothing set, and writing a value out | `default:` `or:` `json` `raw` `yaml` | [When there is no value](Placeholder-Reference#when-there-is-no-value) |
-| Yes or no | `bool` `if:` `unless:` `exists` `contains:` | [Yes or no](Placeholder-Reference#yes-or-no) |
+| Yes or no | `bool` `if:` `unless:` `exists` `if_exists` `contains:` and the `_exists` steps | [Yes or no](Placeholder-Reference#yes-or-no) |
 | Home Assistant | `friendly_name` `area` `device` `attr:` `floor` `area_id` `device_id` `domain` `object_id` `labels` `icon` `manufacturer` `model` `area_icon` `floor_icon` `device_class` `translate` `state` `last_changed` `last_updated` | [Asking Home Assistant](Placeholder-Reference#asking-home-assistant) |
-| Whole blocks | `with:` `repeat:` | [List entries](Placeholder-Reference#list-entries) |
+| Whole blocks | `with:` `repeat:` `slot` | [List entries](Placeholder-Reference#list-entries) |
 | Names every build is given | `__template_name__` `__parent_template_name__` `__root_template_name__` `__template_path__` `__alerts__` | [Names every build is given](Placeholder-Reference#names-every-build-is-given) |
 | Text or a real value | — | [What comes out](Placeholder-Reference#what-comes-out-text-or-a-real-value) |
 | Which value wins when several places set a name | — | [Which value wins](Placeholder-Reference#which-value-wins) |

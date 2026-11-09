@@ -74,24 +74,28 @@ announces itself:
 
 ```
  DECLUTTERING-CARD-PLUS
-   Version 2.3.2
+   Version 2.9.0
 ```
 
-with the version you installed.
+The number is whichever version you installed.
 
 You can also check the card picker. Edit any dashboard, click **+ Add card** and search
 for *declutter*:
 
-![The card picker showing all four registered card types](images/card-picker.png)
+![The card picker filtered to declutter: the two compatibility entries, Decluttering Card Plus, the health card with its preview, Decluttering Template Plus, and a published template called House light](images/card-picker.png)
 
-You should see four entries:
+You should see five entries:
 
 | Entry | What it is |
 | --- | --- |
 | **Decluttering Card Plus** | Use a template. This is the one you will add most often. |
+| **Decluttering Card Plus: health** *(v2.9.0+)* | A card listing every card on the dashboard with something to look at. See [The Health Card and Badge](Health). |
 | **Decluttering Template Plus** | Define a template as a card. |
 | **Decluttering Card (compatibility)** | Alias so existing `custom:decluttering-card` config keeps working. |
 | **Decluttering Template (compatibility)** | Alias for existing `custom:decluttering-template` config. |
+
+The sixth tile in the picture, *House light*, is a template marked `publish:`; a fresh
+install has none of those yet.
 
 The two compatibility entries only appear when the original `decluttering-card` is **not**
 installed — see [Migrating from decluttering-card](Migrating-from-decluttering-card).

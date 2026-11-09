@@ -81,7 +81,7 @@ The result is always text.
 
 | Step | What it does | Example | Result |
 | --- | --- | --- | --- |
-| `slug` | Lower case; every run of anything but a letter or digit becomes one `_`, trimmed from the ends | `'light.[[room\|slug]]'` with `room: John's Back Garden` | `light.john_s_back_garden` |
+| `slug` | Lower case; every run of anything but a letter a to z or a digit becomes one `_`, trimmed from the ends | `'light.[[room\|slug]]'` with `room: John's Back Garden` | `light.john_s_back_garden` |
 | `kebab` *(v1.1.0+)* | As `slug`, with `-` | `'[[room\|kebab]]'` with `room: Back Garden` | `back-garden` |
 | `upper` | Upper case | `'[[room\|upper]]'` with `room: Hall` | `HALL` |
 | `lower` | Lower case | `'[[room\|lower]]'` with `room: Hall` | `hall` |
@@ -89,8 +89,9 @@ The result is always text.
 | `capitalize` *(v1.3.0+)* | First character upper case, everything else left alone | `'[[room\|trim\|capitalize]]'` with `room: '  living room'` | `Living room` |
 | `trim` *(v1.3.0+)* | Whitespace removed from both ends | `'[[room\|trim]]'` with `room: '  Hall  '` | `Hall` |
 
-`slug` only keeps the letters a to z, so accented letters go: `Café` becomes `caf`. Order
-matters in a chain: `[[room|slug|upper]]` gives `JOHN_S_BACK_GARDEN`, while
+`slug` and `kebab` keep only the letters a to z and the digits, so an accented letter is
+replaced like any other character: `Café Bar` becomes `caf_bar`, and `Café` on its own
+becomes `caf`, the `_` at the end trimmed. Order matters in a chain: `[[room|slug|upper]]` gives `JOHN_S_BACK_GARDEN`, while
 `[[room|upper|slug]]` gives `john_s_back_garden`, because `slug` lower-cases.
 
 More: [Asking for a variable in a different shape](Variables#asking-for-a-variable-in-a-different-shape).

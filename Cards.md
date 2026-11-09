@@ -174,7 +174,11 @@ The same template in a view's badges is a set of badges *(v1.15.0+)* — see
 ### Sizing the group itself (v1.15.2+)
 
 `grid_options` on the `group:` sizes the group in its section, the same way it sizes any
-card. It can take variables, so a repeated group can give each copy its own width:
+card. It can take variables, so a repeated group can give each copy its own width. The card
+below repeats the template with `for_each_from:`, one copy per light Home Assistant knows
+about, and `overrides:` gives a named copy values of its own; both are explained on
+[Repeating a Template](Repeating-a-Template) and listed on the
+[Repeat Reference](Repeat-Reference#keys-on-the-card):
 
 ```yaml
 decluttering_templates:
@@ -270,7 +274,10 @@ decluttering_templates:
   variables: [{ entity: sensor.kitchen_temperature, name: Kitchen, cols: 4 }]
 ```
 
-![One template rendered at twelve, six and four columns](images/sections.png)
+![Six tiles from one template: Solar across the whole row, House and Lounge at half, and Kitchen, Bedroom and Hall at a third each](images/sections.png)
+
+*Six cards from the three widths above: `cols: 12` for Solar, `6` for House and Lounge,
+and `4` for Kitchen, Bedroom and Hall.*
 
 `'[[cols]]'` is a whole value, so the number stays a number — see
 [Variables](Variables#value-types).
@@ -313,7 +320,7 @@ the fix. There are four kinds:
 | What went wrong | What it shows |
 | --- | --- |
 | The template does not exist | `template: room_ligth_tile ← not found`, and the nearest name with how many cards here use it: *Did you mean room_light_tile? It is used by 2 other cards here.* |
-| The card the template builds is not installed | `type: custom:mini-graph-card ← not registered`, and *Install it from HACS, or pick another card in the template.* |
+| The card the template builds is not installed | `type: custom:mini-graph-card ← not registered`, and *Install it from HACS, or pick another card in the template.* On Home Assistant 2026.11 HACS is the Marketplace; see [Installation](Installation) |
 | A variable is unset and the card is [strict](Checks-and-Strict) | `entity: ← (unset) has no value` |
 | A template's [check](Checks-and-Strict) failed at level `error` under strict | The check's own message |
 
