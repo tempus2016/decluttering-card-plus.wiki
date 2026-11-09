@@ -850,7 +850,11 @@ At the top of the card editor, **What it builds** shows the card that is actuall
 once every variable has been put in. Switch between **Rendered**, the card itself, and
 **YAML**, with the line your last edit changed highlighted *(v2.5.0+)*. It updates as you
 type, and says how long the build took. A `with:` or `repeat:` of an item template is filled
-in here as it is on the dashboard *(v2.5.0+)*.
+in here as it is on the dashboard *(v2.5.0+)*. *(v2.10.0+)* While you type, it waits until a
+quarter of a second after the last change before it builds, so the fields keep up with the
+keyboard; Render now builds at once. A build is kept until something it reads changes, the
+card, its template, the dashboard, the language or the state of an entity the card rebuilds
+on, so a state change elsewhere in the house no longer builds the card again in the editor.
 
 The template is in one place, the values are in another, and what you see on the dashboard
 is a third thing — so working out why the result is not what you meant used to mean reading
@@ -895,8 +899,8 @@ failed request is logged. One user's Home Assistant fell over under the pile.
 **Pause preview**, under What it builds, stops both. The preview takes the card away and says
 it is paused, and nothing is built while you edit. **Render now**, beside it or in the preview,
 builds the card once as it stands, and the next edit holds it again. **Resume preview** goes
-back to building on every edit. The YAML view goes on updating while paused, since it only
-writes the config out and builds no card.
+back to building on every edit. *(v2.10.0+)* The YAML view pauses too, and says so, since
+working out the YAML is the build; before, it went on updating while paused.
 
 The pause lasts for the page, not the dialog, so you can close a broken card and open it again
 without the first preview firing the request again. That first preview, which Home Assistant
@@ -929,6 +933,18 @@ on the dashboard or in the editor. It shows the
 A field the card leaves unset shows the value the template will actually use, instead of standing empty. That is the default that wins, so a view's, section's or dashboard's `decluttering_defaults` beats the template's own. A default built from other variables, like `label: '[[entity|object_id]] tile'` above, is worked out live from what the other fields hold, and stays blank while it can't be worked out yet.
 
 Showing it writes nothing. The card only gets a value when you change the field, so a card that just takes its defaults stays as short as it was. Picking exactly the default writes nothing either, since the card would build the same. It works for every selector: text, numbers, entities, switches and dropdowns.
+
+*(v2.10.0+)* A default that reads a state or an attribute, such as `caption: 'Blind at [[blind|attr:current_position]]%'`, is shown filled in when the card or its template rebuilds on that entity, as the card itself fills it. Before, the field stayed blank.
+
+### Reset to default (v2.10.0+)
+
+![The card editor's fields for a room tile: Light set to Pendants; Name unset, its line saying Default from the template: Pendants light, worked out from the light's name; Colour set to teal with a Reset button beside it and the line Default from the template: amber; Icon unset with Default from the template: mdi:lightbulb](images/v2100-reset.png)
+
+A declared field the card sets has a **Reset** button beside it when something else would give the variable a value. Reset takes the card's own line out, in the shape the variables were written, a list or a mapping, dotted parts included, so the default applies again and the field shows it the way any unset field does. Here the card sets `colour: teal`, and Reset leaves it with only `light: light.kitchen`.
+
+The line under each field says what the default is and where it is written: the template, the section, the view, the dashboard or the library dashboard. A default worked out from the card's other values says so, *(worked out from …)*. The line is there before you set the field as well as after, and every declared field keeps room for the button whether it has one or not, so the fields line up and do not change width as you type.
+
+A field with nothing to go back to, such as Light above, has no Reset, and neither do fields hidden by `show_if` or `hide_if`, filled in by a repeat, or taking a whole card.
 
 ### Repeat (v2.7.0+)
 
@@ -996,11 +1012,32 @@ the foot of the editor. Its header counts how many are set.
 | On error | `on_error`: show the error, `hide`, or a card of your choosing, picked with the same card picker as above |
 | Strict | `strict: true`, so a warning becomes a card that refuses to render |
 | Rebuild when these change | `rebuild_on`, the only entities `\|state` can read |
+| What counts as a change *(v2.10.0+)* | `rebuild_on_watch` |
 | Debug | `debug`, and **Name in the console** for `name` |
 | Inherit variables | `inherit_variables` |
 
 Choosing **Show a card of my choosing** writes nothing until a card is picked, so the error
 keeps showing until then.
+
+#### Rebuild when these change: placeholders, and what counts as a change (v2.10.0+)
+
+![Rebuild when these change in the Advanced section: Hallway Motion in the entity picker, then Placeholders, filled in from this card's variables, listing [[lamp]] now light.reading_lamp with a remove button, the line Also rebuilds on, from the template: [[blind]] (now cover.dcp_store_cover), and What counts as a change set to As the template says: read](images/v2100-advanced.png)
+
+The entity picker edits entity ids only. A [placeholder in the card's
+`rebuild_on`](Variables#placeholders-in-rebuild_on-and-rebuild_on-on-the-template-v2100),
+or an entry written as `{entity, watch}`, is listed under it with the entity it fills to now
+and a button to remove it, so editing the picker never loses it. Add placeholders in the code
+editor. Entries the template writes are shown below as *Also rebuilds on, from the
+template*, read-only, since they belong to the template.
+
+**What counts as a change** sets
+[`rebuild_on_watch`](Variables#watching-only-what-the-card-reads-rebuild_on_watch-v2100).
+The first choice writes nothing, and names what the card then gets: *Any change (default)*,
+or *As the template says* with the template's word. **Only what the template reads** writes
+`read`, and **Any change** writes `all`, which overrides a template's `read`. A list of parts
+written in YAML is kept and shown as *As written in YAML*.
+
+The header's count includes `rebuild_on` when only placeholders or only the template set it.
 
 ### Leaving out what a template has no use for: `editor_hide` (v2.6.0+)
 

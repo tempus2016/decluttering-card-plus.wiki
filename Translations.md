@@ -4,6 +4,10 @@ Everything the card says follows the language set in your Home Assistant profile
 editors, the error messages, the Share and Where-used tools, even the warnings it writes
 to the browser console. There is nothing to configure on the card itself.
 
+This page is about the card's own words. The words inside a template you write or share,
+its titles, labels and descriptions, are translated in the template itself, with a
+`language:` block *(v2.10.0+)*: see [Translating a Shared Template](Template-Translations).
+
 Six languages ship with it:
 
 | Language | File |

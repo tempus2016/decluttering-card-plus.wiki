@@ -21,6 +21,7 @@ Every card above came from one template of about twenty lines, the room card on 
 | Turn a tile card you already have into a template, every line explained | [Your First Template](Your-First-Template) |
 | Make a template from cards you already have, or by answering a few questions | [Template Builder](https://tempus2016.github.io/decluttering-card-plus/builder.html) |
 | See what a placeholder gives back, step by step | [Try a Placeholder](https://tempus2016.github.io/decluttering-card-plus/playground.html) |
+| Paste your templates and a card, and see what it builds *(v2.10.0+)* | [Try a Template](https://tempus2016.github.io/decluttering-card-plus/try-template.html) |
 | See how the pieces fit together before diving in | [How It Fits Together](Concepts) |
 | Learn it properly, one step at a time | [Defining Templates](Defining-Templates) → [Using Templates](Using-Templates) → [Variables](Variables) |
 | Look up a key, a placeholder step or a repeat option | [Configuration Reference](Configuration-Reference) · [Placeholder Reference](Placeholder-Reference) · [Repeat Reference](Repeat-Reference) · [A to Z](https://tempus2016.github.io/decluttering-card-plus/A-to-Z.html) |
@@ -62,6 +63,7 @@ you can use it.
 | Share one template library, and the values every template falls back on, across dashboards | [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards) |
 | Send a template to someone else, and import theirs, as text or *(v2.1.0+)* as a file | [Sharing a Template](Sharing-a-Template) |
 | Browse and install templates other people have posted on GitHub *(v1.15.0+)* | [Sharing a Template](Sharing-a-Template#templates-other-people-have-shared-v1150) |
+| A shared template that speaks each viewer's language, with its texts in a `language:` block *(v2.10.0+)* | [Translating a Shared Template](Template-Translations) |
 | Several cards from one decluttering card, each laid out by the section *(v1.14.0+)*, or several badges in the badges row *(v1.15.0+)* | [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) |
 | Show and hide templated cards with `visibility` conditions | [Visibility](Visibility) |
 | Inject CSS, with variables substituted into it | [Styling](Styling) |
@@ -76,6 +78,7 @@ you can use it.
 | Times as words, counts and numbers in the viewer's language, colours worked out from one, `unless:`, `switch:`, `raw` and `yaml` *(v2.9.0+)* | [Variables](Variables) |
 | A whole dashboard written once as a template *(v2.9.0+)*, and a section from a template through the section strategy *(v2.9.0+)* | [Page Templates](Page-Templates) · [Repeating Sections and Badges](Repeating-Sections) |
 | A template that leaves a place the card fills with its own cards *(v2.9.0+)* | [Slots](Slots) |
+| A step of your own, written once as a template and called like any other step *(v2.10.0+)* | [Templates as Steps](Custom-Steps) |
 | Rows and picture elements that repeat in place, and a template that decides which copies are worth building *(v2.9.0+)* | [Repeating a Template](Repeating-a-Template) · [Visibility](Visibility) |
 | Different values while a card or the screen is narrow *(v2.9.0+)* | [Visibility](Visibility#different-values-on-a-phone-variables_mobile-v290) |
 | Presets from a template's examples, versions and what changed, and JSON schemas for YAML editors *(v2.9.0+)* | [Defining Templates](Defining-Templates) |

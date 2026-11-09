@@ -132,7 +132,7 @@ More: [Transforms that take an argument](Variables#transforms-that-take-an-argum
 
 Text is read as a list by splitting it at commas, trimming each item and dropping empty
 ones. A variable that already holds a list is used as it is. These steps go first in a
-chain, or straight after `split`.
+chain, or straight after `split` or `to_list` *(v2.10.0+)*.
 
 | Step | What it does | Example | Result |
 | --- | --- | --- | --- |
@@ -141,12 +141,23 @@ chain, or straight after `split`.
 | `first` | The first item, as text | `'[[rooms\|first]]'` with `rooms: [Kitchen, Hall]` | `Kitchen` |
 | `last` | The last item, as text | `'[[rooms\|last]]'` with `rooms: [Kitchen, Hall]` | `Hall` |
 | `count` | How many items, or how many keys in a mapping. Unset, `null` or empty counts as `0`. A real number | `'[[rooms\|count]]'` with `rooms: [Kitchen, Hall]` | `2` |
+| `pick:field=value,out` *(v2.10.0+)* | Finds the first entry of a list of mappings whose `field` is `value`, and gives its `out` field as text. In a mapping of mappings, `key` is each entry's own key. No match, or no such field, counts as missing. Without `,out`, the whole entry as JSON. Quote a value holding a comma: `pick:name="a,b",icon` | `'[[icon_map\|pick:name=garage,icon]]'` with `icon_map: [{name: door, icon: mdi:door}, {name: garage, icon: mdi:garage}]` | `mdi:garage` |
+| `to_list` / `to_list:key=k,value=v` *(v2.10.0+)* | A mapping as a list of entries, one per key, in order, the key under `k` and the value under `v` (`key` and `value` when left out). A value that is a mapping has its fields laid into the entry when `value=` is left out. A list is left as it is | `'[[detections\|to_list:key=name,value=entity]]'` with `detections: {front_door: binary_sensor.front_door}` | `[{name: front_door, entity: binary_sensor.front_door}]` |
+| `to_map:key=k,value=v` *(v2.10.0+)* | A list of mappings as one mapping, keyed by each entry's `k` field, holding its `v` field, or the rest of the entry when `value=` is left out. Entries without `k` are passed over; a later one with the same key wins | `'[[icon_map\|to_map:key=name,value=icon]]'` with `icon_map` as above | `{door: mdi:door, garage: mdi:garage}` |
 
 After `split`, steps run on every item: `[[rooms|split|slug|join:,]]` with
 `rooms: 'Back Garden, Front Door'` gives `back_garden,front_door`. `first` and `last` give
 text even for a list of numbers: `[[l|first]]` on `[1, 2]` is `"1"`.
 
-More: [Lists](Variables#lists-join-split-first-last-and-count-v200).
+`pick:`, `to_list` and `to_map` go first in a chain; `pick:` and the list steps may follow
+`to_list`: `[[detections|to_list:key=type,value=entity|pick:type=hallway_motion,entity]]`
+gives `binary_sensor.hallway_motion`. `to_list` and `to_map` as the whole value give a real
+list or mapping, and a variable holding one is read by the list steps, `pick:` and `repeat:`.
+A dotted name does not reach into a `to_map` result: use `pick:`.
+
+More: [Lists](Variables#lists-join-split-first-last-and-count-v200),
+[`pick:`](List-Entries#looking-an-entry-up-by-a-field-pick-v2100),
+[`to_list` and `to_map`](List-Entries#a-mapping-as-a-list-and-back-to_list-and-to_map-v2100).
 
 ---
 
@@ -331,6 +342,12 @@ so pair it with `?` to drop the key, or `default:` to use something else. Every 
 wherever it is written. The variable `if:` reads may be dotted (`if:room.on`); the text after `=` is
 compared as text, so `if:count=3` matches the number `3`.
 
+*(v2.10.0+)* A value that is still a whole placeholder, because nothing filled it in, counts
+as not set in every condition: `if:`, `unless:`, `show_if`, `hide_if` and checks. So
+`if:flag` does not hold and `if:!flag` does when `flag: '[[nothing_sets_this]]'`. Before
+v2.10.0 the placeholder's text counted as a yes. Button-card's `[[[ ]]]` JavaScript still
+counts as text.
+
 An icon set that loads after the card has built is noticed at Home Assistant's next update,
 not straight away. Use `if_icon_exists` rather than `icon_exists|or:`: `icon_exists` always
 gives an answer, `true` or `false`, so `or:` never runs.
@@ -403,7 +420,9 @@ More: [Asking Home Assistant for a value](Variables#asking-home-assistant-for-a-
 *(v2.3.0+)*
 
 These two build whole blocks rather than text, and each has to be the only step in its
-placeholder, apart from `|flat` after a `repeat:` *(v2.4.0+)*. The block is an item template's `item:`, or a variable that holds a mapping.
+placeholder, apart from `|flat` after a `repeat:` *(v2.4.0+)*, and *(v2.10.0+)* `if:` and
+`unless:` after either and `|entries` or `|registry` after a `repeat:`. The block is an item
+template's `item:`, or a variable that holds a mapping.
 
 | Step | What it does | Example | Result |
 | --- | --- | --- | --- |
@@ -414,6 +433,11 @@ placeholder, apart from `|flat` after a `repeat:` *(v2.4.0+)*. The block is an i
 | `repeat` *(v2.5.0+)* | An item template repeated over its own `for_each` list or `for_each_from` source | `- '[[every_light\|repeat]]'` with `every_light: {for_each_from: {domain: light}, item: …}` | one entry per light |
 | `slot` *(v2.9.0+)* | The card's own card or cards from its `slots:`, put in place; a list splices in, and `slot?` drops out when the card gives none. See [Slots](Slots) | `- '[[body\|slot]]'` with `slots: {body: {type: markdown, content: Hi}}` | `- {type: markdown, content: Hi}` |
 | `repeat:var\|flat` *(v2.4.0+)* | The same, with each copy that is itself a list laid out in the outer list, so a repeat inside a repeat gives one flat list | `- '[[per_type\|repeat:detect_list\|flat]]'` | one entry per row of every copy |
+| `repeat:map` *(v2.10.0+)* | Over a plain mapping, one copy per key, in order, given `key`, `value`, `entity` when the value is an entity id, and the value's own keys when it is a mapping. A mapping with a registry source's keys is still a source | `- '[[row\|repeat:detections]]'` with `detections: {front_door: binary_sensor.front_door}` | `- {entity: binary_sensor.front_door, …}` |
+| `repeat:var\|if:x` *(v2.10.0+)* | Only the entries where the condition holds become copies. It reads the entry's values, then the item template's defaults, then the card's. `unless:` and comparisons work too, `\|flat` may go either side, and `index` and `count` count only what is kept | `- '[[row\|repeat:detections\|if:enabled]]'` | a copy per entry with `enabled: true` |
+| `repeat:var\|entries` *(v2.10.0+)* | Reads a mapping entry by entry even when it has a registry source's keys, such as `floor` | `- '[[row\|repeat:lamps\|entries]]'` with `lamps: {floor: light.hallway, reading: light.reading_lamp}` | two copies, `key` `floor` and `reading` |
+| `repeat:var\|registry` *(v2.10.0+)* | Reads a mapping as a registry source whatever its keys; refused on one with none of a source's keys | `- '[[row\|repeat:src\|registry]]'` | one copy per thing it finds |
+| `with:…\|if:x` *(v2.10.0+)* | The fill only while the condition holds, read from the `with:` values first. Otherwise there is no fill: add `?` to drop the entry | `- '[[row\|with:garage_cam\|if:enabled?]]'` with `garage_cam: {enabled: false, …}` | the list item is gone |
 
 A variable holding a fill, `p: '[[probe|with:n=front_door]]'`, also offers the item
 template's own values by dotted name *(v2.4.0+)*: `[[p.found]]`, `if:p.found`. See
@@ -421,7 +445,9 @@ template's own values by dotted name *(v2.4.0+)*: `[[p.found]]`, `if:p.found`. S
 
 Each `repeat:` copy gets the item's keys (or `item` for a plain value, and `entity` as well
 when that value is an entity id), plus `index`, `index0`, `count`, `first` and `last`.
-Copies that come out empty are dropped *(v2.3.2+)*.
+Copies that come out empty are dropped *(v2.3.2+)*. *(v2.10.0+)* The variable after
+`repeat:` may itself be a placeholder that builds the list, such as
+`detection_list: '[[all_detections|with]]'`; it is filled in first.
 
 Inside the fill, an item template's own `let:` wins, then the `with:` values, then
 everything the card already had, then the item template's `default:`.

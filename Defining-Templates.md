@@ -77,6 +77,7 @@ The content key says what the template builds, and a template has exactly one of
 | `group` *(v1.14.0+)* | several cards laid out on a sections grid as if each were written there. Its cards go under `cards:`; a bare list of cards is read the same way | [Cards](Cards#a-set-of-cards-as-one-card-group-v1140) |
 | `item` *(v2.3.0+)* | a block of configuration for another template to fill in. Used only through `[[name\|with:…]]` and `[[name\|repeat:…]]`, never by a card directly | [List Entries](List-Entries#item-templates-a-block-with-defaults-of-its-own) |
 | `dashboard` *(v2.9.0+)* | a whole dashboard: its views and anything else a dashboard has. Used by a dashboard strategy's `page:`, never by a card | [Page Templates](Page-Templates) |
+| `function` *(v2.10.0+)* | a step of your own, worked out from the value it is given as `[[value]]` and called as `[[room\|name]]`. Never used by a card directly | [Templates as Steps](Custom-Steps) |
 
 A template can also carry any of these keys beside its content. Every one is listed, with
 its type, on [Configuration Reference](Configuration-Reference#template-definition).
@@ -105,6 +106,8 @@ its type, on [Configuration Reference](Configuration-Reference#template-definiti
 | `strict` *(v2.9.0+)* | how hard every card using it takes errors and warnings; a card's own `strict:` wins | [Checks and Strict](Checks-and-Strict#where-it-can-be-written-v290) |
 | `visibility` *(v2.9.0+)* | conditions on the variables that decide which copies are built at all | [Visibility](Visibility#a-template-that-decides-which-copies-to-build-v290) |
 | `version`, `changes` *(v2.9.0+)* | which version the template is and what changed in each, for the health panel | [below](#saying-which-version-a-template-is-version-and-changes-v290) |
+| `parameters` *(v2.10.0+)* | the names a `function:` template's arguments take, in order | [Templates as Steps](Custom-Steps#parameters-and-defaults) |
+| `language` *(v2.10.0+)* | the template's own texts, one mapping per language, read with `[[$key]]` | [Translating a Shared Template](Template-Translations) |
 
 If you keep your dashboard in YAML mode, this goes in your `ui-lovelace.yaml` (or whichever
 file that dashboard uses) and you can split it out with `!include`:
@@ -621,9 +624,17 @@ need declaring at the same time, or the extension underlines every `!include`:
 
 What it checks: the card's own keys and the shape of their values, the conditions of a
 template's [`visibility:`](Visibility#a-template-that-decides-which-copies-to-build-v290)
-(`exist: true` is underlined), and the steps in a placeholder:
-`[[entity|friendly_name]]` passes and `[[entity|frendly_name]]` is underlined, from the same
-list of steps the card's own warnings use.
+(`exist: true` is underlined), and the shape of a placeholder: brackets that come in pairs,
+and a step that takes a value written `name:value`, so `[[entity|default]]` is underlined
+and `[[entity|default:x]]` passes.
+
+*(v2.10.0+)* A malformed placeholder is underlined with a plain message rather than the
+schema's raw pattern: *A [[placeholder]] here is not well formed. Check that the brackets
+come in pairs and that a step with a value is written name:value, as in if:name or
+default:x. Misspelt step names are not checked here: the card editor and lint name them.*
+Since a [template can be used as a step](Custom-Steps), any step name is let through, so
+`[[entity|frendly_name]]` is no longer underlined; the card editor and
+[the command-line lint](Command-Line-Lint) still name it.
 
 What it does not: a key it does not know on a card or a template is let through rather
 than underlined, so a misspelt key is not caught; the card's health panel and its console

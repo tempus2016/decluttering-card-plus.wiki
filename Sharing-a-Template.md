@@ -71,6 +71,13 @@ A template's `description:` and its
 describes itself arrives self-documenting — whoever imports it gets the same labels, helper
 text and entity pickers you do. Worth doing before sharing one.
 
+*(v2.10.0+)* A template going to people who read another language can carry its words in
+theirs. Put the titles, labels and descriptions in a `language:` block, one mapping per
+language code, and write `[[$key]]` where each goes. The block travels in the export and is
+kept on install, and every viewer sees the template in the language of their own Home
+Assistant profile, falling back to the same language without its region, then English, then
+the first language written. Include `en` for that reason. See [Translating a Shared Template](Template-Translations).
+
 > The exported block keeps its `type:`, so it is also just a card. A template that carries
 > nothing under `includes:` can be pasted straight into a view in the raw configuration editor
 > instead of using the Share tab at all. One that does should go in through the Share tab's

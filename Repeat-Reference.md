@@ -332,6 +332,19 @@ copy gets the item's keys (a plain value is `item`, and `entity` too when it loo
 entity id) plus `index`, `index0`, `count`, `first` and `last`. Copies that come out empty
 are dropped *(v2.3.2+)*. A `template:` source gives no copies here.
 
+*(v2.10.0+)* A plain mapping repeats too, once per key, each copy given `key` and `value`.
+A mapping with any of the keys under [Sources](#sources) is still read as a source; write
+`|entries` after the repeat to read it entry by entry instead, or `|registry` to read any
+mapping as a source. An `if:` or `unless:` after the repeat keeps only the entries where it
+holds, and `index` and `count` then count only those:
+
+```yaml
+entities:
+  - '[[row|repeat:detections|if:enabled]]'   # only the entries with enabled: true
+```
+
+These are on [List Entries](List-Entries#repeating-over-a-mapping-v2100), with examples.
+
 More: [List Entries](List-Entries), [`with:` and `repeat:`](Placeholder-Reference#list-entries).
 
 ---
@@ -352,6 +365,8 @@ Work down this list.
 | Is it filtering by `category` or `label` names? | Those registries are fetched after the page loads; give it a moment |
 | Is it a `template:` source? | It must render a list; the browser console says what it got instead |
 | Is it a `views:` source in a dashboard strategy? | There are no views to list yet |
+| Is it a `repeat:` over a mapping of your own with a key such as `floor`, `area` or `label`? | The mapping is read as a registry source *(v2.10.0+)*. Add `\|entries` after the repeat |
+| Is there an `if:` after the `repeat:` that the entries do not carry? | It is read from the card, the same for every entry, and when it does not hold the list is empty *(v2.10.0+)* |
 
 The card editor's match preview shows what a `for_each_from` matches right now, and
 [`debug: console`](Troubleshooting#in-the-browser-console-debug-console-v1130) shows every

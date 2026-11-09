@@ -102,6 +102,64 @@ wrong without anyone noticing. See
 
 ---
 
+## A `repeat:` with an `if:` after it gives an empty list (v2.10.0+)
+
+Before v2.10.0 nothing but `|flat` could follow a `repeat:`, so
+`[[row|repeat:detections|if:show_detections]]` was refused and stayed on the card as written.
+From v2.10.0 an `if:` after a `repeat:` is read for each entry, to keep only some of them.
+A name the entries do not carry, such as `show_detections` set on the card, is read from the
+card instead, so it is the same for every entry: when it does not hold, every entry is left
+out and the list is empty, with no message.
+
+To keep only some entries, give each entry the value the condition reads. To build the whole
+list or nothing, put the condition before the `repeat:`, and add `?` so the placeholder drops
+out when it does not hold:
+
+```yaml
+entities:
+  - '[[row|if:show_detections|repeat:detections?]]'
+```
+
+See [Keeping only some copies](List-Entries#keeping-only-some-copies-if-after-repeat-v2100).
+
+---
+
+## A template used as a step called `entries` or `registry` stopped working (v2.10.0+)
+
+`entries` and `registry` are built-in step names from v2.10.0, for
+[reading a mapping one way or the other](List-Entries#a-mapping-that-looks-like-a-registry-source-entries-and-registry-v2100).
+A built-in step always wins over a [template used as a step](Custom-Steps), so a template
+with either name is no longer called, the placeholder is left as written, and the console
+says:
+
+> The template entries has the name of a built-in step, so it is not used as a step. Give it
+> another name to call it as one.
+
+Rename the template, and the placeholders that call it.
+
+---
+
+## Copies that used to show are left out (v2.10.0+)
+
+From v2.10.0 a condition (`if:`, `unless:`, `show_if`, `hide_if`, a check) that reads a value
+which is still a whole placeholder, because nothing filled it in, counts it as not set.
+Before, the placeholder's text counted as a yes. So an item template like this one, whose
+`on` is filled only when the `if:` inside it holds, now keeps only the copies it means to:
+
+```yaml
+gated:
+  default:
+    - on: '[[lights|if:lights=2]]'
+  item: '[[name|if:on?]]'
+```
+
+If copies disappear after updating, a condition is reading a value that was never filled in.
+[`debug: report`](#to-send-to-someone-else-debug-report-v200) shows what each variable
+worked out to. See
+[Copies that leave themselves out](List-Entries#copies-that-leave-themselves-out-v232).
+
+---
+
 ## "The template … doesn't exist"
 
 The name could not be found on this dashboard.
@@ -370,6 +428,9 @@ which is the quickest way to tell. The less obvious causes:
 | `group_by:` gives nothing | Its value is not one of `domain`, `area`, `floor` or `label`. Anything else gives no groups |
 | Fewer copies than matches | `require:` names a value some copies do not have, or `limit:` cuts the list |
 | A `views:` source gives nothing in a dashboard strategy | The dashboard strategy builds the views, so there are none yet to repeat over. Use `views:` in a card, or list the views with `for_each` |
+| A `[[row\|repeat:my_map]]` over a mapping of your own gives nothing | The mapping has a key a registry source reads, such as `floor`, `area` or `label`, so it is read as a source *(v2.10.0+)*. Add `\|entries` after the repeat. The template editor and the [command-line lint](Command-Line-Lint) warn about it |
+| The console says *… is not a list, a mapping or a registry source* | The variable after `repeat:` holds text or a number. Before v2.10.0 this read *… is not a list or a registry source* |
+| The console says *repeat: can only be followed by if:, unless:, flat, entries or registry*, or *with: can only be followed by if: or unless:* | Another step follows the `repeat:` or `with:`, such as `\|upper` or `\|default:`. Before v2.10.0 this read *… has to be the only step in its chain* |
 
 The full list is in [Repeat Reference](Repeat-Reference#when-nothing-comes-out). If an
 `empty:` card is set, it is what you see in every case here but the first.

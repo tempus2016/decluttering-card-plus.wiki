@@ -3,8 +3,8 @@
 [`debug: report`](Troubleshooting#to-send-to-someone-else-debug-report-v200) puts a panel under
 a card with everything about how it was built, ready to copy into an issue or a forum post.
 That page covers what goes into the report and what is taken out of it. This one covers the
-panel itself as it is from v2.9.0: the warnings first, a tree to fold and search, a box to try
-a placeholder against the build, and an issue form filled in for you.
+panel itself: an outline of what built what *(v2.10.0+)*, the warnings first, a tree to fold
+and search, a box to try a placeholder against the build, and an issue form filled in for you.
 
 ```yaml
 type: custom:decluttering-card-plus
@@ -17,10 +17,83 @@ for_each:
     room: hallway
 ```
 
-![The debug report panel: Copy and Download, Try a placeholder folded, then Show it as a tree, formatted, the Markdown and Copy as GitHub issue, a Find in report box, the two warnings open at the top, the card as built, and the build folded under it](images/v290-report-tree.png)
+![The debug report panel shown as a tree: Copy and Download, Try a placeholder folded, the buttons to switch view, an outline with report_tile, card, 2 copies, a Find in report box, the two warnings open, the card as built, and the build folded under it](images/v2100-report-top.png)
 
-*A misspelt step in a repeat of two: both copies warn, and the warnings are the first thing in
-the report.*
+*A misspelt step in a repeat of two, shown as a tree: both copies warn, and the warnings come
+straight after the outline.*
+
+On this page:
+
+- [The outline](#the-outline-v2100)
+- [The warnings come first](#the-warnings-come-first-v290)
+- [Three ways to read it](#three-ways-to-read-it-v290)
+- [Try a placeholder in the report](#try-a-placeholder-in-the-report-v290)
+- [Copy as GitHub issue](#copy-as-github-issue-v290)
+
+---
+
+## The outline (v2.10.0+)
+
+A card that builds other things, a nested card of ours, a [`with:` or a
+`repeat:`](List-Entries), or copies from `for_each`, makes a long report, and the part you are
+after can be a long way down. The report now opens with an outline: one line for the card,
+then one for each card of ours inside it and each `with:` and `repeat:` fill, nested as they
+sit.
+
+```yaml
+decluttering_templates:
+  light_row:
+    item:
+      entity: '[[entity]]'
+  room_tile:
+    card:
+      type: tile
+      entity: '[[entity]]'
+  room_panel:
+    default:
+      - heading: '[[room]] lights'
+    card:
+      type: vertical-stack
+      cards:
+        - type: custom:decluttering-card-plus
+          template: room_tile
+          variables:
+            - entity: '[[thermostat]]'
+        - type: entities
+          title: '[[heading]]'
+          entities:
+            - '[[light_row|repeat:lights]]'
+            - '[[light_row|if:night|with:entity=light.reading_lamp?]]'
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: room_panel
+debug: report
+variables:
+  - room: Downstairs
+  - thermostat: climate.cd_thermostat
+  - night: false
+  - lights: [light.living_room, light.kitchen, light.hallway]
+```
+
+![The outline in the formatted report: room_panel, card; under it light_row, item, repeat, 3 copies: 1/3, 2/3, 3/3; light_row struck through, with, not built: if:night did not hold; room_tile, card, nested card](images/v2100-report-outline.png)
+
+Each line says what was made, what it came from (a card, a badge, an item template or a
+variable, with the template's name when that is not the name shown) and what built it: a
+`with:`, a `repeat:`, or a nested card. A repeat's copies fold under one line that says how
+many. A fill that was never made is listed too, struck through in the formatted view, with
+the reason: its `if:` did not hold, or there is no item template or variable by that name. A
+copy its own `if:...?` left out is listed as well. Above, `night` is false, so the reading lamp's row was never built, and
+the outline says so instead of leaving you to wonder where it went.
+
+Click a name to go to that part of the report: its folds open and it scrolls into view, in the
+tree and in the formatted view. The Markdown that **Copy** and **Download** give has the same
+outline as a list of links, and the links work once the report is pasted on GitHub.
+
+A card that builds nothing inside it, with no fills and no copies, has no outline.
+
+---
 
 ---
 
@@ -42,18 +115,29 @@ the warnings, with each check's level, message and the build it failed in. A che
 
 Under **Show the report**:
 
-- **Show it as a tree** is the default. The warnings and the card as built are open; each build
+- **Show it formatted** is the report as GitHub will show it once pasted.
+- **Show it as a tree** has the outline, the warnings and the card as built open; each build
   is a node you fold open, with its template, its variables, its placeholders and what each
   became, what was taken out, its own warnings and its result, each a node of its own with a
   count beside it. A build's node says how long it took and how many warnings it gave.
-- **Show it formatted** is the report as GitHub will show it once pasted, as it was in v2.1.0.
 - **Show the Markdown** is the text that **Copy** and **Download** give you.
+
+*(v2.10.0+)* The report opens formatted again, as it did before v2.9.0, when it opened as a
+tree. The tree draws the variables, the placeholders and each item template's fill as tables,
+with the same columns as the formatted report, so a variable shows where its value came from,
+what it worked out to and how: `heading` below came from the template's `default:` as
+`[[room]] lights`, and worked out to *Downstairs lights* by way of `[[room]] → Downstairs`.
+In v2.9.0 the tree gave each variable one line, without those columns. A column heading now
+wraps only between words.
+
+![The tree view: the outline with chips for card, item, repeat and nested card, the Find in report box, the card in full, and its build open on a Variables table with the columns variable, value, from, worked out to and how](images/v2100-report-tree.png)
 
 ### Find in report
 
 The tree has a **Find in report** box. Type part of a name, a value or an entity id and the
 tree narrows to the nodes that mention it, every one opened so the hits are in view, with a
-count of the matches. *Nothing in the report mentions that.* means just that: the value never
+count of the matches. *(v2.10.0+)* The count is the number of places highlighted, so a
+table with three hits counts three; before, it counted the nodes. *Nothing in the report mentions that.* means just that: the value never
 reached any build, which is often the answer.
 
 ---

@@ -8,6 +8,7 @@
 - [Trying It Out](Trying-It-Out)
 - [Template Builder](https://tempus2016.github.io/decluttering-card-plus/builder.html)
 - [Try a Placeholder](https://tempus2016.github.io/decluttering-card-plus/playground.html)
+- [Try a Template](https://tempus2016.github.io/decluttering-card-plus/try-template.html)
 
 **Core concepts**
 - [How It Fits Together](Concepts)
@@ -28,8 +29,10 @@
 - [List Entries](List-Entries)
 - [Page Templates](Page-Templates)
 - [Slots](Slots)
+- [Templates as Steps](Custom-Steps)
 - [Sharing Between Dashboards](Sharing-Templates-Between-Dashboards)
 - [Sharing a Template](Sharing-a-Template)
+- [Translating a Shared Template](Template-Translations)
 - [Visibility](Visibility)
 - [Checks and Strict](Checks-and-Strict)
 - [Styling](Styling)

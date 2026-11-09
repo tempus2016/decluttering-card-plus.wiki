@@ -80,6 +80,8 @@ change, so a health card costs nothing while the house is busy.
 A variable a repeat supplies to each copy (`entity`, `index`, an area's `items` and the rest)
 is never counted as unset, and neither is one a [view strategy](Repeating-Sections) hands down
 to its sections. A template borrowed from another dashboard counts as there.
+*(v2.10.0+)* A card that fills a template's slot through [`slots:`](Slots) has set it: before
+v2.10.0 the card and the badge listed every such card as leaving that variable unset.
 
 What the cards *said while building* is about this page load rather than the dashboard's
 configuration, so it is only counted at the foot and listed in the full panel: a placeholder

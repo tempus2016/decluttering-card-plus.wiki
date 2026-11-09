@@ -10,6 +10,8 @@ On this page:
 - [A block used more than once: `with:`](#a-block-used-more-than-once-with)
 - [A block per item: `repeat:`](#a-block-per-item-repeat)
 - [Item templates: a block with defaults of its own](#item-templates-a-block-with-defaults-of-its-own)
+- [Looking an entry up by a field: `pick:`](#looking-an-entry-up-by-a-field-pick-v2100)
+- [A mapping as a list, and back: `to_list` and `to_map`](#a-mapping-as-a-list-and-back-to_list-and-to_map-v2100)
 - [Limits](#limits)
 
 *(v2.9.0+)* When what goes in the list is whole cards, chosen by each card that uses the
@@ -96,7 +98,8 @@ entities:
 ```
 
 The variable after `repeat:` is a list, or a source like the ones `for_each_from` takes,
-here every light in the house. What each copy is given depends on what it was made from:
+here every light in the house, or *(v2.10.0+)* a plain mapping of your own. What each copy is
+given depends on what it was made from:
 
 | The item is | The copy gets |
 | --- | --- |
@@ -104,6 +107,7 @@ here every light in the house. What each copy is given depends on what it was ma
 | A plain value, such as `living_room` or `5` | `item`, the value |
 | Text shaped like an entity id, such as `light.porch` | `item`, and the same text as `entity` |
 | A copy from a source | What [a repeated card's copy](Repeating-a-Template#what-each-copy-is-given) gets, `total` included |
+| An entry of a plain mapping *(v2.10.0+)* | `key` and `value`, `entity` when the value is an entity id, and the value's own keys when it is a mapping. See [Repeating over a mapping](#repeating-over-a-mapping-v2100) |
 
 Each copy also knows its place: `index`, `index0`, `count`, `first`, `last`. Those exist only
 inside `repeat:`; a single `with:` fill has no position, so `[[index]]` there is left
@@ -112,6 +116,187 @@ unfilled. A registry source keeps up with the registry, as a repeated card does.
 The entity test is on the shape of the text only: lowercase letters and underscores, a dot,
 then lowercase letters, digits and underscores. Nothing checks that the entity exists, so
 `light.porhc` still gives `entity`, and a domain with a digit in it does not count.
+
+### Repeating over a mapping (v2.10.0+)
+
+A mapping that is not a registry source repeats once per key, in the order it is written.
+That suits things you name yourself, such as which sensor stands for each kind of detection:
+
+```yaml
+decluttering_templates:
+  detections_card:
+    default:
+      - detections:
+          front_door: binary_sensor.front_door
+          garage_door: binary_sensor.garage_door
+          hallway_motion: binary_sensor.hallway_motion
+      - row:
+          entity: '[[entity]]'
+          name: '[[index]]. [[key|replace:_: |capitalize]]'
+    card:
+      type: entities
+      title: Detections
+      entities:
+        - '[[row|repeat:detections]]'
+```
+
+![An entities card titled Detections with three numbered rows: front door, garage door and hallway motion](images/v2100-repeat-mapping.png)
+
+Each copy gets `key`, the entry's key, and `value`, what it holds. When the value is text
+shaped like an entity id, the copy gets it as `entity` too, by the same test as a list item.
+`index`, `index0`, `count`, `first` and `last` count the entries as they would a list's.
+
+When a value is itself a mapping, its keys are given to the copy as well, as a list entry's
+are:
+
+```yaml
+detections:
+  front_door:
+    entity: binary_sensor.front_door
+    zone: porch
+```
+
+Here `[[key]]` is `front_door`, `[[entity]]` and `[[zone]]` are the entry's fields, and
+`[[value]]` is the whole inner mapping.
+
+#### A mapping that looks like a registry source: `|entries` and `|registry` (v2.10.0+)
+
+A mapping with any of a registry source's keys, such as `area`, `domain`, `entities`,
+`floor`, `label` or `template` (the full list is under
+[Sources](Repeat-Reference#sources)), is still read as a registry source, as it was before
+v2.10.0. A mapping of your own can trip over that by having one of those names as a key:
+
+```yaml
+- lamps:
+    floor: light.hallway
+    reading: light.reading_lamp
+    bedside: light.bedroom
+```
+
+`floor` makes `[[row|repeat:lamps]]` look for every entity on a floor called
+`light.hallway`. There is no such floor, so the list comes out empty. Add `|entries` after the
+repeat to say the mapping is to be read entry by entry:
+
+```yaml
+entities:
+  - '[[row|repeat:lamps|entries]]'
+```
+
+That gives the three lamps, with `key` as `floor`, `reading` and `bedside`. `|registry` is
+the other way round: the mapping is read as a registry source whatever its keys. On a mapping
+with none of a source's keys it is refused, and the console says *… has none of a registry
+source's keys (area, domain, entities, label and so on), so |registry finds nothing in it*.
+Each goes straight after a `repeat:`, and only one of the two.
+
+The template editor and the [command-line lint](Command-Line-Lint) warn about a mapping that
+mixes the two kinds of key:
+
+> [[row|repeat:lamps]] repeats over lamps, which has registry source keys (floor) and other
+> keys (reading, bedside), so it is read as a registry source. Add |entries to repeat over its
+> entries, or |registry if a source is meant.
+
+A variable after `repeat:` that holds none of these, such as a single word, is refused and
+left as written, and the console says *… is not a list, a mapping or a registry source*.
+Before v2.10.0 the message said *is not a list or a registry source*.
+
+### Keeping only some copies: `if:` after `repeat:` (v2.10.0+)
+
+An `if:` or `unless:` written after the `repeat:` is read for each entry, and only the
+entries where it holds become copies:
+
+```yaml
+decluttering_templates:
+  filtered_card:
+    default:
+      - detections:
+          front_door:
+            entity: binary_sensor.front_door
+            enabled: true
+          garage_door:
+            entity: binary_sensor.garage_door
+            enabled: false
+          hallway_motion:
+            entity: binary_sensor.hallway_motion
+            enabled: true
+      - row:
+          entity: '[[entity]]'
+          name: '[[key|replace:_: |capitalize]] ([[index]] of [[count]])'
+    card:
+      type: entities
+      title: Enabled detections
+      entities:
+        - '[[row|repeat:detections|if:enabled]]'
+```
+
+![An entities card titled Enabled detections listing the front door as 1 of 2 and the hallway motion as 2 of 2, the garage door left out](images/v2100-repeat-if.png)
+
+The condition reads the entry's own values first, then the item template's defaults, then
+the card's values. `if:item.enabled` reads the same field as `if:enabled`. Conditions work as
+they do anywhere else: `unless:enabled` keeps the garage door alone, `if:kind=door` compares,
+and several in a row all have to hold. `|flat` can go before the conditions or after them.
+
+`index`, `count`, `first` and `last` count only the copies kept, which is why the hallway is
+`2 of 2` above rather than `3 of 3`.
+
+A condition the entries do not carry is read from the card, and then it is the same for
+every entry: `[[row|repeat:detections|if:show_detections]]` with `show_detections: false`
+gives no copies at all, an empty list. A condition written before the `repeat:` still
+decides whether the whole placeholder is built: `[[row|if:show_detections|repeat:detections]]`
+is left as written while it does not hold, and with a `?` on the end it drops out.
+
+After a `with:`, a condition reads the values given to the `with:` first. One that does not
+hold leaves no fill, so add a `?` to have the entry drop out of the list:
+
+```yaml
+entities:
+  - '[[row|with:door_cam|if:enabled?]]'
+  - '[[row|with:garage_cam|if:enabled?]]'
+```
+
+With `door_cam: {entity: binary_sensor.front_door, enabled: true}` and `garage_cam` the same
+with `enabled: false`, only the front door is listed. Without the `?` the placeholder is left
+as written.
+
+[`debug: console`](Troubleshooting#in-the-browser-console-debug-console-v1130) says how many
+entries a condition left out: *[[row|repeat:detections|if:enabled]] left out 1 of 3 entries:
+if:enabled did not hold*.
+
+### A source that a `with:` or `repeat:` builds (v2.10.0+)
+
+The variable after `repeat:` can itself be a placeholder that builds the list, such as a
+`with:` of an item template whose body is a repeat. It is filled in first:
+
+```yaml
+decluttering_templates:
+  detection_entry:
+    item:
+      type: '[[name]]'
+      entity: '[[entity]]'
+  all_detections:
+    default:
+      - source:
+          - name: Front door
+            entity: binary_sensor.front_door
+          - name: Garage door
+            entity: binary_sensor.garage_door
+    item:
+      - '[[detection_entry|repeat:source]]'
+  built_card:
+    default:
+      - detection_list: '[[all_detections|with]]'
+      - row:
+          entity: '[[entity]]'
+          name: '[[type]]'
+    card:
+      type: entities
+      title: Detections
+      entities:
+        - '[[row|repeat:detection_list]]'
+```
+
+The card lists the front door and the garage door. Before v2.10.0 the `repeat:` read
+`detection_list` as the text it is written as, and said it was not a list. List steps such
+as `[[detection_list|count]]` read it filled in too.
 
 ### Building the source from variables (v2.4.0+)
 
@@ -180,6 +365,22 @@ gated with `if:...?`, each copy whose condition does not hold drops out of the l
 `[[camera_entry|repeat:cams]]` gives only the cameras that passed. The same goes for a single
 fill marked optional: `[[camera_entry|with:camera_entity=camera.shed?]]` leaves the list when
 it comes out empty, rather than putting a blank entry in.
+
+*(v2.10.0+)* A condition reading a value that is still a placeholder, one that was never
+filled in, counts it as not set. Here `on` is filled only for a room with two lights:
+
+```yaml
+decluttering_templates:
+  gated:
+    default:
+      - on: '[[lights|if:lights=2]]'
+    item: '[[name|if:on?]]'
+```
+
+With `rooms: [{name: Kitchen, lights: 1}, {name: Hallway, lights: 2}]`,
+`[[gated|repeat:rooms]]` gives `[Hallway]`. Before v2.10.0 the kitchen's `on` stayed as the
+text `[[lights|if:lights=2]]`, `if:on` read that text as a yes, and every copy got through.
+Button-card's `[[[ ]]]` JavaScript is not a placeholder and still counts as text.
 
 ### One list from a repeat inside a repeat: `|flat` (v2.4.0+)
 
@@ -337,6 +538,12 @@ variables:
 
 A bare `repeat` on a block with neither stays on the card as written.
 
+A `for_each` written as a single mapping is one copy, as a card's is. *(v2.10.0+)* Add
+`|entries` to repeat it once per key instead, each copy given `key` and `value` as in
+[Repeating over a mapping](#repeating-over-a-mapping-v2100): with
+`for_each: {front_door: binary_sensor.front_door, garage_door: binary_sensor.garage_door}`
+and `item: '[[key]]'`, `[[own_map|repeat|entries]]` gives `[front_door, garage_door]`.
+
 ### Reading what a fill worked out: `[[name.key]]` (v2.4.0+)
 
 A variable whose value is a fill, `p: '[[probe|with:n=front_door]]'`, also offers the item
@@ -382,6 +589,101 @@ to build from one, and the health panel does not call them unused while somethin
 
 ---
 
+## Looking an entry up by a field: `pick:` (v2.10.0+)
+
+An object selector with fields saves a list of mappings, such as which icon goes with each
+kind of detection. A dotted name cannot reach into a list, so `pick:` looks an entry up by one
+of its fields and gives back another:
+
+```yaml
+decluttering_templates:
+  detection_tile:
+    default:
+      - icon_map:
+          - name: door
+            icon: mdi:door
+          - name: garage
+            icon: mdi:garage
+          - name: motion
+            icon: mdi:motion-sensor
+    card:
+      type: tile
+      entity: '[[entity]]'
+      name: '[[detect_type|title]]'
+      icon: '[[icon_map|pick:name=[[detect_type]],icon|default:mdi:help]]'
+```
+
+![Four tiles: Door, Garage and Motion with their own icons, and Lamp with a question mark because the icon map has no lamp](images/v2100-pick.png)
+
+*Four cards, each with its own `detect_type` and `entity`. There is no `lamp` in the map, so
+the last falls back to `mdi:help`.*
+
+`pick:field=value,out` reads `[[icon_map|pick:name=garage,icon]]` as: find the first entry
+whose `name` is `garage`, and give its `icon`. The answer is text. Some details:
+
+- No entry matches, or the one that matches has no such field: the result is missing, so
+  `default:` and `or:` fill it and a `?` drops it. Left standing, the console says which entry
+  it looked for.
+- The value to match can be a placeholder, filled in first, as `[[detect_type]]` is above.
+- A value holding a comma is quoted: `pick:name="a,b",icon`.
+- Leave out `,out` to get the whole entry, as JSON text inside longer text:
+  `[[icon_map|pick:name=garage]]` gives `{"name":"garage","icon":"mdi:garage"}`.
+- A mapping of mappings is looked through too, and there `key` is each entry's own key:
+  `[[icons|pick:key=garage,icon]]` with `icons: {door: {icon: mdi:door}, garage: {icon: mdi:garage}}`
+  gives `mdi:garage`.
+- `pick:` goes first in the chain. Steps after it shape the answer.
+
+---
+
+## A mapping as a list, and back: `to_list` and `to_map` (v2.10.0+)
+
+`to_list` turns a mapping into a list of entries, one per key, in order. Named fields make it
+something a card can take straight away. Here the keys become the rows' names:
+
+```yaml
+decluttering_templates:
+  convert_card:
+    default:
+      - detections:
+          front_door: binary_sensor.front_door
+          garage_door: binary_sensor.garage_door
+          hallway_motion: binary_sensor.hallway_motion
+    card:
+      type: entities
+      title: From a mapping
+      entities: '[[detections|to_list:key=name,value=entity]]'
+```
+
+The card receives `entities: [{name: front_door, entity: binary_sensor.front_door}, …]`.
+`key=` and `value=` name the two fields, and are `key` and `value` when left out:
+`[[detections|to_list]]` gives `[{key: front_door, value: binary_sensor.front_door}, …]`.
+When a value is itself a mapping and `value=` is left out, its fields are laid into the entry:
+`{front: {entity: binary_sensor.front_door, zone: porch}}` with `to_list:key=place` gives
+`[{place: front, entity: binary_sensor.front_door, zone: porch}]`.
+
+`to_map` is the other way round, for a list of mappings such as an object selector saves:
+
+```yaml
+- icon_map:
+    - name: door
+      icon: mdi:door
+    - name: garage
+      icon: mdi:garage
+```
+
+`[[icon_map|to_map:key=name,value=icon]]` gives `{door: mdi:door, garage: mdi:garage}`.
+Without `value=`, each key holds the rest of its entry: `[[icon_map|to_map:key=name]]` gives
+`{door: {icon: mdi:door}, garage: {icon: mdi:garage}}`. An entry without the key field is
+passed over, and a later entry with the same key wins.
+
+As the whole value, either gives a real list or mapping. Stored in a variable,
+`as_list: '[[detections|to_list:key=type,value=entity]]'`, the result is read by the list
+steps (`[[as_list|count]]`), by `pick:` (`[[as_list|pick:type=garage_door,entity]]`) and by
+`repeat:`. A dotted name does not reach into it: `[[icons.garage]]` on a variable holding a
+`to_map` is left as written, so use `pick:` instead.
+
+---
+
 ## Limits
 
 - `with:` pairs are split on commas, then on the first `=`. Their values are plain text,
@@ -389,8 +691,11 @@ to build from one, and the health panel does not call them unused while somethin
 - A list of plain values (numbers, words) gives each copy `item`, and `entity` as well when
   the value looks like an entity id. See the table [above](#a-block-per-item-repeat).
 - Nothing can follow `with:` or `repeat:` in the chain except `|flat` after a `repeat:`
-  *(v2.4.0+)*: `[[row|repeat:lights|upper]]` is refused, left as written, and the browser
-  console says so. A `?` on the end is allowed.
+  *(v2.4.0+)*, and *(v2.10.0+)* `if:` and `unless:` after either, and `|entries` or
+  `|registry` after a `repeat:`. `[[row|repeat:lights|upper]]` is refused, left as written,
+  and the browser console says *repeat: can only be followed by if:, unless:, flat, entries
+  or registry*, or after a `with:`, *with: can only be followed by if: or unless:*. A `?` on
+  the end is allowed.
 - `repeat:` over a Jinja `template:` source is not wired yet. It gives an empty list and says
   nothing, so the placeholder's place in the list is simply empty.
 - A block that fills itself in, directly or through other blocks, or nests 6 levels

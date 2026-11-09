@@ -367,7 +367,7 @@ one of them sets the same name, the first in this order wins:
 | 9 | the template's `default:` list | |
 | 10 | the template's `defaults:` list *(v2.0.0+)* | `default:` wins a name both set |
 | 11 | the dashboard's `decluttering_defaults` *(v1.1.0+)* | for a borrowed template, this dashboard's, then the lender's |
-| 12 | an entity named in the card's [`rebuild_on`](Variables#following-an-entitys-state-rebuild_on-v200), standing for itself | only for a name nothing above sets |
+| 12 | an entity named in the card's [`rebuild_on`](Variables#following-an-entitys-state-rebuild_on-v200), or in the template's *(v2.10.0+)*, standing for itself | only for a name nothing above sets |
 | 13 | an [item template](List-Entries#item-templates-a-block-with-defaults-of-its-own), standing for its block | only for a name nothing above sets |
 
 So a card's own value beats every default, a view or section default beats the template's,
@@ -508,7 +508,7 @@ They take the same conditions as an [`if:` step](Placeholder-Reference#yes-or-no
 | `name=text` | it is exactly `text` |
 | `name!=text` | it is anything else, including unset |
 
-Write one, or a list. Any `show_if` holding shows the field, and any `hide_if` holding hides it. With both written, the field shows only while at least one `show_if` holds and no `hide_if` does. The values read are the ones the card will use, so a variable's default counts, and the field comes and goes as you type. A value written with placeholders, such as `has_cam: '[[camera|exists]]'` in `default:`, is read filled in, the way the card fills it *(v2.10.0+)*; before, it was read as its text, which always counts as a yes. To show a field only while two things hold, list the opposite of each under `hide_if`: `hide_if: ['!camera', '!has_backup']`. Quote any condition that starts with `!`, as in `hide_if: '!camera'`: unquoted, YAML reads a leading `!` as a tag, not as text. A leading `if:` is allowed and changes nothing. A dotted name such as `room.night` works as it does in `if:`.
+Write one, or a list. Any `show_if` holding shows the field, and any `hide_if` holding hides it. With both written, the field shows only while at least one `show_if` holds and no `hide_if` does. The values read are the ones the card will use, so a variable's default counts, and the field comes and goes as you type. *(v2.10.0+)* A value written with placeholders, such as `has_cam: '[[camera|exists]]'` in `default:`, is read filled in, the way the card fills it, so the field shows only while the camera exists; before, it was read as its text, which always counts as a yes. A value that cannot be filled in is read as written, as before. To show a field only while two things hold, list the opposite of each under `hide_if`: `hide_if: ['!camera', '!has_backup']`. Quote any condition that starts with `!`, as in `hide_if: '!camera'`: unquoted, YAML reads a leading `!` as a tag, not as text. A leading `if:` is allowed and changes nothing. A dotted name such as `room.night` works as it does in `if:`.
 
 It is the editor's business only. A hidden variable keeps its value and its default, and the card builds exactly as it would without these keys. If the card still sets a variable that is now hidden, the editor says so, since that value still goes into the card; clear it in the code editor if it should not. A hidden variable is never reported as missing, even when `required:`.
 

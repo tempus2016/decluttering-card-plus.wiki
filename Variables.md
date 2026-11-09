@@ -1119,7 +1119,9 @@ Pick `full` and the card builds itself again with the slider; pick `compact` and
 `rebuild_on:` takes one entity or a list. The card builds again whenever the state of one
 of them changes, and only then: every other entity is ignored, and so are their attributes,
 unless the template reads one with `attr:` *(v2.9.0+)*. A burst of changes waits a quarter of
-a second and builds once.
+a second and builds once. *(v2.10.0+)* A build that comes out the same as the last one keeps
+the card inside as it is, rather than making it again, so a camera card is not reconnected
+when nothing it shows has changed.
 
 `|state` reads the state of those entities and no others, and from v2.9.0 so do `|attr:`,
 `|last_changed` and `|last_updated`. The placeholder can name a variable holding the entity
@@ -1166,6 +1168,98 @@ v2.9.0 an attribute was read once and went stale until the card happened to be b
 
 What it looks like, and the other ways brackets turn up, is under
 [Troubleshooting](Troubleshooting#an-attr-placeholder-shows-its-brackets-after-updating-v290).
+
+### Placeholders in `rebuild_on`, and `rebuild_on` on the template (v2.10.0+)
+
+A template that reads `[[blind|attr:current_position]]` already knows which entity it needs.
+It can say so once, on the template, instead of every card using it listing the entity by
+hand:
+
+```yaml
+decluttering_templates:
+  blind_tile:
+    rebuild_on: '[[blind]]'
+    card:
+      type: tile
+      entity: '[[blind]]'
+      name: '[[blind|friendly_name]], [[blind|attr:current_position]]% open'
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: blind_tile
+variables:
+  - blind: cover.dcp_store_cover
+```
+
+The card reads *Blind, 60% open*, and when the blind moves to 40 it builds again and reads
+*Blind, 40% open*, though the card itself lists nothing.
+
+A placeholder in `rebuild_on` is filled from the card's variables, its template's defaults
+and the dashboard's, like anything else the card builds, but never from a state: `|state` and
+`|attr:` find nothing there, so an entry using them is dropped. What a card may read is
+decided by this list, and a state cannot be allowed to widen it. A variable holding a list of
+entities gives each of them, and one left empty names nothing and is not a mistake. A
+placeholder that fills to something other than an entity id is not followed, and the console
+says so, as it does for any other entry.
+
+The template's `rebuild_on` and the card's are added together, so a card can still list an
+entity of its own beside the ones the template names. A card that repeats with `for_each`
+fills these placeholders once, with the card's own variables, not each copy's, so an entity
+that differs from copy to copy still has to be listed by id.
+
+### Watching only what the card reads: `rebuild_on_watch` (v2.10.0+)
+
+A card whose template reads an attribute builds again whenever any attribute of a listed
+entity changes, including ones it never reads. `sun.sun` moves its `elevation` and `azimuth`
+every few minutes, so a card showing only the time of sunset builds every few minutes for
+nothing. A camera refreshes its `access_token` about every five minutes, and a card reading
+its name with `attr:` builds that often. `rebuild_on_watch` narrows what counts as a change:
+
+```yaml
+decluttering_templates:
+  sunset_tile:
+    card:
+      type: tile
+      entity: sun.sun
+      name: 'Sunset at [[sun.sun|attr:next_setting|format:HH:mm]]'
+```
+
+```yaml
+type: custom:decluttering-card-plus
+template: sunset_tile
+rebuild_on: sun.sun
+rebuild_on_watch: read
+```
+
+`read` compares only the state and the attributes the template reads with `attr:`, here
+`next_setting`, and `last_updated` as well when it reads `|last_updated`. The card above
+reads *Sunset at 16:13* and builds again when the sun rises or sets, or when `next_setting`
+moves, and not when only the elevation does. A template that names an attribute through a
+placeholder, `|attr:[[which]]`, cannot be read ahead of the build, so `read` on it compares
+everything, as if nothing had been said.
+
+To name the parts yourself, write the entry as a mapping with `watch:`:
+
+```yaml
+type: custom:decluttering-card-plus
+template: sunset_tile
+rebuild_on:
+  - entity: sun.sun
+    watch: [state, next_setting]
+```
+
+The list can hold `state`, `last_changed`, `last_updated` and attribute names, and only what
+it names counts. With `watch: [state]` the card builds again when the state changes and
+ignores every attribute, so an attribute it shows stays as it was until the state moves. The
+entity can be a placeholder, `{entity: '[[blind]]', watch: read}`, on a card or a template.
+
+An entry's own `watch:` beats the card's `rebuild_on_watch`, and the card's beats the
+template's. `all` says compare everything, which a card can use to undo its template's
+`read`. An entity named twice, say by the card with `watch: [state]` and by the template with
+nothing, watches the wider of the two. Plain entity ids on a card and template that say
+nothing compare exactly as before. In the card editor this is **What counts as a change**,
+under [Advanced](Visual-Editors#rebuild-when-these-change-placeholders-and-what-counts-as-a-change-v2100).
 
 ---
 
@@ -2001,6 +2095,8 @@ keep open while writing a template; this one explains why you would reach for ea
 | Yes or no | `bool` `if:` `unless:` `exists` `if_exists` `contains:` and the `_exists` steps | [Yes or no](Placeholder-Reference#yes-or-no) |
 | Home Assistant | `friendly_name` `area` `device` `attr:` `floor` `area_id` `device_id` `domain` `object_id` `labels` `icon` `manufacturer` `model` `area_icon` `floor_icon` `device_class` `translate` `state` `last_changed` `last_updated` | [Asking Home Assistant](Placeholder-Reference#asking-home-assistant) |
 | Whole blocks | `with:` `repeat:` `slot` | [List entries](Placeholder-Reference#list-entries) |
+| Whether a mapping is repeated entry by entry or asks Home Assistant *(v2.10.0+)* | `entries` `registry`, after `repeat:` | [List Entries](List-Entries#a-mapping-that-looks-like-a-registry-source-entries-and-registry-v2100) |
+| Looking an entry up, and a mapping as a list or back *(v2.10.0+)* | `pick:` `to_list` `to_map` | [`pick:`](List-Entries#looking-an-entry-up-by-a-field-pick-v2100), [`to_list` and `to_map`](List-Entries#a-mapping-as-a-list-and-back-to_list-and-to_map-v2100) |
 | Names every build is given | `__template_name__` `__parent_template_name__` `__root_template_name__` `__template_path__` `__alerts__` | [Names every build is given](Placeholder-Reference#names-every-build-is-given) |
 | Text or a real value | — | [What comes out](Placeholder-Reference#what-comes-out-text-or-a-real-value) |
 | Which value wins when several places set a name | — | [Which value wins](Placeholder-Reference#which-value-wins) |

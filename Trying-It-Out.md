@@ -1,8 +1,9 @@
 # Trying It Out
 
-Three ways to find out what to write before you build anything real: one that makes a
-template from cards you already have, one that shows what a placeholder gives back, and a
-dashboard you paste in to try placeholders against your own Home Assistant.
+Four ways to find out what to write before you build anything real: one that makes a
+template from cards you already have, one that shows what a placeholder gives back, one that
+builds a whole card from your templates, and a dashboard you paste in to try placeholders
+against your own Home Assistant.
 
 ---
 
@@ -10,6 +11,7 @@ On this page:
 
 - [Template builder](#template-builder)
 - [Try a placeholder](#try-a-placeholder)
+- [Try a template](#try-a-template-v2100)
 - [The placeholder sandbox dashboard](#the-placeholder-sandbox-dashboard)
 
 ## Template builder
@@ -72,9 +74,84 @@ everything becomes text, and the page shows both. See [Value types](Variables#va
 *The example above, typed in. The chips under the placeholder box are other things to try.*
 
 It runs the card's own code, so what it shows is what a card gets. The steps that ask Home
-Assistant - `area`, `state`, `friendly_name` and the rest - read a small made-up house
-described on the page, because a web page has no Home Assistant. For your own entities, use
-the sandbox below.
+Assistant - `area`, `state`, `friendly_name` and the rest - read a made-up house described on
+the page, because a web page has no Home Assistant: 22 entities, lights, temperature and
+humidity sensors, doors and motion, in rooms on two floors, with a few labels. To try
+placeholders against your real Home Assistant, use the sandbox below.
+
+### Your own entities and item templates (v2.10.0+)
+
+Two boxes under the result take more.
+
+**Your own entities** adds test entities to the sample house, one entry each. `domain:` is all
+an entry needs. `count: 20` makes twenty, numbered `01` to `20` wherever `[[index]]` is
+written. Areas, floors and labels are found by id or by name, and made when there is none.
+Tick **Only these** to leave the sample house out.
+
+**Item and function templates** takes templates with an `item:` body, written as under
+`decluttering_templates:`, so `[[name|with:...]]` and `[[name|repeat:list]]` fill in as they
+do on a dashboard, with their `default:`, `let:` and `extends:`. A template with a
+`function:` goes here too, and is then a step of its own.
+
+![The two boxes on Try a placeholder: Your own entities with porch_light and two numbered porch lamps in an area called Porch, 3 of yours, 25 in the house altogether; Item and function templates with light_row, Templates here: light_row](images/v2100-try-own-entities.png)
+
+*With `lights: {area: Porch}` as the variables, `[[light_row|repeat:lights]]` gives a list
+of three: Porch lamp 01, Porch lamp 02 and Porch Light, each with its entity. The Porch area
+did not exist in the sample house, so it was made.*
+
+### Sharing an example (v2.10.0+)
+
+The page's address follows what is in the boxes, so **Copy link**, or the address bar, gives a
+link that opens the page with the same example in it. All of it is after the `#`, which your
+browser never sends anywhere. [The example above](https://tempus2016.github.io/decluttering-card-plus/playground.html#placeholder=%5B%5Blight_row%7Crepeat%3Alights%5D%5D&variables=lights%3A%0A%20%20area%3A%20Porch&entities=porch_light%3A%0A%20%20domain%3A%20light%0A%20%20area%3A%20Porch%0Aporch_lamps%3A%0A%20%20domain%3A%20light%0A%20%20count%3A%202%0A%20%20name%3A%20Porch%20lamp%20%5B%5Bindex%5D%5D%0A%20%20area%3A%20Porch&templates=light_row%3A%0A%20%20item%3A%0A%20%20%20%20entity%3A%20'%5B%5Bentity%5D%5D'%0A%20%20%20%20name%3A%20'%5B%5Bname%5D%5D') is one such link.
+
+A link can be written by hand too, for a page that wants a "try it" link:
+`playground.html#placeholder=...&variables=...`, with `entities=`, `templates=` and `only=1`
+as well if they are wanted, each URL-encoded.
+
+## Try a template (v2.10.0+)
+
+**[Open Try a template](https://tempus2016.github.io/decluttering-card-plus/try-template.html)**
+
+Put your templates in the first box and a card that uses one in the second, and the page runs
+the card's own build on them. The templates can be written with `decluttering_templates:` or
+without it, or be a whole dashboard's YAML; `decluttering_defaults:` and `decluttering_let:`
+beside them work as on a dashboard, and card, item and function templates all go there. The
+card is as it sits on the dashboard, with its `variables:` and anything else a card takes,
+such as `for_each:` or `template_by_domain:`.
+
+It shows the YAML the card hands Home Assistant, with every card of ours inside it built too,
+what the card warned about, and the [debug report](Debug-Report) `debug: report` would give.
+Above that is a plain stand-in for the card editor's form, made from the template's declared
+variables: each field's default worked out, the fields `show_if` and `hide_if` hide, and their
+groups. Changing a field writes it into the card box and builds again; emptying it takes it
+out, so its default applies.
+
+![Try a template with the page's own example: the card editor stand-in with entity set by the card, show_name unset and building with true, name building with Kitchen ceiling, and colour and size under Looks; then What it builds, nothing to say, and the YAML Home Assistant is handed: a tile for light.kitchen_ceiling named Kitchen ceiling, colour amber, columns 6](images/v2100-try-template.png)
+
+*The page's own first example: a light tile with a default, a `show_if` and a group.*
+
+It reads the same sample house as Try a placeholder, and takes your own entities in a box of
+its own. A state is read only for entities the card lists in `rebuild_on`, as on a dashboard,
+unless you tick **Every state readable**.
+
+To share an example, copy the link: the boxes travel in it as they do on Try a placeholder. A
+big template makes a long link, and a public gist travels better. Put `templates.yaml`,
+`card.yaml` and `entities.yaml` in it, any of them, or one YAML file with
+`decluttering_templates:`, `card:` and `entities:` keys, and send
+`try-template.html#gist=<id>`; the page also loads a gist by id or address from its **Load a
+gist** box. It only reads gists, without logging in.
+
+What it does not do:
+
+- It runs the card's build, not the cards it builds: nothing is drawn, and a card of Home
+  Assistant's or someone else's is only its YAML.
+- `for_each_from:`, `options_from:` and a `repeat:` over a registry source read the sample
+  house, not your Home Assistant, and a `for_each_from:` with a Jinja `template:` does not
+  build at all.
+- Steps that check what is installed know of nothing installed.
+- `variables_mobile:` is not laid over, and section and view `decluttering_defaults` do not
+  apply; the dashboard's do.
 
 ## The placeholder sandbox dashboard
 
