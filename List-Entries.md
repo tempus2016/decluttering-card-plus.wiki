@@ -103,7 +103,7 @@ given depends on what it was made from:
 
 | The item is | The copy gets |
 | --- | --- |
-| A mapping | Its keys |
+| A mapping | Its keys, and *(v2.11.0+)* the whole mapping as `item` unless it has an `item` key of its own |
 | A plain value, such as `living_room` or `5` | `item`, the value |
 | Text shaped like an entity id, such as `light.porch` | `item`, and the same text as `entity` |
 | A copy from a source | What [a repeated card's copy](Repeating-a-Template#what-each-copy-is-given) gets, `total` included |

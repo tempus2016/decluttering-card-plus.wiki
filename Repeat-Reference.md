@@ -332,6 +332,19 @@ copy gets the item's keys (a plain value is `item`, and `entity` too when it loo
 entity id) plus `index`, `index0`, `count`, `first` and `last`. Copies that come out empty
 are dropped *(v2.3.2+)*. A `template:` source gives no copies here.
 
+*(v2.11.0+)* A mapping item is also `item` as a whole, so `'[[item]]'` copies each entry
+unchanged and `[[item.name]]` reads one field. An entry with an `item` key of its own keeps it,
+and a copy from a Home Assistant source does not get one:
+
+```yaml
+decluttering_defaults:
+  whole: '[[item]]'
+# ...
+  rows:
+    - '[[whole|repeat:my_rows]]'
+    - '[[whole|repeat:more_rows]]'   # both lists, entry for entry, in one list
+```
+
 *(v2.10.0+)* A plain mapping repeats too, once per key, each copy given `key` and `value`.
 A mapping with any of the keys under [Sources](#sources) is still read as a source; write
 `|entries` after the repeat to read it entry by entry instead, or `|registry` to read any
