@@ -144,6 +144,7 @@ chain, or straight after `split` or `to_list` *(v2.10.0+)*.
 | `pick:field=value,out` *(v2.10.0+)* | Finds the first entry of a list of mappings whose `field` is `value`, and gives its `out` field as text. In a mapping of mappings, `key` is each entry's own key. No match, or no such field, counts as missing. Without `,out`, the whole entry as JSON. Quote a value holding a comma: `pick:name="a,b",icon` | `'[[icon_map\|pick:name=garage,icon]]'` with `icon_map: [{name: door, icon: mdi:door}, {name: garage, icon: mdi:garage}]` | `mdi:garage` |
 | `to_list` / `to_list:key=k,value=v` *(v2.10.0+)* | A mapping as a list of entries, one per key, in order, the key under `k` and the value under `v` (`key` and `value` when left out). A value that is a mapping has its fields laid into the entry when `value=` is left out. A list is left as it is | `'[[detections\|to_list:key=name,value=entity]]'` with `detections: {front_door: binary_sensor.front_door}` | `[{name: front_door, entity: binary_sensor.front_door}]` |
 | `to_map:key=k,value=v` *(v2.10.0+)* | A list of mappings as one mapping, keyed by each entry's `k` field, holding its `v` field, or the rest of the entry when `value=` is left out. Entries without `k` are passed over; a later one with the same key wins | `'[[icon_map\|to_map:key=name,value=icon]]'` with `icon_map` as above | `{door: mdi:door, garage: mdi:garage}` |
+| `merge:other` *(v2.11.0+)* | Two lists one after the other, or two mappings key by key with `other`'s value winning. Only the top level is merged. An unset `other` leaves the value as it was; an unset value gives `other`; a list with a mapping is refused | `'[[base\|merge:extra]]'` with `base: {l1: f, l2: y}`, `extra: {l1: z, l3: a}` | `{l1: z, l2: y, l3: a}` |
 
 After `split`, steps run on every item: `[[rooms|split|slug|join:,]]` with
 `rooms: 'Back Garden, Front Door'` gives `back_garden,front_door`. `first` and `last` give
@@ -153,7 +154,8 @@ text even for a list of numbers: `[[l|first]]` on `[1, 2]` is `"1"`.
 `to_list`: `[[detections|to_list:key=type,value=entity|pick:type=hallway_motion,entity]]`
 gives `binary_sensor.hallway_motion`. `to_list` and `to_map` as the whole value give a real
 list or mapping, and a variable holding one is read by the list steps, `pick:` and `repeat:`.
-A dotted name does not reach into a `to_map` result: use `pick:`.
+A dotted name does not reach into a `to_map` result: use `pick:`. `merge:` *(v2.11.0+)* goes
+first too, and can follow another `merge:`: `[[a|merge:b|merge:c]]`.
 
 More: [Lists](Variables#lists-join-split-first-last-and-count-v200),
 [`pick:`](List-Entries#looking-an-entry-up-by-a-field-pick-v2100),

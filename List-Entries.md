@@ -12,6 +12,7 @@ On this page:
 - [Item templates: a block with defaults of its own](#item-templates-a-block-with-defaults-of-its-own)
 - [Looking an entry up by a field: `pick:`](#looking-an-entry-up-by-a-field-pick-v2100)
 - [A mapping as a list, and back: `to_list` and `to_map`](#a-mapping-as-a-list-and-back-to_list-and-to_map-v2100)
+- [Two lists or mappings as one: `merge:`](#two-lists-or-mappings-as-one-merge-v2110)
 - [Limits](#limits)
 
 *(v2.9.0+)* When what goes in the list is whole cards, chosen by each card that uses the
@@ -681,6 +682,28 @@ As the whole value, either gives a real list or mapping. Stored in a variable,
 steps (`[[as_list|count]]`), by `pick:` (`[[as_list|pick:type=garage_door,entity]]`) and by
 `repeat:`. A dotted name does not reach into it: `[[icons.garage]]` on a variable holding a
 `to_map` is left as written, so use `pick:` instead.
+
+---
+
+## Two lists or mappings as one: `merge:` (v2.11.0+)
+
+`merge:` joins another variable onto this one. Two lists go one after the other, and two
+mappings are merged key by key, the second one's value winning where both have a key:
+
+```yaml
+decluttering_defaults:
+  base: {l1: f, l2: y}
+  extra: {l1: z, l3: a}
+  first_rows: [z]
+  more_rows: [x, y]
+  options: '[[base|merge:extra]]'          # {l1: z, l2: y, l3: a}
+  rows: '[[first_rows|merge:more_rows]]'   # [z, x, y]
+```
+
+Only the top level is merged: a key both hold as a mapping takes the second one whole. An
+unset second variable leaves the first as it was, and an unset first gives the second. A list
+merged with a mapping is refused and left as written. Steps can be chained:
+`[[a|merge:b|merge:c]]`.
 
 ---
 
