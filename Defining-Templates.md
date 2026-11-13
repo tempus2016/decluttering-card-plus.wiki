@@ -354,6 +354,8 @@ Worth it once a dashboard has more templates than fit on a screen.
 
 A template that other templates `extends:`, and that is never used on a card by itself, can say `base: true`. The card editor's template picker then leaves it out, and so does the choice by domain:
 
+![The template picker listing camera_full and camera_simple under Cameras, with camera_base and the mix-in it extends left out](images/template-base.png)
+
 ```yaml
 decluttering_templates:
   camera_base:
