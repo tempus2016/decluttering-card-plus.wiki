@@ -292,6 +292,22 @@ decluttering_templates:
 These are the same list edits a card's own `card:` block understands, described in
 [Using Templates](Using-Templates#editing-a-list-instead-of-replacing-it-v200).
 
+*(v2.11.0+)* The parent's list can be a placeholder, and so can what is appended. `extends:` merges templates before anything is filled in, so the edit waits until both lists are filled, then joins them. A whole-list placeholder appended this way adds its items one by one, not as one entry:
+
+```yaml
+decluttering_templates:
+  ml1:
+    item:
+      list: '[[my_list1]]'
+  ml2:
+    extends: ml1
+    item:
+      list:
+        __append__: '[[my_list2]]'
+```
+
+With `my_list1: [l1_1, l1_2]` and `my_list2: [l2_1, l2_2]`, `[[ml2|with]]` gives `list: [l1_1, l1_2, l2_1, l2_2]`. Before v2.11.0 the `__append__` key was left in the output and the parent's list was lost.
+
 ### Template cards that extend another (v1.10.0+)
 
 ![Two template cards in edit mode: lamp_tile in amber, and dim_lamp, which only says extends and a colour, previewing as the full tile in grey](images/template-card-extends.png)
@@ -333,6 +349,26 @@ room_tile:
 The template picker shows it as *Lighting · room_tile — One tile per room.*, and because the
 category leads the label, alphabetical order brings each category's templates together.
 Worth it once a dashboard has more templates than fit on a screen.
+
+## Templates that are only there to be extended: `base:` (v2.11.0+)
+
+A template that other templates `extends:`, and that is never used on a card by itself, can say `base: true`. The card editor's template picker then leaves it out, and so does the choice by domain:
+
+```yaml
+decluttering_templates:
+  camera_base:
+    base: true
+    card:
+      type: vertical-stack
+      cards:
+        - type: heading
+          heading: '[[camera_name]]'
+  camera_simple:
+    extends: camera_base
+    card: {}
+```
+
+`base:` is not inherited, so `camera_simple` shows as normal. A mix-in that extends a base can say `base: true` itself and stay hidden too. A card already using a base template keeps it in its picker, so nothing that works changes. The template still builds the same everywhere; `base:` is the editor's business only.
 
 ## Templates inside templates: `inherit_variables` (v1.13.0+)
 

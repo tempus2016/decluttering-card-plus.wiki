@@ -338,6 +338,15 @@ See [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards)
 
 ## "gave up substituting variables after 10 passes"
 
+*(v2.11.0+)* The warning names the template and the placeholders it could not fill, and says why:
+
+```
+decluttering-card-plus: template "room" could not fill in [[a]]. [[a]] refers to itself, so it never ends. Give it a value that does not use itself.
+decluttering-card-plus: template "room" could not fill in [[a]], [[b]]. [[a]] → [[b]] → [[a]] leads back to itself, so it never ends. Give one of them a value that does not lead back.
+```
+
+If no variable loops but each value brings in another more than 10 deep, it says so instead. List the chain in the order it is used, or shorten it. Before v2.11.0 the warning only said it gave up after 10 passes.
+
 A variable refers to itself, directly or through a chain:
 
 ```yaml

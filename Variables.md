@@ -241,7 +241,9 @@ Check whether a variable refers to itself.
 ```
 
 The placeholder that refers to itself is then also reported as one nothing gives a value
-to, in a second message. Ten passes is plenty for ordinary templates; a chain longer than
+to, in a second message. *(v2.11.0+)* The warning instead names the template, the placeholders
+left, and the loop, such as `[[a]] → [[b]] → [[a]]`, and the second message is gone. See
+[Troubleshooting](Troubleshooting#gave-up-substituting-variables-after-10-passes). Ten passes is plenty for ordinary templates; a chain longer than
 ten links needs listing in the order it is used, as above. The other limits — how deep a
 dotted name reaches, how far `with:` and `repeat:` nest, how many copies one card makes —
 are on [Placeholder Reference](Placeholder-Reference#limits).

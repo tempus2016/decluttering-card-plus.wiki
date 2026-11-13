@@ -370,7 +370,7 @@ Work down this list.
 | --- | --- |
 | Does `for_each_from` name a source or a filter? | `sort`, `limit`, `group_by`, `include_hidden`, `entity_category` and the like alone are not a repeat: the card builds once, as if there were no repeat |
 | Is the filter one this source reads? | [Which filters each source reads](#which-filters-each-source-reads): a filter it does not read is ignored, which shows more, not less |
-| Are the entities hidden, or diagnostic or config ones? | A sweep leaves those out *(v2.0.0+)*. Add `include_hidden: true` or `entity_category: all` (inside `with:` for area and other sources) |
+| Are the entities hidden, or diagnostic or config ones? | A sweep leaves those out *(v2.0.0+)*. Add `include_hidden: true` or `entity_category: all` (inside `with:` for area and other sources). *(v2.11.0+)* The card editor's matches line says how many were left out and what to add, and when a sweep builds nothing for that reason the browser console says so |
 | Is the pattern matching the whole id? | `kitchen` is not `kitchen_island`. Use `*` |
 | Is `group_by` one of `domain`, `area`, `floor`, `label`? | Anything else gives no copies |
 | Does `require` name a value the copies carry? | A name nobody carries drops every copy |

@@ -577,7 +577,7 @@ stops the card.
 | --- | --- |
 | `… uses [[…]], which nothing gives a value to …` | A placeholder no variable or default fills, so it is shown as written. See [Troubleshooting](Troubleshooting#something-appears-on-the-card) |
 | `left [[…]] (…) in the card rather than substituting.` | A step could not do its job: the value was the wrong shape, Home Assistant had nothing, an `if:` did not hold. The reason is in the brackets |
-| `gave up substituting variables after 10 passes.` | A variable refers to itself. See [Troubleshooting](Troubleshooting#gave-up-substituting-variables-after-10-passes) |
+| `gave up substituting variables after 10 passes.` | A variable refers to itself. From v2.11.0 the warning reads `template "…" could not fill in [[…]]` and names the variable or the loop. See [Troubleshooting](Troubleshooting#gave-up-substituting-variables-after-10-passes) |
 | `could not read the dashboard "…"` | A dashboard in `decluttering_templates_from` is missing or unreadable; a card needing a template from it then reports the template as missing |
 | `<…> is already registered by something else, skipping it.` | Another card owns that type, usually the original `decluttering-card` |
 | `the template "…" is deprecated` | A card uses a template marked `deprecated` |

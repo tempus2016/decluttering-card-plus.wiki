@@ -113,14 +113,14 @@ named ones say which they are for. With `room: Bedroom`:
 | `[[room\|sensor_of:kind=humidity]]` | `sensor.bedroom_humidity` |
 | `[[room\|sensor_of:pressure\|default:none]]` | `none` |
 | `[[room\|sensor_of:humidity,extra]]` | left as written |
-| `[[room\|sensor_of:size=big]]` | left as written *(v2.10.1+)* |
+| `[[room\|sensor_of:size=big]]` | left as written *(v2.11.0+)* |
 
 More unnamed arguments than parameters is a mistake, so the placeholder is left as written
 and the console says:
 
 > sensor_of as a step: it takes at most 1 unnamed arguments, one for each name under parameters:
 
-Only the names under `parameters:` can be passed by name *(v2.10.1+)*. Anything else, a typo or
+Only the names under `parameters:` can be passed by name *(v2.11.0+)*. Anything else, a typo or
 a name from the function's own `default:`, is refused the same way:
 
 > sensor_of as a step: size= is not one of its parameters (kind); add it under parameters: to
