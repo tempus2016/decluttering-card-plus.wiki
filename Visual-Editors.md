@@ -1010,6 +1010,7 @@ the foot of the editor. Its header counts how many are set.
 | Size in a sections view: columns, Rows | `grid_options`, overriding the size the template asks for |
 | Style | `style`, CSS for this card only |
 | On error | `on_error`: show the error, `hide`, or a card of your choosing, picked with the same card picker as above |
+| Show card errors outside edit mode *(v2.12.0+)* | `show_card_errors: true`. See [Troubleshooting](Troubleshooting#configuration-error-on-a-card-the-template-builds-v2120) |
 | Strict | `strict: true`, so a warning becomes a card that refuses to render |
 | Rebuild when these change | `rebuild_on`, the only entities `\|state` can read |
 | What counts as a change *(v2.10.0+)* | `rebuild_on_watch` |
@@ -1058,7 +1059,7 @@ decluttering_templates:
 | `extras` | The **Other variables** box, for values the template does not describe |
 | `fit` | Fit into the layout |
 | `advanced` | The whole [Advanced](#advanced-v250) section |
-| `grid_options`, `style`, `on_error`, `strict`, `rebuild_on`, `debug`, `name`, `inherit_variables` | That one field inside Advanced |
+| `grid_options`, `style`, `on_error`, `show_card_errors` *(v2.12.0+)*, `strict`, `rebuild_on`, `debug`, `name`, `inherit_variables` | That one field inside Advanced |
 
 One name or a list, in any case. A part the card already uses is never hidden: a card with a `for_each` still shows its repeat fields, so whatever is written there can be seen and taken out. It only tidies the visual editor; YAML still takes every option. A template made with `extends:` inherits it like any other key, and template lint warns about a name it does not know, with the closest one it does.
 

@@ -160,6 +160,36 @@ worked out to. See
 
 ---
 
+## "Configuration error" on a card the template builds (v2.12.0+)
+
+The template built, but a card in what it built refused its config, and Home Assistant shows
+its own error card in that card's place. It only says what was wrong while the dashboard is
+being edited; the rest of the time it reads *Configuration error* and nothing more, and for a
+user who is not an admin not even that.
+
+To find out why without opening the editor:
+
+- **The browser console** says it, once per card:
+  `decluttering-card-plus: a card built by "camera_tile" refused its config: custom:advanced-camera-card: invalid configuration: ['view.actions']`
+- **[`debug: report`](Debug-Report#cards-that-refused-their-config-v2120)** lists every such
+  card under *Cards that refused their config*.
+- **`show_card_errors: true`** makes the error card say why outside edit mode as well, so you
+  see it on the dashboard if something breaks after the card was made:
+
+```yaml
+type: custom:decluttering-card-plus
+template: camera_tile
+show_card_errors: true
+```
+
+Put it on the template to turn it on for every card using it; a card's own
+`show_card_errors: false` turns it off again. It is also a switch in the card editor's
+[Advanced](Visual-Editors#advanced-v250) section. Everyone who can see the dashboard sees the
+message, admin or not, so leave it off where the config holds something you would rather not
+show.
+
+---
+
 ## "The template … doesn't exist"
 
 The name could not be found on this dashboard.

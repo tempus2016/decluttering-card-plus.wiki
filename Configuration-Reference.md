@@ -181,6 +181,7 @@ first. Every other key below is inherited whole, and replaced whole if the child
 | `style` | text (CSS) | CSS put in front of the card, before a card's own `style`. Placeholders are filled. See [Styling](Styling) | `style: ':host { --tile-color: var(--amber-color); }'` |
 | `grid_options` *(v1.2.0+)* | mapping | The size every card using it asks for in a sections view; a card's own wins. Also handed to the card it builds *(v2.3.0+)*. Placeholders are **not** filled here. See [Styling](Styling#asking-for-a-size-once-v120) | `grid_options: {columns: 6, rows: 2}` |
 | `on_error` *(v2.0.0+)* | `hide`, or content of the template's kind | What every card using it shows instead of an error; a card's own wins. See [Using Templates](Using-Templates#when-a-card-cannot-be-built-on_error-v200) | `on_error: hide` |
+| `show_card_errors` *(v2.12.0+)* | `true` | A card the template builds that refuses its config says why outside edit mode too, not just *Configuration error*; a card's own `false` wins. See [Troubleshooting](Troubleshooting#configuration-error-on-a-card-the-template-builds-v2120) | `show_card_errors: true` |
 | `suggest_for` *(v1.13.0+)* | entity filters | Offers the template in the add-card or add-badge dialog for entities that match. Takes `entities`, `domain`, `device_class`, `integration`, `unit`, `state_class`, `area`, `floor`, `label`, `category`, `exclude`. Card and badge templates only. See [Visual Editors](Visual-Editors#offered-in-the-add-card-dialog-suggest_for-v1130) | `suggest_for: {domain: light}` |
 | `publish` *(v1.14.0+)* | `true`, or a name | Lists the template as a card of its own in the add-card dialog (or the badge dialog, for a badge template). See [Visual Editors](Visual-Editors#listed-as-a-card-of-its-own-publish-v1140) | `publish: Room light` |
 | `editor_hide` *(v2.6.0+)* | a name, or a list | Parts of the card editor to leave out: `repeat`, `extras`, `fit`, `advanced`, or one Advanced field by name. A part the card already uses still shows. See [Visual Editors](Visual-Editors#leaving-out-what-a-template-has-no-use-for-editor_hide-v260) | `editor_hide: [repeat, fit]` |
@@ -331,6 +332,7 @@ The keys that make one card build many copies. Every key, with examples, is on
 | `redact` *(v2.1.0+)* | `false` | Leaves passwords, tokens and addresses in a `debug: report`. Defaults to `true` | `redact: false` |
 | `report_open` *(v2.12.0+)* | `false` | Starts a `debug: report` folded to a one-line bar with a Show button. See [Debug Report](Debug-Report#folding-or-switching-reports-off-v2120) | `report_open: false` |
 | `report_entity` *(v2.12.0+)* | entity id | Hides a `debug: report` while this entity is `off`, without building the card again | `report_entity: input_boolean.debug_reports` |
+| `show_card_errors` *(v2.12.0+)* | `true` or `false` | A card the template builds that refuses its config says why outside edit mode too. Beats the template's. See [Troubleshooting](Troubleshooting#configuration-error-on-a-card-the-template-builds-v2120) | `show_card_errors: true` |
 | `strict` *(v1.2.0+)* | `true`, `false`, or `{errors: ignore\|report\|fail, warnings: ignore\|notice\|report}` *(v2.9.0+)* | `true` refuses a card with a placeholder nothing fills; levels set errors and warnings separately. Unset variables are checked on single cards only; a failed `error` check refuses a repeat too. See [Checks and Strict](Checks-and-Strict#strict-one-level-at-a-time-v290) | `strict: {errors: fail, warnings: notice}` |
 
 ```yaml
@@ -584,6 +586,7 @@ stops the card.
 | `<…> is already registered by something else, skipping it.` | Another card owns that type, usually the original `decluttering-card` |
 | `the template "…" is deprecated` | A card uses a template marked `deprecated` |
 | `… Showing this card's on_error: instead.` | The card could not be built, and `on_error` took over. The message says why |
+| `a card built by "…" refused its config: …` *(v2.12.0+)* | The template built fine, but a card in what it built would not take its config, so Home Assistant shows its *Configuration error* card there. The type of the card and its message follow. See [Troubleshooting](Troubleshooting#configuration-error-on-a-card-the-template-builds-v2120) |
 | `this card's card: block is ignored - the template "…" builds a …` | An override block that does not match the template's kind |
 | `… lists … in rebuild_on:, which is not an entity id` | Something in `rebuild_on` that is not an entity |
 | `… asks for the state, or an attribute, of an entity this card does not list in rebuild_on:` | `\|state` or `\|attr:` on an entity missing from `rebuild_on` |

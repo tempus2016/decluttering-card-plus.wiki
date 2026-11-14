@@ -178,6 +178,25 @@ still needs saying what you expected and what you saw instead.
 A long report does not fit in a web address. Then the panel puts the report on the clipboard,
 the form opens with the rest filled in, and it says where to paste it.
 
+## Cards that refused their config (v2.12.0+)
+
+The template can build without a fault and still leave a card that does not work: a card in
+what it built may refuse the config it was given, such as a tile with no entity, or a custom
+card that rejects one of its options. Home Assistant puts its own *Configuration error* card in
+that card's place. The report lists every one of them under **Cards that refused their config**,
+with the card's type and what it said:
+
+```
+## Cards that refused their config
+
+- custom:advanced-camera-card: invalid configuration: ['view.actions']
+```
+
+They are looked for once the card has built, and again when a card inside builds late, such as a
+custom card that loads after the dashboard. See
+[Troubleshooting](Troubleshooting#configuration-error-on-a-card-the-template-builds-v2120) for
+showing the message on the dashboard itself.
+
 ---
 
 ## Folding or switching reports off (v2.12.0+)
