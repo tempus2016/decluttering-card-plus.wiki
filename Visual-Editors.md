@@ -909,6 +909,8 @@ dashboard behind the dialog is affected, and a reload starts unpaused.
 
 #### Paused by a slow build (v2.12.0+)
 
+![The card editor with a red banner over What it builds and over the preview: The preview paused itself, building this card took 1733 ms, with Resume preview and Render now](images/v2120-preview-slow.png)
+
 If a preview build takes 1.5 seconds or longer while the editor is open, the preview pauses
 itself, as if you had chosen **Pause preview**, and a red banner over it says how long the build
 took. A card that slow would otherwise build again on every keystroke and make the editor hard

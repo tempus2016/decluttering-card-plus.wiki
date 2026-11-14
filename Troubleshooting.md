@@ -162,6 +162,8 @@ worked out to. See
 
 ## "Configuration error" on a card the template builds (v2.12.0+)
 
+![Home Assistant's error card outside edit mode with show_card_errors: true, saying Configuration error and Specify an entity](images/v2120-card-error-shown.png)
+
 The template built, but a card in what it built refused its config, and Home Assistant shows
 its own error card in that card's place. It only says what was wrong while the dashboard is
 being edited; the rest of the time it reads *Configuration error* and nothing more, and for a

@@ -180,6 +180,8 @@ the form opens with the rest filled in, and it says where to paste it.
 
 ## Cards that refused their config (v2.12.0+)
 
+![The report's Cards that refused their config section, listing entities: Entities must be specified](images/v2120-report-refused.png)
+
 The template can build without a fault and still leave a card that does not work: a card in
 what it built may refuse the config it was given, such as a tile with no entity, or a custom
 card that rejects one of its options. Home Assistant puts its own *Configuration error* card in
@@ -200,6 +202,8 @@ showing the message on the dashboard itself.
 ---
 
 ## Folding or switching reports off (v2.12.0+)
+
+![A card with its debug report folded to a one-line bar under it: Debug report, and a Show button](images/v2120-report-folded.png)
 
 A page with a report under every card gets long. **Hide** at the top of the panel folds the
 report to a one-line bar, and **Show** on the bar opens it again. Set `report_open: false` and
