@@ -29,6 +29,7 @@ On this page:
 - [Three ways to read it](#three-ways-to-read-it-v290)
 - [Try a placeholder in the report](#try-a-placeholder-in-the-report-v290)
 - [Copy as GitHub issue](#copy-as-github-issue-v290)
+- [Folding or switching reports off](#folding-or-switching-reports-off-v2120)
 
 ---
 
@@ -176,6 +177,31 @@ still needs saying what you expected and what you saw instead.
 
 A long report does not fit in a web address. Then the panel puts the report on the clipboard,
 the form opens with the rest filled in, and it says where to paste it.
+
+---
+
+## Folding or switching reports off (v2.12.0+)
+
+A page with a report under every card gets long. **Hide** at the top of the panel folds the
+report to a one-line bar, and **Show** on the bar opens it again. Set `report_open: false` and
+the report starts folded. While it is folded the report is not written out, which saves the
+work on a page with many of them; the card still traces its build, so opening it later shows
+the whole report.
+
+To switch every report on a page on or off at once, point the cards at one entity, such as an
+`input_boolean` helper:
+
+```yaml
+type: custom:decluttering-card-plus
+template: camera_tile
+debug: report
+report_entity: input_boolean.debug_reports
+```
+
+While that entity is `off`, the report is not shown and the card sits on the page as it would
+without one. Any other state shows it, including an entity that is missing or unavailable, so a
+typo cannot hide a report without you noticing. Flipping it only shows or hides the panel; the
+card is not built again.
 
 ---
 

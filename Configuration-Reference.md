@@ -329,6 +329,8 @@ The keys that make one card build many copies. Every key, with examples, is on
 | `debug` *(v1.2.0+)* | `true`, `yaml`, `console` or `report` | `true` shows what the card builds, as JSON, instead of the card; `yaml` *(v1.13.0+)* does the same as YAML; `console` *(v1.13.0+)* leaves the card alone and logs how it was built; `report` *(v2.0.0+)* logs and adds a panel to copy. See [Troubleshooting](Troubleshooting#working-out-what-a-card-actually-built-v120) | `debug: console` |
 | `name` *(v1.14.0+)* | text | Labels this card in debug output and dashboard health, over the template's `name` | `name: '[[room]] tile'` |
 | `redact` *(v2.1.0+)* | `false` | Leaves passwords, tokens and addresses in a `debug: report`. Defaults to `true` | `redact: false` |
+| `report_open` *(v2.12.0+)* | `false` | Starts a `debug: report` folded to a one-line bar with a Show button. See [Debug Report](Debug-Report#folding-or-switching-reports-off-v2120) | `report_open: false` |
+| `report_entity` *(v2.12.0+)* | entity id | Hides a `debug: report` while this entity is `off`, without building the card again | `report_entity: input_boolean.debug_reports` |
 | `strict` *(v1.2.0+)* | `true`, `false`, or `{errors: ignore\|report\|fail, warnings: ignore\|notice\|report}` *(v2.9.0+)* | `true` refuses a card with a placeholder nothing fills; levels set errors and warnings separately. Unset variables are checked on single cards only; a failed `error` check refuses a repeat too. See [Checks and Strict](Checks-and-Strict#strict-one-level-at-a-time-v290) | `strict: {errors: fail, warnings: notice}` |
 
 ```yaml
