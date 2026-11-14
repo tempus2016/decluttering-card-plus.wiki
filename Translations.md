@@ -8,16 +8,38 @@ This page is about the card's own words. The words inside a template you write o
 its titles, labels and descriptions, are translated in the template itself, with a
 `language:` block *(v2.10.0+)*: see [Translating a Shared Template](Template-Translations).
 
-Six languages ship with it:
+Twenty-three languages ship with it *(v2.12.0+; six before)*:
 
 | Language | File |
 | --- | --- |
 | English | `en.json` (the source) |
+| Arabic *(v2.12.0+)* | `ar.json` |
+| Bengali *(v2.12.0+)* | `bn.json` |
+| Chinese (Simplified) *(v2.12.0+)* | `zh-Hans.json` |
+| Chinese (Traditional) *(v2.12.0+)* | `zh-Hant.json` |
+| Czech *(v2.12.0+)* | `cs.json` |
+| Danish *(v2.12.0+)* | `da.json` |
 | Dutch *(v1.3.0+)* | `nl.json` |
 | French | `fr.json` |
 | German *(v1.3.0+)* | `de.json` |
+| Hindi *(v2.12.0+)* | `hi.json` |
+| Indonesian *(v2.12.0+)* | `id.json` |
+| Italian *(v2.12.0+)* | `it.json` |
+| Japanese *(v2.12.0+)* | `ja.json` |
+| Korean *(v2.12.0+)* | `ko.json` |
+| Polish *(v2.12.0+)* | `pl.json` |
 | Portuguese | `pt.json` |
+| Russian *(v2.12.0+)* | `ru.json` |
 | Spanish | `es.json` |
+| Swedish *(v2.12.0+)* | `sv.json` |
+| Turkish *(v2.12.0+)* | `tr.json` |
+| Ukrainian *(v2.12.0+)* | `uk.json` |
+| Urdu *(v2.12.0+)* | `ur.json` |
+
+Arabic and Urdu read right to left *(v2.12.0+)*: the card's own panels, the editors and the
+error card are laid out right to left, the way Home Assistant's own screens are, while YAML and
+code stay left to right. The note on the error card saying a line was not found is in the
+viewer's language too *(v2.12.0+)*; before, it stayed in English.
 
 A regional language falls back to its base — `pt-BR` reads `pt` — and anything a
 translation does not cover falls back to English, key by key. So a partial translation

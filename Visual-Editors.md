@@ -907,6 +907,14 @@ without the first preview firing the request again. That first preview, which Ho
 builds before the editor beside it has arrived, is held too *(v2.9.0+)*. Nothing on the
 dashboard behind the dialog is affected, and a reload starts unpaused.
 
+#### Paused by a slow build (v2.12.0+)
+
+If a preview build takes 1.5 seconds or longer while the editor is open, the preview pauses
+itself, as if you had chosen **Pause preview**, and a red banner over it says how long the build
+took. A card that slow would otherwise build again on every keystroke and make the editor hard
+to type in. **Render now** builds it once; **Resume preview** goes back to building on every
+edit. Nothing on the dashboard is affected: only the editor's preview pauses.
+
 #### Waiting for a required variable (v2.9.0+)
 
 ![The card editor for a card that leaves entity unset: the YAML shows entity as [[entity]], the editor says the template needs entity, and the preview says Fill in [[entity]] to see the card, with Render now](images/v290-preview-required.png)

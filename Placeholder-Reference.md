@@ -155,7 +155,9 @@ text even for a list of numbers: `[[l|first]]` on `[1, 2]` is `"1"`.
 gives `binary_sensor.hallway_motion`. `to_list` and `to_map` as the whole value give a real
 list or mapping, and a variable holding one is read by the list steps, `pick:` and `repeat:`.
 A dotted name does not reach into a `to_map` result: use `pick:`. `merge:` *(v2.11.0+)* goes
-first too, and can follow another `merge:`: `[[a|merge:b|merge:c]]`.
+first too, and can follow another `merge:`: `[[a|merge:b|merge:c]]`. A variable whose value is a
+placeholder that gives a mapping, `merge:` included, is read by dotted name like a written-out
+one *(v2.12.0+)*: with `icons: '[[base|merge:extra]]'`, `[[icons.cat]]` is the merged `cat`.
 
 More: [Lists](Variables#lists-join-split-first-last-and-count-v200),
 [`pick:`](List-Entries#looking-an-entry-up-by-a-field-pick-v2100),
