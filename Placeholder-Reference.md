@@ -75,7 +75,7 @@ More: [Writing placeholders](Variables#writing-placeholders),
 ## Text
 
 Each of these does one fixed thing to text. A number or `true`/`false` is shaped as its
-text, a `null` as the word `null`, and an empty value stays empty. A mapping or a list is
+text, a `null` as empty text *(v3.0.0+; before, the word `null`)*, and an empty value stays empty. A mapping or a list is
 refused: the placeholder is left as written, because uppercasing JSON would only garble it.
 The result is always text.
 
@@ -491,7 +491,7 @@ text.
 | a number | a number | its digits |
 | `true` / `false` | a boolean | the word |
 | a mapping or a list | the structure itself | its JSON |
-| `null` | `null` | the word `null` |
+| `null` | `null` | nothing *(v3.0.0+; before, the word `null`)* |
 | empty text | empty text | nothing |
 
 Once there are steps, the result is text, except when the last step that does something is
