@@ -289,6 +289,8 @@ only moving the switch replaces it with a real `true` or `false`.
 
 ### Types of your own: `decluttering_types` and `types:` (v2.13.0+)
 
+![The card editor with Colour and Colour when off both drawn as the shared colour dropdown, each with its own default, and Night brightness as a 0 to 100 % slider](images/v2130-types-groups.png)
+
 When several variables want the same control, a colour list offered by four of them, say, write the shape once and give it a name. Put it under `decluttering_types:` at the top of the dashboard (or the library dashboard), or under `types:` on a template, and have a declaration say `type:` with that name:
 
 ```yaml
@@ -299,6 +301,7 @@ decluttering_types:
     selector:
       select:
         options: [red, amber, blue, green, grey]
+        mode: dropdown
   percent:
     type: number
     min: 0
@@ -571,6 +574,8 @@ A condition the card cannot read, such as `source==Frigate`, is skipped rather t
 An unset switch is drawn at its declaration's `default: true` or `false` *(v2.6.0+)*. Before, a switch with `default: true` looked off until it was touched, though the card, and now a `show_if` reading it, took it as on. It still writes nothing until you move it.
 
 ### Settings for a whole group: `groups:` (v2.13.0+)
+
+![Two views of the same card editor: with Night mode off there is no Night mode section; switched on, the Night mode section appears with the line Only used while night mode is on under its title](images/v2130-groups.png)
 
 A template's `groups:` says things about a whole `group:` of its variables at once, keyed by the group's name:
 

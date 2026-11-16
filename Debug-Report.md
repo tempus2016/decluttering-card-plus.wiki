@@ -203,17 +203,19 @@ showing the message on the dashboard itself.
 
 ## The card as written, recent rebuilds and checks that passed (v2.13.0+)
 
+![A debug report showing This card, as written, Recent rebuilds, newest first, and Checks that passed](images/v2130-report-detail.png)
+
 Three more things go into the report, so a report sent to someone else answers the questions they would ask first.
 
 **This card, as written** comes before the template: the card's own `variables:`, `rebuild_on:` and the rest, exactly as they are in the dashboard, redacted like everything else in the report.
 
-**Recent rebuilds, newest first** lists the last ten times the card built again because a `rebuild_on` entity moved, with the time and what moved: the entity, and which part of it, its `state`, an attribute as `attr:name`, `last_updated`, or that it `appeared` or was `gone`. A burst of changes that lands in one rebuild is one line with everything in it. The console says the same as each rebuild happens:
+**Recent rebuilds, newest first** lists the last ten times the card built again because a `rebuild_on` entity moved, with the time and what moved: the entity, and which part of it. That is its `state`; `last_updated` when something other than the state changed, which means an attribute; an attribute by name, such as `attr:camera_name`, for an entry that lists it under `watch:`; or that the entity `appeared` or was `gone`. A burst of changes that lands in one rebuild is one line with everything in it. The console says the same as each rebuild happens:
 
 ```
-decluttering-card-plus: "Front porch camera" rebuilt because camera.front_porch (attr:access_token) changed
+decluttering-card-plus: "Front porch camera" [front_camera] rebuilt because camera.front_porch (last_updated) changed
 ```
 
-That is usually how a card that seems to rebuild for no reason gets explained: an attribute that changes every few minutes, such as a camera's access token. [`rebuild_on_watch`](Variables#watching-only-what-the-card-reads-rebuild_on_watch-v2100) is the fix. The list is only kept while the card has `debug:` set, so a card without it does none of this work.
+That is usually how a card that seems to rebuild for no reason gets explained: an attribute the card never reads changes every few minutes, such as a camera's access token. [`rebuild_on_watch`](Variables#watching-only-what-the-card-reads-rebuild_on_watch-v2100) is the fix. The list is only kept while the card has `debug:` set, so a card without it does none of this work.
 
 **Checks that passed** comes after the failed ones, folded, with each [check](Checks-and-Strict)'s name and its condition. It's there to rule things out: a check that passed is not why the card looks wrong.
 
