@@ -956,7 +956,7 @@ The line under each field says what the default is and where it is written: the 
 
 A field with nothing to go back to, such as Light above, has no Reset, and neither do fields hidden by `show_if` or `hide_if`, filled in by a repeat, or taking a whole card.
 
-### Fields an edit left behind (v2.13.0+)
+### Fields an edit left behind (v3.0.0+)
 
 ![The card editor after the Camera field was changed to camera.gate: under it a blue note says Set by hand, so they did not follow Camera: Stream, Detections, with Reset to defaults and Keep mine buttons; below, the Zone field shows gate, worked out from the camera](images/v2130-left-behind.png)
 

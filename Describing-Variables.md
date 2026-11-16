@@ -287,7 +287,7 @@ A typed boolean holding some other word, `maybe` above, shows its switch off, th
 would read it, alongside the warning. The word itself is kept when you edit another field;
 only moving the switch replaces it with a real `true` or `false`.
 
-### Types of your own: `decluttering_types` and `types:` (v2.13.0+)
+### Types of your own: `decluttering_types` and `types:` (v3.0.0+)
 
 ![The card editor with Colour and Colour when off both drawn as the shared colour dropdown, each with its own default, and Night brightness as a 0 to 100 % slider](images/v2130-types-groups.png)
 
@@ -573,7 +573,7 @@ A condition the card cannot read, such as `source==Frigate`, is skipped rather t
 
 An unset switch is drawn at its declaration's `default: true` or `false` *(v2.6.0+)*. Before, a switch with `default: true` looked off until it was touched, though the card, and now a `show_if` reading it, took it as on. It still writes nothing until you move it.
 
-### Settings for a whole group: `groups:` (v2.13.0+)
+### Settings for a whole group: `groups:` (v3.0.0+)
 
 ![Two views of the same card editor: with Night mode off there is no Night mode section; switched on, the Night mode section appears with the line Only used while night mode is on under its title](images/v2130-groups.png)
 

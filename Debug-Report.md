@@ -201,7 +201,7 @@ showing the message on the dashboard itself.
 
 ---
 
-## The card as written, recent rebuilds and checks that passed (v2.13.0+)
+## The card as written, recent rebuilds and checks that passed (v3.0.0+)
 
 ![A debug report showing This card, as written, Recent rebuilds, newest first, and Checks that passed](images/v2130-report-detail.png)
 
