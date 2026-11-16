@@ -458,6 +458,102 @@ cards the result needs, `custom:button-card` say, are named under it.
 
 ---
 
+## Writing a template for other people
+
+A template you use yourself only has to make sense to you. One you share gets filled in by
+people who never saw how it was built, so they cannot know which field drives which. These
+habits keep it working for them.
+
+### Work values out instead of asking for them
+
+Anything that follows from another field belongs in a `default:` that uses that field. A
+default that uses another variable is worked out again whenever that variable changes, live
+in the editor, so picking a different camera moves everything built from it along too. A field
+somebody sets by hand stays as they set it, because the card treats a typed value as their
+choice. The fewer fields a user has to fill in, the fewer can be left behind when something
+changes.
+
+### Keep each choice in a field of its own
+
+A list or mapping in one field is stored whole. Change one item in a list the template worked
+out, say switch off one detection, and the card keeps the whole list as it stands. From then
+on, changing the zone or the camera no longer reaches any item in it, and nothing on screen
+says so.
+
+So do not hand users a worked-out list to edit. Work the list out, and give the choices people
+make about it fields of their own:
+
+```yaml
+decluttering_templates:
+  detection:
+    default:
+      - skipped: '[[skip|contains:[[type]]]]'
+    item:
+      entity: binary_sensor.[[zone]]_[[type]]_occupancy
+      name: '[[type|capitalize]]'
+  camera_detections:
+    default:
+      - detectors: [{type: person}, {type: car}, {type: cat}]
+    variables:
+      - name: camera
+        label: Camera
+        selector: {entity: {domain: camera}}
+      - name: zone
+        label: Zone
+        description: Worked out from the camera. Change it only if your zone is named differently.
+        default: '[[camera|object_id]]'
+      - name: skip
+        label: Detections to leave out
+        selector: {select: {options: [person, car, cat], multiple: true}}
+    card:
+      type: entities
+      entities:
+        - '[[detection|repeat:detectors|unless:skipped]]'
+```
+
+Leaving out the cat now sets `skip: [cat]` and nothing else. The rows are still worked out
+from the zone, so changing the camera or the zone moves every row, and the cat stays left
+out. Filtering copies with `unless:` needs v2.10.0 or later; see
+[Keeping only some copies](List-Entries#keeping-only-some-copies-if-after-repeat-v2100).
+
+### Put fields that depend on each other together
+
+Give a field and the fields worked out from it the same [`group:`](Describing-Variables#folding-a-long-list-group-v180),
+with the one that drives the rest first. A user who changes the camera then sees the zone just
+below it, not folded away in another section. Say what a field is worked out from in its
+`description:`, as the zone above does. If a field only matters for some values of another,
+[`show_if`](Describing-Variables#showing-a-field-only-when-it-matters-show_if-and-hide_if-v260)
+keeps it out of the way the rest of the time.
+
+### Check what the template builds
+
+Entity ids a template puts together, like `binary_sensor.[[zone]]_person_occupancy`, are
+the first thing to break when a user's names differ from yours. A
+[check](Checks-and-Strict#checks-checks-v290) with `exists` tells them which one is missing,
+where otherwise each row would only say *Entity not found*. Added to `camera_detections`
+above:
+
+```yaml
+    default:
+      - detectors: [{type: person}, {type: car}, {type: cat}]
+      - person_sensor: binary_sensor.[[zone]]_person_occupancy
+    checks:
+      - name: No zone sensor
+        condition: '[[person_sensor|exists]]'
+        fail_on: false
+        message: There is no [[person_sensor]]. Check the Zone field.
+```
+
+### Point people at Reset
+
+A field somebody has set shows a
+[Reset](Visual-Editors#reset-to-default-v2100) button when the template has a default for
+it. When a field is worked out from another, say so in the template's `description:` or its
+[`readme:`](#saying-who-wrote-it-and-what-it-needs-v260): a user who changed it by hand and then changes the camera should press Reset
+to have it worked out again.
+
+---
+
 ## Posting yours for everyone (v1.15.0+)
 
 1. In the Share tab, press **Copy as a post**. It copies the template's description, the
