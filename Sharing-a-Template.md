@@ -550,7 +550,9 @@ A field somebody has set shows a
 [Reset](Visual-Editors#reset-to-default-v2100) button when the template has a default for
 it. When a field is worked out from another, say so in the template's `description:` or its
 [`readme:`](#saying-who-wrote-it-and-what-it-needs-v260): a user who changed it by hand and then changes the camera should press Reset
-to have it worked out again.
+to have it worked out again. From v2.13.0 the card editor
+[says so itself](Visual-Editors#fields-an-edit-left-behind-v2130) when an edit leaves a field like
+that behind.
 
 ---
 

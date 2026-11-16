@@ -956,6 +956,18 @@ The line under each field says what the default is and where it is written: the 
 
 A field with nothing to go back to, such as Light above, has no Reset, and neither do fields hidden by `show_if` or `hide_if`, filled in by a repeat, or taking a whole card.
 
+### Fields an edit left behind (v2.13.0+)
+
+![The card editor after the Camera field was changed to camera.gate: under it a blue note says Set by hand, so they did not follow Camera: Stream, Detections, with Reset to defaults and Keep mine buttons; below, the Zone field shows gate, worked out from the camera](images/v2130-left-behind.png)
+
+A field the card sets keeps its value when a field its default is worked out from changes, because a value you typed is your choice. That is easy to miss in a list or mapping the template worked out: change one item and the card keeps the whole of it, so a later change to the field it was built from no longer reaches any of it.
+
+So when you change a field, the editor looks at every other field the card sets by hand. If its default, worked out with the new value, has moved and no longer matches what the card holds, the field is named in a note under the one you changed. Here the template works out `zone`, `stream` and the `detections` list from `camera`; the card set `stream` and edited the list, so changing the camera names both. The zone is not named, since the card does not set it, and it followed the camera as it should. A chain counts: had the card set only the detections, changing the camera would still name them, through the zone.
+
+**Reset to defaults** takes the named fields' own lines out in one change, the way their own Reset does, so they are worked out again and Undo puts them back together. **Keep mine** closes the note. A field drops out of the note once you change it yourself or it comes back to matching its default, and the note goes with the last one.
+
+Nothing has to be declared. A default counts as built from the field you changed when working it out with the values from before your change gives something different from working it out with the values after it, so `let:`, item templates and a chain of defaults are all followed. The note is not saved: it is only there while the editor is open.
+
 ### Repeat (v2.7.0+)
 
 ![The Repeat section set to entities Home Assistant knows about, with the domain light, sort by name, and the rest of the filters](images/v270-repeat-builder-top.png)
