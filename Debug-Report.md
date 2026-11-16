@@ -201,6 +201,26 @@ showing the message on the dashboard itself.
 
 ---
 
+## The card as written, recent rebuilds and checks that passed (v2.13.0+)
+
+Three more things go into the report, so a report sent to someone else answers the questions they would ask first.
+
+**This card, as written** comes before the template: the card's own `variables:`, `rebuild_on:` and the rest, exactly as they are in the dashboard, redacted like everything else in the report.
+
+**Recent rebuilds, newest first** lists the last ten times the card built again because a `rebuild_on` entity moved, with the time and what moved: the entity, and which part of it, its `state`, an attribute as `attr:name`, `last_updated`, or that it `appeared` or was `gone`. A burst of changes that lands in one rebuild is one line with everything in it. The console says the same as each rebuild happens:
+
+```
+decluttering-card-plus: "Front porch camera" rebuilt because camera.front_porch (attr:access_token) changed
+```
+
+That is usually how a card that seems to rebuild for no reason gets explained: an attribute that changes every few minutes, such as a camera's access token. [`rebuild_on_watch`](Variables#watching-only-what-the-card-reads-rebuild_on_watch-v2100) is the fix. The list is only kept while the card has `debug:` set, so a card without it does none of this work.
+
+**Checks that passed** comes after the failed ones, folded, with each [check](Checks-and-Strict)'s name and its condition. It's there to rule things out: a check that passed is not why the card looks wrong.
+
+The rebuild_on watch dropdown in the card editor also says "except entries that say their own" when an entry in the card's `rebuild_on:` has its own `watch:`, since that entry keeps its own whatever the dropdown says.
+
+---
+
 ## Folding or switching reports off (v2.12.0+)
 
 ![A card with its debug report folded to a one-line bar under it: Debug report, and a Show button](images/v2120-report-folded.png)

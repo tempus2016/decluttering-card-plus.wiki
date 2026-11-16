@@ -46,6 +46,7 @@ storage mode is edited through ⋮ → **Raw configuration editor**.
 | `decluttering_templates_from` | a dashboard's URL path, or a list | Borrows templates from other dashboards; `'*'` means every dashboard *(v1.8.0+)*. This dashboard's own templates always win. `lovelace` names the default dashboard. See [Sharing Templates Between Dashboards](Sharing-Templates-Between-Dashboards) | `decluttering_templates_from: [shared-templates]` |
 | `decluttering_defaults` *(v1.1.0+)* | mapping, or a list | Values every template on the dashboard falls back on, last of all. A borrowed template gets this dashboard's before the lender's | `decluttering_defaults: {colour: amber}` |
 | `decluttering_variables` *(v1.13.0+)* | list, or a mapping *(v2.3.0+)* | [Declarations](#variable-declaration) shared by every template: a template takes one up by declaring the name. The template's own keys win. See [Describing Variables](Describing-Variables#declarations-shared-by-many-templates-decluttering_variables-v1130) | `decluttering_variables: {light: {type: entity, domain: light}}` |
+| `decluttering_types` *(v2.13.0+)* | mapping | Named declaration shapes every template on the dashboard can use with `type: <name>`. The declaration's own keys win. See [Describing Variables](Describing-Variables#types-of-your-own-decluttering_types-and-types-v2130) | `decluttering_types: {percent: {type: number, min: 0, max: 100}}` |
 | `decluttering_let` *(v2.0.0+)* | mapping, or a list | Values worked out for every card from that card's own variables. A card cannot override them. See [Variables](Variables#values-worked-out-for-a-whole-dashboard-view-or-section-decluttering_let-v200) | `decluttering_let: {room_slug: '[[room\|slug]]'}` |
 | `strategy` *(v2.0.0+)* | mapping | With `type: custom:decluttering-card-plus`, generates the whole dashboard. See [below](#the-dashboard-strategy-v200) | `strategy: {type: custom:decluttering-card-plus, views: [...]}` |
 | `decluttering_strict` *(v2.9.0+)* | `true`, `false`, or a mapping | `strict:` for every card on the dashboard, each level taken from the nearest place that sets it. See [Checks and Strict](Checks-and-Strict#for-a-whole-dashboard-view-or-section-decluttering_strict-v290) | `decluttering_strict: {warnings: notice}` |
@@ -142,6 +143,8 @@ An item template may also carry `for_each` (a list, or a placeholder that fills 
 | `default` | list, or a mapping | Values to use when a card sets none. See [Variables](Variables#default-values-default) | `default: [{colour: amber}]` |
 | `defaults` *(v2.0.0+)* | list, or a mapping | The same as `default`. Both written: merged, `default` winning a name both set | `defaults: {colour: amber}` |
 | `let` *(v1.7.0+)* | mapping, or a list | Values the template works out from the others. Beat everything, including the card's own. See [Variables](Variables#values-the-template-works-out-for-itself-let-v170) | `let: {light: 'light.[[room\|slug]]_ceiling'}` |
+| `types` *(v2.13.0+)* | mapping | Named declaration shapes for this template, over the dashboard's `decluttering_types` of the same name. See [Describing Variables](Describing-Variables#types-of-your-own-decluttering_types-and-types-v2130) | `types: {colour_picker: {selector: {select: {options: [red, blue]}}}}` |
+| `groups` *(v2.13.0+)* | mapping | Settings for each `group:` of the variables: `show_if`, `hide_if`, `expanded`, `description`. See [Describing Variables](Describing-Variables#settings-for-a-whole-group-groups-v2130) | `groups: {Night mode: {show_if: night_mode}}` |
 
 ### Building on other templates
 
@@ -240,7 +243,7 @@ One entry of a template's `variables:` (or of `decluttering_variables`). In the 
 | `label` | text | What the editor calls it. Defaults to the name | `label: Ceiling light` |
 | `description` | text | Help text under the control | `description: The light this tile controls` |
 | `selector` | mapping | Any Home Assistant selector, for the editor's control. Wins over `type`. `{card: {}}` takes a whole card *(v1.8.0+)* | `selector: {entity: {domain: light}}` |
-| `type` *(v2.0.0+)* | `entity`, `number`, `boolean`, `icon`, `color`, `text` or `select` | A short way to pick a control, and a check on the value. `select` needs `allowed:`; without it you get a text box. See [Describing Variables](Describing-Variables#saying-what-kind-of-value-it-takes-type-v200) | `type: entity` |
+| `type` *(v2.0.0+)* | `entity`, `number`, `boolean`, `icon`, `color`, `text` or `select`, or the name of one of your own types *(v2.13.0+)* | A short way to pick a control, and a check on the value. `select` needs `allowed:`; without it you get a text box. See [Describing Variables](Describing-Variables#saying-what-kind-of-value-it-takes-type-v200) | `type: entity` |
 | `domain`, `device_class` *(v2.0.0+)* | text, or a list | With `type: entity`: narrow the picker, and warn about anything else | `domain: [light, switch]` |
 | `min`, `max`, `step`, `unit` *(v2.0.0+)* | number / text | With `type: number`. Both ends make a slider | `min: 0`, `max: 100`, `unit: '%'` |
 | `multiline` *(v2.0.0+)* | `true` | With `type: text`: a big text box | `multiline: true` |

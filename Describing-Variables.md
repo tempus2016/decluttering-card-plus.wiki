@@ -287,6 +287,60 @@ A typed boolean holding some other word, `maybe` above, shows its switch off, th
 would read it, alongside the warning. The word itself is kept when you edit another field;
 only moving the switch replaces it with a real `true` or `false`.
 
+### Types of your own: `decluttering_types` and `types:` (v2.13.0+)
+
+When several variables want the same control, a colour list offered by four of them, say, write the shape once and give it a name. Put it under `decluttering_types:` at the top of the dashboard (or the library dashboard), or under `types:` on a template, and have a declaration say `type:` with that name:
+
+```yaml
+decluttering_types:
+  colour_picker:
+    label: Colour
+    default: red
+    selector:
+      select:
+        options: [red, amber, blue, green, grey]
+  percent:
+    type: number
+    min: 0
+    max: 100
+    unit: '%'
+
+decluttering_templates:
+  light_tile:
+    types:
+      percent:          # this template's own percent wins over the dashboard's
+        type: number
+        min: 0
+        max: 100
+        step: 5
+        unit: '%'
+    variables:
+      - name: light
+        type: entity
+        domain: light
+      - name: accent
+        type: colour_picker
+      - name: off_colour
+        type: colour_picker
+        label: Colour when off
+        default: grey
+      - name: night_level
+        type: percent
+        label: Night brightness
+    card:
+      type: tile
+      entity: '[[light]]'
+      color: '[[accent]]'
+```
+
+A declaration takes everything the type says, then its own keys over the top: `off_colour` above keeps the colour list but has its own label and default. Only top-level keys are swapped, so a declaration that writes its own `selector:` replaces the type's whole selector.
+
+A type can build on one of the built-in types, as `percent` does with `type: number`, and works exactly as that type would. It can't build on another type of your own, and it can't take a built-in's name (`number`, `entity` and the rest): the built-in always wins, and the console says so. A template's `types:` wins over the dashboard's for a name both use, and `extends:` merges types name by name, the child's winning.
+
+A field of an [object selector](#selectors-worth-knowing) can say `type:` too, and takes the type's `label`, `required`, `selector` and `default`.
+
+A `type:` that matches neither a built-in type nor one of yours is left untyped, and template lint and the console name it. Exporting a template brings the types it uses into its own `types:`, so it still works on a dashboard that has none.
+
 ## Declarations shared by many templates: `decluttering_variables` (v1.13.0+)
 
 A variable used by several templates, a light or a colour, needs the same label, selector
@@ -515,6 +569,39 @@ It is the editor's business only. A hidden variable keeps its value and its defa
 A condition the card cannot read, such as `source==Frigate`, is skipped rather than treated as false, so a typo never hides a field for good. Template lint names it, and a name in a condition that the template never declares, defaults or uses.
 
 An unset switch is drawn at its declaration's `default: true` or `false` *(v2.6.0+)*. Before, a switch with `default: true` looked off until it was touched, though the card, and now a `show_if` reading it, took it as on. It still writes nothing until you move it.
+
+### Settings for a whole group: `groups:` (v2.13.0+)
+
+A template's `groups:` says things about a whole `group:` of its variables at once, keyed by the group's name:
+
+```yaml
+groups:
+  Night mode:
+    show_if: night_mode
+    description: Only used while night mode is on
+  Colours:
+    expanded: true
+variables:
+  - name: night_mode
+    type: boolean
+  - name: night_level
+    type: number
+    group: Night mode
+  - name: night_colour
+    group: Night mode
+  - name: accent
+    group: Colours
+```
+
+| Key | What it does |
+| --- | --- |
+| `show_if`, `hide_if` | The same conditions as on a declaration, for every field in the group. A group that is hidden leaves no section at all |
+| `expanded` | `true` starts the group's section open. Sections you open or close yourself stay that way |
+| `description` | A line under the group's title |
+
+A group's `show_if` and `hide_if` come first: while the group is hidden, so is every field in it, whatever the field's own conditions say. While it shows, each field still answers to its own. A variable read only by a group's or a field's `show_if`/`hide_if` counts as used, so the editor no longer calls it unused.
+
+The name has to match the variables' `group:` exactly; template lint points out a `groups:` entry no variable uses. `extends:` merges `groups:` group by group, the child's keys winning, and an export carries them.
 
 ## A variable that takes a whole card: `selector: {card: {}}` (v1.8.0+)
 
