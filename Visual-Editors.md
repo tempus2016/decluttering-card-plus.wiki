@@ -948,11 +948,17 @@ Showing it writes nothing. The card only gets a value when you change the field,
 
 ### Reset to default (v2.10.0+)
 
-![The card editor's fields for a room tile: Light set to Pendants; Name unset, its line saying Default from the template: Pendants light, worked out from the light's name; Colour set to teal with a Reset button beside it and the line Default from the template: amber; Icon unset with Default from the template: mdi:lightbulb](images/v2100-reset.png)
+![The card editor for a room tile: Light set to Pendants, Name showing Pendants, Colour set to Teal with a Reset button and the line Default: amber underneath, and Icon showing mdi:lightbulb with no line](images/v310-default-line.png)
 
 A declared field the card sets has a **Reset** button beside it when something else would give the variable a value. Reset takes the card's own line out, in the shape the variables were written, a list or a mapping, dotted parts included, so the default applies again and the field shows it the way any unset field does. Here the card sets `colour: teal`, and Reset leaves it with only `light: light.kitchen`.
 
-The line under each field says what the default is and where it is written: the template, the section, the view, the dashboard or the library dashboard. A default worked out from the card's other values says so, *(worked out from …)*. The line is there before you set the field as well as after, and every declared field keeps room for the button whether it has one or not, so the fields line up and do not change width as you type.
+Every declared field keeps room for the button whether it has one or not, so the fields line up and do not change width as you type.
+
+### What a field goes back to (v3.1.0+)
+
+A field the card sets has a line under it saying what Reset would put back, on its own line below the field's description, with the value in a code font so the two read apart. A field the card leaves unset has no line, since it already shows its default in the field itself. A default the template writes reads *Default: amber*; one from somewhere else says where, *Default from the view: …*, so you know where to change it. A default worked out from other variables shows what it works out to now; how it got there is in the [debug report](Debug-Report).
+
+Before v3.1.0 the line was run into the field's description, showed on unset fields too, and added *(worked out from …)* with the default as written. A template can leave the lines out altogether with [`editor_hide: defaults`](#leaving-out-what-a-template-has-no-use-for-editor_hide-v260); the Reset buttons stay.
 
 A field with nothing to go back to, such as Light above, has no Reset, and neither do fields hidden by `show_if` or `hide_if`, filled in by a repeat, or taking a whole card.
 
@@ -1081,6 +1087,7 @@ decluttering_templates:
 | `extras` | The **Other variables** box, for values the template does not describe |
 | `fit` | Fit into the layout |
 | `advanced` | The whole [Advanced](#advanced-v250) section |
+| `defaults` *(v3.1.0+)* | The [line under a set field](#what-a-field-goes-back-to-v310) saying what its default is. The Reset buttons stay |
 | `grid_options`, `style`, `on_error`, `show_card_errors` *(v2.12.0+)*, `strict`, `rebuild_on`, `debug`, `name`, `inherit_variables` | That one field inside Advanced |
 
 One name or a list, in any case. A part the card already uses is never hidden: a card with a `for_each` still shows its repeat fields, so whatever is written there can be seen and taken out. It only tidies the visual editor; YAML still takes every option. A template made with `extends:` inherits it like any other key, and template lint warns about a name it does not know, with the closest one it does.

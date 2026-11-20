@@ -188,6 +188,27 @@ the card editor, instead of a text box that warns after the fact. A `selector:` 
 still wins. Values are compared as text, so `allowed: [1, 2]` accepts the `2` a dropdown
 hands back.
 
+#### Labels for the values (v3.1.0+)
+
+![The card editor's Aspect ratio mode field showing Match media, with the line Default: static underneath](images/v310-allowed-labels.png)
+
+An entry can be a `label` and a `value`, the way Home Assistant's select selector writes its options. The dropdown shows the label and the card is given the value:
+
+```yaml
+variables:
+  - name: aspect_ratio_mode
+    default: static
+    allowed:
+      - label: Static ratio
+        value: static
+      - label: Match media
+        value: dynamic
+      - label: Ratio unenforced
+        value: unconstrained
+```
+
+Plain values and labelled ones can be mixed, and an entry with no `label` shows its value. The check compares the card's value with the values, never the labels, so a card holding `Match media` is warned about. An entry with no `value` is left out. The declarations editor has no field for labelled values, so it leaves them as written.
+
 ### A dropdown of what Home Assistant has: `options_from:` (v2.9.0+)
 
 When the choices are entities, areas or devices you already have, `options_from:` finds
@@ -263,13 +284,23 @@ variables:
 
 | `type:` | Control | Also takes |
 | --- | --- | --- |
-| `entity` | An entity picker | `domain:` and `device_class:`, each one or a list, to narrow it |
+| `entity` | An entity picker | `domain:` and `device_class:`, each one or a list, to narrow it. `integration:` and `supported_features:` too *(v3.1.0+)* |
 | `number` | A slider when both ends are given, a number box otherwise | `min:`, `max:`, `step:`, `unit:` |
 | `boolean` | A switch | |
 | `icon` | An icon picker | |
 | `color` | Home Assistant's named colours, `red`, `amber`, `primary`…, which is what a tile's `color:` takes | |
 | `text` | A text box | `multiline: true` for a big one |
 | `select` | A dropdown of the `allowed:` values. Without `allowed:` it is a plain text box | `allowed:` |
+
+`integration:` and `supported_features:` only narrow the picker *(v3.1.0+)*; the value check below still looks at the domain and the device class alone:
+
+```yaml
+variables:
+  - name: plug
+    type: entity
+    domain: switch
+    integration: zha
+```
 
 A `selector:` of your own still wins over `type:`, as it does over `allowed:`. A type the card
 does not know falls back to the control it would have had anyway, and the console says so
@@ -405,6 +436,28 @@ selector: {ui_color: {}}                                # a Home Assistant colou
 
 A selector that produces a number gives you a real number, so it works as a whole value —
 see [value types](Variables#value-types).
+
+### An object's fields and their defaults (v3.1.0+)
+
+An object selector's `fields:` is a mapping keyed by the field's name. Each field can say `type:` and the keys that go with it, and a `default:`, written there or coming from a [type of your own](#types-of-your-own-decluttering_types-and-types-v300):
+
+```yaml
+variables:
+  - name: stream
+    selector:
+      object:
+        fields:
+          url:
+            type: text
+            default: '[[camera]]_main'
+          fps:
+            selector: {number: {}}
+            default: 10
+```
+
+When the card leaves a field out, the build fills it from its `default:`, and when the card never sets the object at all, the whole object is made from the defaults: `[[stream.fps]]` is `10` either way. A field the card sets, even to nothing, is kept. A list of objects (`multiple: true`) has each entry filled; an unset list stays unset, as there is no entry to fill. A placeholder in a default is filled from the card's variables, so it follows them. The [debug report](Debug-Report) marks such a variable as *field defaults*, or *this card + field defaults*.
+
+Before v3.1.0 a field's `default:` was only used by Home Assistant's own Add dialog, which put the default into the field as written.
 
 ---
 
