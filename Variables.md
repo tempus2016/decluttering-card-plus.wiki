@@ -230,6 +230,10 @@ A key the mapping does not have is an unset variable like any other: `|default:`
 [left visible](Troubleshooting#something-appears-on-the-card). A looked-up mapping goes in
 whole, with its own placeholders filled. (From discussion #192.)
 
+*(v3.2.0+)* The mapping can itself come from a placeholder, such as one joined with
+`|merge:`: `[[m3.[[cat_txt]]]]` picks the key out of `m3` once it is built. Before v3.2.0 only a
+key written out, `[[m3.cat]]`, reached into it.
+
 ### Loops
 
 A variable that refers to itself can never be resolved. Substitution gives up after **10

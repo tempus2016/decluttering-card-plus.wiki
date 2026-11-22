@@ -179,6 +179,19 @@ A few things worth knowing:
   and so is any value over 1000 characters. A template shared by someone else cannot freeze
   the editor that way. Nothing is shown when a check is skipped.
 
+#### A value with a placeholder in it (v3.2.0+)
+
+A value such as `default: '[[default_camera_view]]'` is worked out first, the way the build
+would, and what it becomes is checked against the type, `allowed:` and `pattern:`. A
+placeholder that cannot be filled in the editor is left unchecked rather than warned about.
+Before v3.2.0 the type check skipped such a value, but `allowed:` and `pattern:` compared the
+brackets themselves and always warned.
+
+The warning ends with what the value is now, in quotes, so a stray space or an invisible
+character shows up:
+
+> *The value of mode is not one the template accepts. It expects: on, off, auto. It is now: "auto ".*
+
 ### `allowed:` as a dropdown (v1.11.0+)
 
 ![The card editor offering amber, blue and green in a dropdown](images/editor-allowed-dropdown.png)
@@ -208,6 +221,46 @@ variables:
 ```
 
 Plain values and labelled ones can be mixed, and an entry with no `label` shows its value. The check compares the card's value with the values, never the labels, so a card holding `Match media` is warned about. An entry with no `value` is left out. The declarations editor has no field for labelled values, so it leaves them as written.
+
+#### Picking more than one: `multiple:` (v3.2.0+)
+
+![The card editor's Views to offer field holding live and clips as chips with an Add button, and the line Default: [live] under it](images/v320-preview-folded.png)
+
+`multiple: true` lets the field take several of the values, each shown as a chip with **Add**
+for the next, and the card is given them as a list:
+
+```yaml
+variables:
+  - name: views
+    allowed: [live, clips, snapshots, recordings]
+    multiple: true
+    default: [live]
+```
+
+Each entry of the list is checked against `allowed:`, and an empty list counts as unset. The
+declarations editor has a **Pick more than one** switch for it.
+
+A `selector:` you write yourself still wins, but a written `select:` with no `options:` now
+takes them from `allowed:`, so `selector: {select: {multiple: true}}` beside `allowed:` is the
+same as the example above. Before v3.2.0 it gave a dropdown with nothing in it.
+
+#### `allowed:` from a placeholder (v3.2.0+)
+
+`allowed:` can be a placeholder, filled in the way a default is, so a list kept in one place
+can feed the dropdowns of many templates:
+
+```yaml
+decluttering_templates:
+  camera_card:
+    default:
+      - camera_views: [live, clips, snapshots]
+    variables:
+      - name: view
+        allowed: '[[camera_views]]'
+```
+
+This happens in the card editor only. A placeholder it cannot fill leaves the field as a text
+box with nothing checked.
 
 ### A dropdown of what Home Assistant has: `options_from:` (v2.9.0+)
 
@@ -457,6 +510,33 @@ variables:
 
 When the card leaves a field out, the build fills it from its `default:`, and when the card never sets the object at all, the whole object is made from the defaults: `[[stream.fps]]` is `10` either way. A field the card sets, even to nothing, is kept. A list of objects (`multiple: true`) has each entry filled; an unset list stays unset, as there is no entry to fill. A placeholder in a default is filled from the card's variables, so it follows them. The [debug report](Debug-Report) marks such a variable as *field defaults*, or *this card + field defaults*.
 
+#### Reading the entry's other fields: `__this__` (v3.2.0+)
+
+A field's default can read another field of the same object with `[[__this__.field]]`. It gets
+what the card set there, or else that field's own default, and in a list it reads the entry it
+is filling:
+
+```yaml
+variables:
+  - name: buttons
+    selector:
+      object:
+        multiple: true
+        fields:
+          name: {type: text}
+          bg_color: {type: text, default: grey}
+          fg_color: {type: text, default: '[[__this__.bg_color]]'}
+```
+
+With `buttons: [{name: Dog}, {name: Cat, bg_color: yellow}]`, Dog's `fg_color` is `grey` and
+Cat's is `yellow`. A default can read a field whose own default reads another; they are worked
+out in the order they need. Anything else in the default, such as `[[suffix]]`, is filled from
+the card's variables as before.
+
+The editor's *Default:* line only shows for top-level variables, not for each field inside a
+list entry, so it will not show what `fg_color` turns into; the
+[debug report](Debug-Report) does.
+
 Before v3.1.0 a field's `default:` was only used by Home Assistant's own Add dialog, which put the default into the field as written.
 
 ---
@@ -696,6 +776,7 @@ make and impossible to see:
 | Template editor | *This variable is declared but never used in the template: …* | A declaration with no matching `[[name]]` |
 | Template editor | *These variables have a default in both places…* | The same name defaulted in `variables:` and in `default:` |
 | Template editor | *These variables are marked required but have a default…* *(v1.1.0+)* | `required: true` and a `default` on the same variable, which contradict each other |
+| Card editor, health panel, linter | *Template … has variblees:, which no template reads, so it is ignored.* *(v3.2.0+)* | A misspelt or unknown key in a template's definition. See [Keys nothing reads](Visual-Editors#template-keys-nothing-reads-v320) |
 
 **None of them stop you saving.** A template can be edited after the cards that use it, so
 a card that looks wrong now may be right again in a moment.

@@ -415,6 +415,19 @@ checked. A name the template works out in `let:` is reported, because `let:` win
 card's value is ignored. A card using a borrowed template is checked once that template has
 been fetched.
 
+#### Template keys nothing reads (v3.2.0+)
+
+![The card editor for room_tile with a warning: Template room_tile has variblees:, which no template reads, so it is ignored. Did you mean "variables"?](images/v320-unknown-key.png)
+
+*Template camera_card has variblees:, which no template reads, so it is ignored.*
+
+A misspelt key in a template's definition, `variblees:` for `variables:`, used to pass in
+silence and the template simply went without it. The health panel, the card editor's note for
+the chosen template and the [command-line linter](Command-Line-Lint) now name it, with a
+did-you-mean when there is a close match. The [YAML schema](Configuration-Reference) flags it
+too, in an editor that reads it. Only `decluttering_templates` is checked: a card and a template
+card stay open, because Home Assistant and card-mod add keys of their own.
+
 #### Slowest builds (v2.0.0+)
 
 ![Slowest builds: most time altogether, the slowest single build, and the biggest repeats](images/v200-health-timings.png)
@@ -844,10 +857,18 @@ in the raw configuration editor, and the line says so.
 
 ### What it builds (v1.1.0+, at the top from v2.5.0)
 
+![The card editor for camera_tile with What it builds folded to one line under Template to use, and the Name and Views to offer fields straight after it](images/v320-preview-folded.png)
+
 ![What it builds at the top of the card editor, showing the built YAML of a card that uses a bare with and two bare repeats](images/v250-card-editor-preview.png)
 
 At the top of the card editor, **What it builds** shows the card that is actually built
-once every variable has been put in. Switch between **Rendered**, the card itself, and
+once every variable has been put in. *(v3.2.0+)* It starts folded to one line, so it no longer
+pushes the fields down; open it to see the card. Pause, Copy and
+[Replace this card with what it builds](#replace-this-card-with-what-it-builds-v170) are inside
+it, and nothing in it is built while it is folded. A template that has no use for it can leave
+it out with [`editor_hide: preview`](#leaving-out-what-a-template-has-no-use-for-editor_hide-v260).
+A paused or held preview is said in a banner at the top of the editor, with Resume and
+Render now, whether the panel is folded, open or left out. Switch between **Rendered**, the card itself, and
 **YAML**, with the line your last edit changed highlighted *(v2.5.0+)*. It updates as you
 type, and says how long the build took. A `with:` or `repeat:` of an item template is filled
 in here as it is on the dashboard *(v2.5.0+)*. *(v2.10.0+)* While you type, it waits until a
@@ -956,7 +977,7 @@ Every declared field keeps room for the button whether it has one or not, so the
 
 ### What a field goes back to (v3.1.0+)
 
-A field the card sets has a line under it saying what Reset would put back, on its own line below the field's description, with the value in a code font so the two read apart. A field the card leaves unset has no line, since it already shows its default in the field itself. A default the template writes reads *Default: amber*; one from somewhere else says where, *Default from the view: …*, so you know where to change it. A default worked out from other variables shows what it works out to now; how it got there is in the [debug report](Debug-Report).
+A field the card sets has a line under it saying what Reset would put back, on its own line below the field's description, with the value in a code font so the two read apart. A field the card leaves unset has no line, since it already shows its default in the field itself, and *(v3.2.0+)* neither does one set to exactly its default, nor has it a Reset button: typing the default back reads as leaving the field alone. The value stays in the card's YAML, so it is still pinned if the default changes later. A default the template writes reads *Default: amber*; one from somewhere else says where, *Default from the view: …*, so you know where to change it. A default worked out from other variables shows what it works out to now; how it got there is in the [debug report](Debug-Report).
 
 Before v3.1.0 the line was run into the field's description, showed on unset fields too, and added *(worked out from …)* with the default as written. A template can leave the lines out altogether with [`editor_hide: defaults`](#leaving-out-what-a-template-has-no-use-for-editor_hide-v260); the Reset buttons stay.
 
@@ -1088,6 +1109,7 @@ decluttering_templates:
 | `fit` | Fit into the layout |
 | `advanced` | The whole [Advanced](#advanced-v250) section |
 | `defaults` *(v3.1.0+)* | The [line under a set field](#what-a-field-goes-back-to-v310) saying what its default is. The Reset buttons stay |
+| `preview` *(v3.2.0+)* | The [What it builds](#what-it-builds-v110-at-the-top-from-v250) panel. A held preview is still said at the top |
 | `grid_options`, `style`, `on_error`, `show_card_errors` *(v2.12.0+)*, `strict`, `rebuild_on`, `debug`, `name`, `inherit_variables` | That one field inside Advanced |
 
 One name or a list, in any case. A part the card already uses is never hidden: a card with a `for_each` still shows its repeat fields, so whatever is written there can be seen and taken out. It only tidies the visual editor; YAML still takes every option. A template made with `extends:` inherits it like any other key, and template lint warns about a name it does not know, with the closest one it does.
