@@ -495,6 +495,29 @@ To change: only CSS custom properties reach inside the wrapped card, so set
 `--ha-card-background` or `--tile-color` the same way; a rule on `ha-card` itself will
 not match.
 
+**Light and dark mode.** The card builds once and never learns which mode the browser is in, so leave the switching to the theme. Give the variable a CSS custom property instead of a fixed colour, and define it per mode in your theme:
+
+```yaml
+# themes.yaml
+my_theme:
+  modes:
+    light:
+      room-accent: '#2E5EA8'
+    dark:
+      room-accent: '#93b4f0'
+```
+
+```yaml
+- type: custom:decluttering-card-plus
+  template: fancy_room
+  variables:
+    - light: light.kitchen
+    - room: Kitchen
+    - accent: var(--room-accent)
+```
+
+The colour changes the moment the mode does, with no rebuild. Home Assistant's own properties, such as `var(--primary-text-color)` or `var(--card-background-color)`, already follow the mode without a theme of your own. (From issue #500.)
+
 See [Styling](Styling).
 
 ---
