@@ -74,7 +74,7 @@ variables:
 
 You will see the card render live in the preview as you type.
 
-![The Decluttering Card Plus editor: the template picked, what it builds, and the variables box](images/first-editor.png)
+![The Decluttering Card Plus editor: the template picked, the variables box, and what it builds](images/first-editor.png)
 
 Click **Save**.
 

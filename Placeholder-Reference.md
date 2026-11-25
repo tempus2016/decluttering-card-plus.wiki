@@ -339,6 +339,8 @@ More: [Standing in for what nothing set](Variables#standing-in-for-what-nothing-
 | `icon_exists` *(v2.8.0+)* | `true` when the icon's set is there: only the part before the colon is checked. `mdi` is always there; no colon is a no | `'[[icon\|icon_exists]]'` with `icon: phu:rooms-kitchen` | `true` with that icon set installed |
 | `if_icon_exists` *(v2.8.0+)* | Keeps the icon only while its set is there; otherwise it counts as missing | `icon: '[[icon\|if_icon_exists\|default:mdi:help]]'` | the icon, or `mdi:help` |
 | `contains:text` *(v2.0.0+)* | On text, `true` when `text` is in it. On a list, `true` when an item is exactly `text`. On a mapping, `true` when it has that key *(v2.4.0+)*. Not set is `false` | `'[[name\|contains:door]]'` with `name: Outdoor Lights` | `true` |
+| `is:text` *(v3.3.0+)* | `true` when the value is exactly `text`, compared as text, so `is:3` matches the number `3`. A list or a mapping is never exactly some text, so it is `false`, and so is not set. `text` may be a placeholder: `is:[[other]]` | `'[[mode\|is:off]]'` with `mode: 'off'` | `true` |
+| `not` *(v3.3.0+)* | Turns a yes or no round. After a step that answers yes or no it reverses that answer: `[[mode\|is:off\|not]]`, `[[motion\|exists\|not]]`. On its own it is `bool` turned round, so not set is `true` | `'[[compact\|not]]'` with `compact: 'yes'` | `false` |
 
 An `if:` or `unless:` that does not hold, or an `if_exists`, `if_integration_exists`, `if_card_exists` or
 `if_icon_exists` that finds nothing, makes the value missing,
@@ -352,11 +354,13 @@ as not set in every condition: `if:`, `unless:`, `show_if`, `hide_if` and checks
 v2.10.0 the placeholder's text counted as a yes. Button-card's `[[[ ]]]` JavaScript still
 counts as text.
 
+*(v3.3.0+)* Use `is:` to turn a comparison into a yes or no. `[[mode|if:mode=off|bool]]` looks as if it should say whether `mode` is `off`, but it gives `false` when it is: `if:` keeps the value, which is the text `off`, and `bool` reads `off` as a no. `[[mode|is:off]]` gives `true`. `is` and `not` are step names now, so a [function template](Custom-Steps) called `is` or `not` is no longer reached as a step: rename it.
+
 An icon set that loads after the card has built is noticed at Home Assistant's next update,
 not straight away. Use `if_icon_exists` rather than `icon_exists|or:`: `icon_exists` always
 gives an answer, `true` or `false`, so `or:` never runs.
 
-`bool`, `exists`, the three `_exists` steps above and `contains:` put in a real `true` or `false` when they are the whole
+`bool`, `exists`, the three `_exists` steps above, `contains:`, `is:` and `not` put in a real `true` or `false` when they are the whole
 value, and the word `true` or `false` inside longer text. Further steps can turn the answer
 into anything: `[[compact|bool|map:true=Compact,false=Full]]`.
 

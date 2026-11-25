@@ -808,7 +808,7 @@ and from dashboards named in `decluttering_templates_from` can be published too.
 
 Add a **Custom: Decluttering Card Plus** card to use a template:
 
-![The card editor with the template picked: Template to use with its search hint, What it builds as rendered or YAML, the Variables box and the Repeat fields](images/first-editor.png)
+![The card editor with light_tile picked: Template to use, where the template is defined, the Variables box, then What it builds and Advanced folded, and the Living Room tile in the preview](images/first-editor.png)
 
 | Field | Meaning |
 | --- | --- |
@@ -823,13 +823,44 @@ Add a **Custom: Decluttering Card Plus** card to use a template:
 | **Fit into the layout** *(v1.1.0+)* | Whether this card keeps a box of its own or gets out of the way. See [Styling](Styling). |
 
 The repeat fields only appear when the template builds a card, or the card already repeats
-or picks its template by domain. The preview updates as you type.
+or picks its template by domain. From v3.3.0 they sit in **Advanced** unless the card repeats.
+The preview updates as you type.
 
 Near the top, a line says where the template is defined: *Defined in this dashboard's
 decluttering_templates.*, *Defined in* a view, with a link that opens that view in a new
 tab, or *This template is borrowed from another dashboard, so it is edited there.* A card is
 often where you notice the template needs changing, and the definition can be anywhere on
 the dashboard, or on another one entirely.
+
+### The order of the editor (v3.3.0+)
+
+![The card editor for room_tile: Template to use, then Variables with 1 of 2 required set and a bar a half full, Room empty with Required by room_tile under it, Main light and Icon, then What it builds folded, a line saying 1 variable to fill with Show, and Advanced](images/v330-editor-order.png)
+
+The editor reads in the order you work: pick the template, fill in its variables, check what it builds, and leave the rest folded away.
+
+1. **Template to use**, with the line saying where the template is defined.
+2. **Variables**. When the template [describes its variables](#when-the-template-describes-its-variables), the heading counts the required ones, *1 of 2 required set*, with a bar that fills as you set them. A required field that is still empty says *Required by room_tile* under it, in red.
+3. **What it builds**, the preview.
+4. One **status line** for everything the editor has to say about the card: *1 variable to fill · 2 warnings*. **Show** opens the full messages under it, including the [Render now](#waiting-for-a-required-variable-v290) offer for a required variable. A card with nothing to report has no line at all.
+5. **Advanced**, folded. It now also holds the presets, [Repeat](#repeat-v270) and the layout fields, the [card for an empty repeat](#show-instead-when-nothing-matches-v120-a-card-picker-from-v250), [a section per copy](#give-each-copy-its-own-section-v1110) and [Dashboard health](#in-the-card-editor-too-v240).
+
+![The same card with Show pressed: the status line reads Hide, and under it the Fill in [[room]] notice with Render now and the error This template needs a variable you have not set: room](images/v330-status-open.png)
+
+A card that already repeats, with `for_each`, `for_each_from`, `empty:` or `template_by_domain`, keeps its Repeat section out in the open under the variables, since the repeat is what that card is. [`editor_hide: advanced`](#leaving-out-what-a-template-has-no-use-for-editor_hide-v260) leaves the moved sections outside, as they were before. A paused preview still says so at the top.
+
+### A card with no template yet (v3.3.0+)
+
+![The card editor for a new card on a dashboard with no templates: an empty Template to use, No templates on this dashboard yet with Browse templates and Create a template, and Start from one of these listing room_light_tile, room_summary and counted_grid; the preview says Pick a template to see the card](images/v330-first-run.png)
+
+A card added from the card picker names no template, so the first thing you see is the editor waiting for one rather than an error. The preview says *Pick a template to see the card.*, and the editor opens on **Template to use**.
+
+On a dashboard that has no templates yet, the editor offers a way in:
+
+- **Browse templates** opens the [template gallery](#browse-templates-v290), with the starter library and what is installed.
+- **Create a template** turns this card into a [template card](Defining-Templates), so you can write one here.
+- **Start from one of these** lists the starter templates. Picking one adds it to the dashboard's `decluttering_templates` and selects it. Saving the card keeps the template, even though it was added while the dialog was open.
+
+A card with no template on the dashboard itself, outside the edit dialog, still shows the missing-template [error card](Cards#when-a-card-cannot-be-built-the-error-card-v290).
 
 ### Picking a template (v2.8.0+)
 
@@ -855,14 +886,12 @@ A template card tucked inside a stack has no address of its own, so the editor s
 it from the stack instead. A template in the dashboard's `decluttering_templates` is changed
 in the raw configuration editor, and the line says so.
 
-### What it builds (v1.1.0+, at the top from v2.5.0)
+### What it builds (v1.1.0+, after the variables from v3.3.0)
 
-![The card editor for camera_tile with What it builds folded to one line under Template to use, and the Name and Views to offer fields straight after it](images/v320-preview-folded.png)
+![What it builds opened in the card editor, showing the built YAML of a card that uses a bare with and two bare repeats](images/v250-card-editor-preview.png)
 
-![What it builds at the top of the card editor, showing the built YAML of a card that uses a bare with and two bare repeats](images/v250-card-editor-preview.png)
-
-At the top of the card editor, **What it builds** shows the card that is actually built
-once every variable has been put in. *(v3.2.0+)* It starts folded to one line, so it no longer
+**What it builds** shows the card that is actually built
+once every variable has been put in. From v2.5.0 to v3.2.0 it sat at the top of the editor; *(v3.3.0+)* it comes after the variables, with the [status line](#the-order-of-the-editor-v330) under it. *(v3.2.0+)* It starts folded to one line, so it no longer
 pushes the fields down; open it to see the card. Pause, Copy and
 [Replace this card with what it builds](#replace-this-card-with-what-it-builds-v170) are inside
 it, and nothing in it is built while it is folded. A template that has no use for it can leave
@@ -1021,6 +1050,8 @@ A variable the repeat fills in for each copy, like `entity` in a repeat over ent
 
 The layout settings (columns, minimum width, space between copies, lazy building and Fit into the layout) sit under the repeat. [`editor_hide: repeat`](#leaving-out-what-a-template-has-no-use-for-editor_hide-v260) still leaves the whole section out.
 
+*(v3.3.0+)* On a card that does not repeat yet, the whole section is inside **Advanced**. Once the card repeats it moves out, under the variables. See [The order of the editor](#the-order-of-the-editor-v330).
+
 ### Template by domain (v2.7.0+)
 
 ![Template by domain as a table: sun uses tile_t, light uses light_t, anything else uses tile_t, with Add a domain](images/v270-by-domain-table.png)
@@ -1035,6 +1066,21 @@ template_by_domain:
 ```
 
 A row you have just added is kept in the editor until both its domain and template are filled, and is then written like the others. A mapping the table can't read, such as one whose value is not a template name, keeps the note it had before.
+
+#### Starting one from the form (v3.3.0+)
+
+![The Repeat section with Choose the template by domain switched on and the table under it: switch uses switch_tile, anything else uses entity_tile, with Add a domain; the preview shows two light tiles and a heater tile with a toggle](images/v330-by-domain-switch.png)
+
+Before v3.3.0 the table only appeared once `template_by_domain:` had been typed in the code editor. The Repeat section now ends with a **Choose the template by domain** switch. Turning it on writes the mapping with the card's template as `default:`, what anything else uses, and shows the table under the switch, where **Add a domain** adds rows:
+
+```yaml
+template: entity_tile
+template_by_domain:
+  switch: switch_tile
+  default: entity_tile
+```
+
+Turning it off asks first, since it drops every row, then puts the card back on one template: the default, or else the first domain's, or else the template the card still names. With [`editor_hide: repeat`](#leaving-out-what-a-template-has-no-use-for-editor_hide-v260) there is no switch, and a card that already has a mapping shows the table at the top as before.
 
 ### Show instead when nothing matches (v1.2.0+, a card picker from v2.5.0)
 
@@ -1053,6 +1099,10 @@ the card is used as written, with no placeholders filled. See
 
 The settings that used to be YAML-only have controls in a folding **Advanced** section at
 the foot of the editor. Its header counts how many are set.
+
+*(v3.3.0+)* Advanced also holds the presets, Repeat and its layout fields (unless the card repeats), the card for an empty repeat, a section per copy and Dashboard health, ahead of the controls below. See [The order of the editor](#the-order-of-the-editor-v330).
+
+![Advanced opened on a card that does not repeat: Repeat with One copy per set to Nothing: one card, the Choose the template by domain switch, then Space between copies, Columns, Minimum column width and Build copies as they scroll into view](images/v330-advanced.png)
 
 | Control | Writes |
 | --- | --- |

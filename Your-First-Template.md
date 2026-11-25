@@ -140,13 +140,13 @@ You do not have to type the card's YAML. In edit mode, **+ Add card** and a sear
 
 Its editor is a form:
 
-![The card editor with light_tile picked: What it builds, the Variables box and the repeat fields](images/first-editor.png)
+![The card editor with light_tile picked: the Variables box, then What it builds and Advanced folded, and the Living Room tile in the preview](images/first-editor.png)
 
 - **Template to use** lists every template on the dashboard. From v2.8.0 it is a search box as well: type part of a name to narrow the list.
-- **What it builds** is the finished tile, as it renders or as YAML, updated as you type.
 - A line underneath says where the template is defined, so you know where to go to change it.
 - **Variables** is the same `- name: value` list as above. With `default:` in the template, you can leave `name` out here too.
-- **Repeat** and the layout fields below it can be ignored for now. They make one template build several cards; [Repeating a Template](Repeating-a-Template) covers them.
+- **What it builds** is the finished tile, as it renders or as YAML, updated as you type. Open it to see it.
+- **Advanced** can be ignored for now. Among other things it holds **Repeat**, which makes one template build several cards; [Repeating a Template](Repeating-a-Template) covers it.
 
 The Variables box is YAML because the template has not said what its variables are. Tell it,
 with a `variables:` list on the template, and the box becomes an entity picker for `light`
