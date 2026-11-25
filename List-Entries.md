@@ -118,6 +118,35 @@ The entity test is on the shape of the text only: lowercase letters and undersco
 then lowercase letters, digits and underscores. Nothing checks that the entity exists, so
 `light.porhc` still gives `entity`, and a domain with a digit in it does not count.
 
+### A short body written in place (v3.3.0+)
+
+A body that is one line of text does not need a variable of its own. Write it in quotes where
+the variable's name would go:
+
+```yaml
+entities: '[["[[entity]]"|repeat:my_list]]'
+```
+
+That is the same as the two lines it replaces:
+
+```yaml
+row: '[[entity]]'
+entities: '[[row|repeat:my_list]]'
+```
+
+The placeholders inside the quotes are the copy's, so `[[entity]]` is each item's entity, never
+a variable of the same name on the card. Text around them stays in each copy:
+`'[["sensor.[[entity]]_power"|repeat:my_list]]'`. A bang inside the body, `[[!entity]]`, means
+the same as `[[entity]]` there; write `[[!!entity]]` for the brackets themselves.
+
+`with:` takes one too: `'[["Hello [[who]]"|with:who=World]]'` gives `Hello World`. Single
+quotes work as well as double ones, and anything that can follow a `repeat:` or `with:` still
+can, such as `|flat` or `|if:on`. When the fill cannot be made, the placeholder is left in the
+card as you wrote it.
+
+A body that is a whole mapping, such as an entities row with an icon and a name, still goes in
+a variable or an [item template](#item-templates-a-block-with-defaults-of-its-own).
+
 ### Repeating over a mapping (v2.10.0+)
 
 A mapping that is not a registry source repeats once per key, in the order it is written.
