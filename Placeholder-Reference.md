@@ -223,7 +223,8 @@ More: [Counting and numbers in the viewer's language](Variables#counting-and-num
 *(v2.9.0+)*
 
 These read a time: an ISO date such as `2026-11-07T16:17:14+00:00` (or just `2026-11-07`),
-or a number of seconds or milliseconds since 1970. Anything else is left as it was, with a
+a number of seconds or milliseconds since 1970, or *(v3.4.0+)* a time with no date, such as
+`14:30:00` from a `time` selector, which is read as today at that time. Anything else is left as it was, with a
 warning in the console.
 
 | Step | What it does | Example, for `2026-11-07T16:17:14+00:00` read at about 06:20 that day | Result |
@@ -251,8 +252,9 @@ More: [Times](Variables#times-relative-format-and-age-v290).
 
 *(v2.9.0+)*
 
-These read a hex colour (`#1565c0`, `#fff`, with or without alpha), `rgb()` or `rgba()`, or a
-CSS colour name, and give hex back, except `alpha:`, which gives `rgba()`. A theme variable
+These read a hex colour (`#1565c0`, `#fff`, with or without alpha), `rgb()` or `rgba()`, a
+CSS colour name, or *(v3.4.0+)* the `[r, g, b]` list a `color_rgb` selector gives, and give hex
+back, except `alpha:`, which gives `rgba()`. A theme variable
 such as `var(--primary-color)` passes through unchanged, because it has no value until the
 page is drawn; anything else that is not a colour is left as it was. The console says why
 in both cases.
@@ -264,8 +266,12 @@ in both cases.
 | `alpha:n` | The colour see-through, `n` from 0 to 1 | `'[[c\|alpha:0.12]]'` | `rgba(21,101,192,0.12)` |
 | `mix:other,n` | `n` percent of the way to another colour; `mix:other` is half way | `'[[c\|mix:#ff9800,50]]'` | `#8a7f60` |
 | `contrast` | `#ffffff` or `#000000`, whichever reads better on the colour | `'[[c\|contrast]]'` | `#ffffff` |
+| `to_hex` *(v3.4.0+)* | The colour as hex; a see-through one keeps its alpha as `#rrggbbaa` | `'[[c\|to_hex]]'` | `#1565c0` |
+| `to_rgb` *(v3.4.0+)* | The colour as an `[r, g, b]` list, alpha dropped. A real list when it is the whole value | `'[[c\|to_rgb]]'` | `[21, 101, 192]` |
+| `color_name` *(v3.4.0+)* | The colour's CSS name when it is exactly one, otherwise its hex | `'[[c\|darken:20\|color_name]]'` | `#11519a` |
 
 They chain: `[[c|lighten:40|contrast]]` is `#000000`, the text colour for the lighter shade.
+After `to_rgb`, the list steps read the list: `rgb([[c|to_rgb|join:,]])` writes `rgb(21,101,192)`.
 
 More: [Colours worked out from one](Variables#colours-worked-out-from-one-lighten-darken-alpha-mix-and-contrast-v290).
 

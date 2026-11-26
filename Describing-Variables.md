@@ -490,6 +490,27 @@ selector: {ui_color: {}}                                # a Home Assistant colou
 A selector that produces a number gives you a real number, so it works as a whole value —
 see [value types](Variables#value-types).
 
+### What each selector gives you (v3.4.0+)
+
+What a selector stores is what `[[name]]` is filled with, so it decides which steps work on it.
+Text steps such as `upper` or `replace:` cannot run on a mapping or a list: the placeholder is
+left as written and the console says why. Reach into a mapping with dots, and use the
+[list steps](Placeholder-Reference#lists) (`first`, `join:`, `count`) on a list.
+
+| Selector | Gives | Working with it |
+| --- | --- | --- |
+| `text`, `select`, `icon`, `entity`, `area` and the other pickers | Text, or a list of text with `multiple: true` | Any step |
+| `number` | A real number | The number steps; `add:`, `round:` and the rest |
+| `boolean` | `true` or `false` | `if:`, `bool`, `not`, or `show_if` |
+| `date`, `datetime` | Text such as `2026-11-25` or `2026-11-25 14:30:00` | `format:`, `relative`, `age` |
+| `time` | Text such as `14:30:00` | `format:`, `relative` and `age` read it as today at that time *(v3.4.0+)* |
+| `duration` | A mapping: `{hours: 1, minutes: 30, seconds: 0}` | `[[dur.hours]]h [[dur.minutes]]m`; number steps work on the parts |
+| `color_rgb` | A list: `[0, 0, 255]` | The [colour steps](Placeholder-Reference#colours), including `to_hex` and `color_name` *(v3.4.0+)* |
+| `ui_color` | A Home Assistant colour name such as `primary` or `red` | Whole values such as a tile's `color:` |
+| `target` | A mapping of `entity_id`, `device_id`, `area_id` and so on | `[[tgt.entity_id\|first]]` or `\|join:,`; give it a `default:` in case only an area is picked |
+| `action`, `ui_action`, `location`, `media`, `object` | A mapping, or a list of them | As the whole value (`tap_action: '[[my_action]]'`), or a field with dots |
+| `qr_code` | Nothing: it stores no value | The variable stays unset and falls back to its `default:` |
+
 ### An object's fields and their defaults (v3.1.0+)
 
 An object selector's `fields:` is a mapping keyed by the field's name. Each field can say `type:` and the keys that go with it, and a `default:`, written there or coming from a [type of your own](#types-of-your-own-decluttering_types-and-types-v300):
@@ -740,6 +761,48 @@ variables:
 A group's `show_if` and `hide_if` come first: while the group is hidden, so is every field in it, whatever the field's own conditions say. While it shows, each field still answers to its own. A variable read only by a group's or a field's `show_if`/`hide_if` counts as used, so the editor no longer calls it unused.
 
 The name has to match the variables' `group:` exactly; template lint points out a `groups:` entry no variable uses. `extends:` merges `groups:` group by group, the child's keys winning, and an export carries them.
+
+## Notes between the fields: `note:` (v3.4.0+)
+
+![The card editor with a note at the top saying the fields below are needed, a note under Camera entity that names the camera and colour picked, a note shown while Use zone is off, and a note inside the Advanced group](images/v340-notes.png)
+
+A field's `description:` says what that one field is for. Sometimes a form needs a line of its
+own: a heading for the fields that follow, a warning, what the choices so far add up to. Write
+an entry with `note:` among the variables and the card editor shows it there, between the
+fields, as Markdown:
+
+```yaml
+variables:
+  - note: The fields below are **needed** for this card.
+  - name: camera_entity
+    type: entity
+  - note: We will use **[[camera_entity]]** with colour [[fg_color]].
+  - name: fg_color
+    default: red
+  - name: use_zone
+    type: boolean
+    default: false
+  - note: 'Not using zones: add the entities in Advanced below.'
+    show_if: '!use_zone'
+  - note: Advanced settings, for later.
+    group: Advanced
+  - name: extra
+    group: Advanced
+```
+
+- **Placeholders are filled** from the values the card will use, defaults included, and the note
+  changes as you type. A placeholder nothing fills is shown as written.
+- **`show_if`, `hide_if` and `group`** work as they do on a field. A note in a group shows inside
+  that group's section, in the order it is written.
+- **Markdown** is Home Assistant's, so bold, links, lists and `<ha-icon icon="mdi:alert"></ha-icon>`
+  all work.
+
+A note is the editor's business only. It declares nothing, it is never part of the card that is
+built, and a variable it mentions is not counted as needed or as set but never used. An entry
+counts as a note when `note:` is text and the only other keys are `name`, `show_if`, `hide_if`
+and `group`; with any other key, such as `default:`, it is an ordinary declaration of a variable
+called whatever `name:` says. In the template editor's Variables table, a note is a row of its
+own, and **Add a note** puts a new one at the end.
 
 ## A variable that takes a whole card: `selector: {card: {}}` (v1.8.0+)
 

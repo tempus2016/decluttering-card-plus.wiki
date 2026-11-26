@@ -258,6 +258,12 @@ One entry of a template's `variables:` (or of `decluttering_variables`). In the 
 | `group` *(v1.8.0+)* | text | Folds the control into a section of the card editor | `group: Appearance` |
 | `show_if` *(v2.6.0+)* | a condition, or a list | Shows the field only while one of them holds: `name`, `!name`, `name=text`, `name!=text`. Editor only. See [Describing Variables](Describing-Variables#showing-a-field-only-when-it-matters-show_if-and-hide_if-v260) | `show_if: source=Frigate` |
 | `hide_if` *(v2.6.0+)* | a condition, or a list | Hides the field while any of them holds. Editor only | `hide_if: '!use_zones'` |
+| `preview_on` *(v3.4.0+)* | `typing` or `leave` | When the edit dialog's preview hears about a change to this field: on every keystroke (`typing`, the default), or once the field is left (`leave`). For a value a slow card rebuilds on. See [Visual Editors](Visual-Editors#waiting-until-the-field-is-left-preview_on-leave-v340) | `preview_on: leave` |
+
+An entry with `note:` *(v3.4.0+)* instead of a variable is a line of Markdown shown between the
+fields in the card editor, with placeholders filled in. It takes `show_if`, `hide_if` and
+`group` too, declares nothing and is never built. See
+[Describing Variables](Describing-Variables#notes-between-the-fields-note-v340).
 
 ```yaml
 variables:

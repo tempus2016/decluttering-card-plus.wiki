@@ -967,6 +967,28 @@ took. A card that slow would otherwise build again on every keystroke and make t
 to type in. **Render now** builds it once; **Resume preview** goes back to building on every
 edit. Nothing on the dashboard is affected: only the editor's preview pauses.
 
+#### Waiting until the field is left: `preview_on: leave` (v3.4.0+)
+
+![The card editor with abc typed in the slow field while the preview still shows S=a F=b, because the field has not been left yet](images/v340-preview-on-leave.png)
+
+The slow-build pause above times DCP's own build. A card that is quick to build but slow to
+draw, such as a camera card whose layout depends on a number, never trips it, and still
+redraws once per keystroke. Give that variable's declaration `preview_on: leave`:
+
+```yaml
+variables:
+  - name: weather_scale
+    type: number
+    default: 1
+    preview_on: leave
+```
+
+Typing in that field then changes the field but not the preview. The preview hears about the
+value when you leave the field: tab, a click somewhere else, or Enter in a one-line field. Enter
+in a multi-line box is still a new line. The value is never lost. Saving straight from the field
+saves it, and any other change you make sends it along with that change. Other fields still
+update the preview as you type, and the default for every field is `preview_on: typing`.
+
 #### Waiting for a required variable (v2.9.0+)
 
 ![The card editor for a card that leaves entity unset: the YAML shows entity as [[entity]], the editor says the template needs entity, and the preview says Fill in [[entity]] to see the card, with Render now](images/v290-preview-required.png)

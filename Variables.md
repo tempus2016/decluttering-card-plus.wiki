@@ -835,6 +835,51 @@ decluttering_templates:
 With `left: '#1565c0'` and `right: '#ff9800'` the heading is written in `#8a7f60`.
 `mix:[[right]],25` stays nearer the first colour, `#507290`.
 
+### A colour from the colour picker, and writing one out: `to_hex`, `to_rgb` and `color_name` (v3.4.0+)
+
+![Two markdown cards writing a colour as hex, darker, by name and as rgb(), one for blue and one for orange, and a Sun tile with its icon in the darker blue](images/v340-colours.png)
+
+Home Assistant's `color_rgb` selector stores a colour as a list, `[0, 0, 255]`. The colour
+steps read that list as they read hex, so a declaration with the colour picker works with
+`lighten:`, `darken:`, `alpha:`, `mix:` and `contrast` as it is. Three more steps write a
+colour out in the form you need:
+
+| Step | Gives | For `[0, 0, 255]` |
+| --- | --- | --- |
+| `to_hex` | Hex. A see-through colour keeps its alpha, as `#rrggbbaa` | `#0000ff` |
+| `to_rgb` | The `[r, g, b]` list again, without any alpha | `[0, 0, 255]` |
+| `color_name` | The CSS name when the colour is exactly one, otherwise its hex | `blue` |
+
+They read any colour the other steps read, so `[[c|to_rgb]]` turns `#1565c0` or `tomato` into
+a list, and `[[c|darken:20|to_rgb]]` gives the darker shade as one. As the whole value,
+`to_rgb` is a real list, which makes it a default for another colour picker:
+
+```yaml
+decluttering_templates:
+  colours:
+    variables:
+      - name: color_selected
+        selector: {color_rgb: {}}
+        default: [0, 0, 255]
+      - name: header_color
+        selector: {color_rgb: {}}
+        default: '[[color_selected|darken:20|to_rgb]]'
+    card:
+      type: markdown
+      content: >-
+        [[color_selected|to_hex]], darker [[color_selected|darken:20]],
+        called [[color_selected|color_name]],
+        rgb([[color_selected|to_rgb|join:,]]); header [[header_color|to_hex]]
+```
+
+With nothing set, the card reads *#0000ff, darker #0000cc, called blue, rgb(0,0,255); header
+#0000cc*. Inside text, `to_rgb` is written as `[0,0,255]`; `join:,` and `first` read it as a
+list. A value that is not a colour, such as a half-typed word, is left as it was, with a note
+in the console, and a theme variable such as `var(--primary-color)` passes through.
+
+Only a list of three or four numbers is read as a colour. Any other list still cannot go
+through a text step, as before.
+
 ---
 
 ## Asking Home Assistant for a value (v1.1.0+)
@@ -1325,6 +1370,9 @@ viewer's language, and the time is in the browser's own time zone. Anything else
 pattern is written as it is, but because the letters above are read wherever they appear,
 words belong outside the step: `at [[t|format:HH:mm]]`, not `format:at HH:mm`, which would
 turn the `a` into `am`. A `format:` with nothing after the colon leaves the time as it was.
+
+*(v3.4.0+)* A time with no date, such as the `14:30:00` a `time` selector gives, is read as
+today at that time, so `[[t|format:h:mm A]]` writes `2:30 PM`. Before, it was left as it was.
 
 `age` is a number, so the number steps go on from it, `age:hours|round:1` above. A time
 still to come gives a negative age. An `age:` unit it does not know, such as `age:fortnights`,
