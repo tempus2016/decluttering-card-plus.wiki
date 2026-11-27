@@ -251,6 +251,7 @@ One entry of a template's `variables:` (or of `decluttering_variables`). In the 
 | `default` | anything | The value when a card sets none. Beats the template's `default:` list | `default: amber` |
 | `defaults` *(v2.0.0+)* | anything | The same as `default`; `default` wins if both are written | `defaults: amber` |
 | `required` *(v1.1.0+)* | `true` | The editor flags a card that leaves it empty. In a repeat, a copy with nothing for it is dropped. See [Describing Variables](Describing-Variables#insisting-on-a-value-v110) | `required: true` |
+| `allow_empty` *(v3.5.0+)* | `true` | In the card editor, clearing the field writes `''` on the card instead of taking the line out, so the default does not come back. Reset still takes the line out. See [Describing Variables](Describing-Variables#leaving-a-field-empty-on-purpose-allow_empty-v350) | `allow_empty: true` |
 | `pattern` *(v1.8.0+)* | regular expression | The editor warns when the value does not match. Warns, never blocks | `pattern: '^light\.'` |
 | `allowed` *(v1.8.0+)* | list | The values it may take; the editor warns about anything else, and shows a dropdown when there is no `selector` or `type` *(v1.11.0+)*. An entry can be `{label, value}` to show a label for the value *(v3.1.0+)*. Can be a placeholder, filled in the editor the way a default is *(v3.2.0+)* | `allowed: [auto, heat, 'off']` |
 | `multiple` *(v3.2.0+)* | `true` | With `allowed:`: the dropdown takes several values and the card gets a list, each entry checked | `multiple: true` |

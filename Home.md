@@ -22,6 +22,7 @@ Every card above came from one template of about twenty lines, the room card on 
 | Make a template from cards you already have, or by answering a few questions | [Template Builder](https://tempus2016.github.io/decluttering-card-plus/builder.html) |
 | See what a placeholder gives back, step by step | [Try a Placeholder](https://tempus2016.github.io/decluttering-card-plus/playground.html) |
 | Paste your templates and a card, and see what it builds *(v2.10.0+)* | [Try a Template](https://tempus2016.github.io/decluttering-card-plus/try-template.html) |
+| See real cards on a made-up house in your browser, with their YAML *(v3.5.0+)* | [Live Demo](https://tempus2016.github.io/decluttering-card-plus/live-demo.html) |
 | See how the pieces fit together before diving in | [How It Fits Together](Concepts) |
 | Learn it properly, one step at a time | [Defining Templates](Defining-Templates) → [Using Templates](Using-Templates) → [Variables](Variables) |
 | Look up a key, a placeholder step or a repeat option | [Configuration Reference](Configuration-Reference) · [Placeholder Reference](Placeholder-Reference) · [Repeat Reference](Repeat-Reference) · [A to Z](https://tempus2016.github.io/decluttering-card-plus/A-to-Z.html) |

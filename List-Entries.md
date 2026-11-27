@@ -139,10 +139,11 @@ a variable of the same name on the card. Text around them stays in each copy:
 `'[["sensor.[[entity]]_power"|repeat:my_list]]'`. A bang inside the body, `[[!entity]]`, means
 the same as `[[entity]]` there; write `[[!!entity]]` for the brackets themselves.
 
-`with:` takes one too: `'[["Hello [[who]]"|with:who=World]]'` gives `Hello World`. Single
-quotes work as well as double ones, and anything that can follow a `repeat:` or `with:` still
-can, such as `|flat` or `|if:on`. When the fill cannot be made, the placeholder is left in the
-card as you wrote it.
+`with:` takes one too: `'[["Hello [[who]]"|with:who=World]]'` gives `Hello World`, and so
+does a bare `with` *(v3.5.0+)*: `'[["Hello [[who]]"|with]]'` fills it from the values the card
+already has. Single quotes work as well as double ones, and anything that can follow a
+`repeat:` or `with:` still can, such as `|flat` or `|if:on`. When the fill cannot be made, the
+placeholder is left in the card as you wrote it.
 
 A body that is a whole mapping, such as an entities row with an icon and a name, still goes in
 a variable or an [item template](#item-templates-a-block-with-defaults-of-its-own).

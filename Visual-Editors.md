@@ -503,6 +503,11 @@ another template, `decluttering_defaults` and strategy repeats are not changed, 
 belong to every template. The whole rename can be [undone](#undoing-the-last-rewrite-v200)
 as one step.
 
+*(v3.5.0+)* It also rewrites the old name where a card reads it inside a value, not just
+where the card names it as a key: a placeholder in a value the card sets, and its `on_error`,
+`for_each_from`, `rebuild_on`, `empty` and slots. Cards that pick their template by domain are
+reached too.
+
 ### Similar cards (v2.0.0+)
 
 ![Similar cards: three tiles that differ in entity and name, with the template it would make and what the first card becomes](images/v200-similar.png)
@@ -1017,6 +1022,8 @@ A field the card leaves unset shows the value the template will actually use, in
 Showing it writes nothing. The card only gets a value when you change the field, so a card that just takes its defaults stays as short as it was. Picking exactly the default writes nothing either, since the card would build the same. It works for every selector: text, numbers, entities, switches and dropdowns.
 
 *(v2.10.0+)* A default that reads a state or an attribute, such as `caption: 'Blind at [[blind|attr:current_position]]%'`, is shown filled in when the card or its template rebuilds on that entity, as the card itself fills it. Before, the field stayed blank.
+
+*(v3.5.0+)* Clearing a field brings its default back, since a cleared field sets nothing. A variable meant to be left blank can say [`allow_empty: true`](Describing-Variables#leaving-a-field-empty-on-purpose-allow_empty-v350) in its declaration: clearing its field then writes an empty value on the card, the field stays empty, and Reset brings the default back.
 
 ### Reset to default (v2.10.0+)
 

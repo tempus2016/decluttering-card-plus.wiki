@@ -225,7 +225,8 @@ More: [Counting and numbers in the viewer's language](Variables#counting-and-num
 These read a time: an ISO date such as `2026-11-07T16:17:14+00:00` (or just `2026-11-07`),
 a number of seconds or milliseconds since 1970, or *(v3.4.0+)* a time with no date, such as
 `14:30:00` from a `time` selector, which is read as today at that time. Anything else is left as it was, with a
-warning in the console.
+warning in the console. *(v3.5.0+)* A date on its own, such as `2026-11-27`, is read as that day
+where the browser is, not moved a day either way by the time zone.
 
 | Step | What it does | Example, for `2026-11-07T16:17:14+00:00` read at about 06:20 that day | Result |
 | --- | --- | --- | --- |
@@ -238,6 +239,8 @@ Pattern letters: `YYYY` `YY` `MMMM` `MMM` `MM` `M` `DD` `D` `dddd` `ddd` `HH` `H
 `mm` `m` `ss` `s`, and `A` or `a` for AM or am. Anything else is written as it is, but the
 letters are read wherever they appear, so keep words outside the step. A `format:` with no
 pattern, or an `age:` with a unit it does not know, leaves the value as it was.
+*(v3.5.0+)* `MMMM` after `D`, as in `D MMMM`, gives the month in the form the language uses after
+a day number, so Polish, Russian or Czech write `27 listopada`, not `27 listopad`.
 
 The words are worked out when the card is built and do not tick by themselves. They move
 when the card builds again, which a card with `rebuild_on` does whenever a listed state
@@ -254,10 +257,11 @@ More: [Times](Variables#times-relative-format-and-age-v290).
 
 These read a hex colour (`#1565c0`, `#fff`, with or without alpha), `rgb()` or `rgba()`, a
 CSS colour name, or *(v3.4.0+)* the `[r, g, b]` list a `color_rgb` selector gives, and give hex
-back, except `alpha:`, which gives `rgba()`. A theme variable
-such as `var(--primary-color)` passes through unchanged, because it has no value until the
-page is drawn; anything else that is not a colour is left as it was. The console says why
-in both cases.
+back, except `alpha:`, which gives `rgba()`. A theme colour gets its own treatment, below.
+Anything else that is not a colour is left as it was, and the console says why.
+
+*(v3.5.0+)* On a see-through colour, `lighten:`, `darken:` and `mix:` write `#rrggbbaa`, so
+the colour keeps its alpha instead of losing it.
 
 | Step | What it does | Example, with `c: '#1565c0'` | Result |
 | --- | --- | --- | --- |
@@ -272,6 +276,38 @@ in both cases.
 
 They chain: `[[c|lighten:40|contrast]]` is `#000000`, the text colour for the lighter shade.
 After `to_rgb`, the list steps read the list: `rgb([[c|to_rgb|join:,]])` writes `rgb(21,101,192)`.
+
+### Theme colours *(v3.5.0+)*
+
+A theme colour, `var(--primary-color)` or the bare `--primary-color` someone types into a
+colour picker, has no value until the page is drawn, so the card cannot work it out. Instead
+`lighten:`, `darken:`, `alpha:` and `mix:` write CSS `color-mix()` and leave the sums to the
+browser, which follows the theme as it changes, a view's own theme included. A bare `--name`
+is read as `var(--name)`.
+
+| Example, with `c: --primary-color` | Result |
+| --- | --- |
+| `'[[c\|lighten:20]]'` | `color-mix(in srgb, var(--primary-color), white 20%)` |
+| `'[[c\|darken:10]]'` | `color-mix(in srgb, var(--primary-color), black 10%)` |
+| `'[[c\|alpha:0.5]]'` | `color-mix(in srgb, var(--primary-color) 50%, transparent)` |
+| `'[[c\|mix:#ff9800,30]]'` | `color-mix(in srgb, var(--primary-color), #ff9800 30%)` |
+| `'[[c\|mix:--accent-color,25]]'` | `color-mix(in srgb, var(--primary-color), var(--accent-color) 25%)` |
+| `'[[c\|lighten:20\|alpha:0.5]]'` | `color-mix(in srgb, color-mix(in srgb, var(--primary-color), white 20%) 50%, transparent)` |
+
+![Four tiles: one in the theme's primary colour, then the same colour through lighten:40, darken:30 and mix:--accent-color,50](images/v350-theme-colours.png)
+
+The other colour in `mix:` can be a theme colour too, with an ordinary colour on either side:
+`[[c|mix:--accent-color,40]]` on `#1565c0` gives
+`color-mix(in srgb, #1565c0, var(--accent-color) 40%)`.
+
+`contrast`, `to_hex`, `to_rgb` and `color_name` need the colour's actual value, so they pass a
+theme colour through as `var(--name)`, and the console says why. A plain `[[c]]` with no step
+is left exactly as it was given.
+
+On a solid theme colour, which nearly all of Home Assistant's are, the result is the colour the
+same step gives on a hex. On a see-through one, `alpha:` multiplies its own alpha rather than
+replacing it, and the other three keep its alpha rather than dropping it. `color-mix()` needs
+Safari 16.2, Chrome 111 or Firefox 113, the same as Home Assistant's own frontend.
 
 More: [Colours worked out from one](Variables#colours-worked-out-from-one-lighten-darken-alpha-mix-and-contrast-v290).
 
@@ -297,6 +333,8 @@ What `?` removes *(v1.1.0+; emptied blocks v1.12.0+)*:
 
 - a key whose whole value is the placeholder;
 - a list item that is only the placeholder;
+- *(v3.5.0+)* a mapping entry whose key is only the placeholder: `'[[x?]]': on` with nothing
+  set for `x` drops the whole entry;
 - any mapping or list left empty by those removals, all the way up; a block you wrote empty
   yourself (`[]`, `{}`) is kept;
 - inside longer text, just the placeholder: `'x/[[n?]]'` becomes `x/`.

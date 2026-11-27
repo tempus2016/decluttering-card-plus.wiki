@@ -48,6 +48,7 @@ card:
 | `type` *(v2.0.0+)* | string | — | A shorter way to ask for a control: `entity`, `number`, `boolean`, `icon`, `color`, `text` or `select`. See [Saying what kind of value it takes](#saying-what-kind-of-value-it-takes-type-v200) |
 | `default` | any | — | The value to use when a card does not set one. `defaults` *(v2.0.0+)* means the same |
 | `required` *(v1.1.0+)* | boolean | — | Whether the template is unusable without it. See [Insisting on a value](#insisting-on-a-value-v110) |
+| `allow_empty` *(v3.5.0+)* | boolean | — | Lets the card editor clear the field to nothing instead of back to the default. See [Leaving a field empty on purpose](#leaving-a-field-empty-on-purpose-allow_empty-v350) |
 
 The checks (`pattern:`, `allowed:`), the `type:` extras (`domain:`, `min:`, `multiline:`…),
 `group:`, and `show_if:`/`hide_if:` *(v2.6.0+)* are covered further down this page. Every declaration key is listed in one table
@@ -146,6 +147,67 @@ can never be unset, and the template editor says so.
 If what you want is the opposite — a variable the card can simply do without — that is the
 `?` marker on the placeholder rather than anything in the declaration. See
 [Variables](Variables#a-variable-the-template-can-do-without-v110).
+
+## Leaving a field empty on purpose: `allow_empty:` (v3.5.0+)
+
+In the card editor, clearing a field normally sets nothing, so the template's default applies
+again and shows up in the field straight away. That is what you want most of the time, but
+not for a variable that is meant to be left blank, such as an optional second camera whose
+default is a sensible guess. `allow_empty: true` lets the field be cleared for real:
+
+```yaml
+variables:
+  - name: backup_camera
+    description: Pick the backup camera, or leave it blank for no backup
+    default: camera.frontporch
+    type: entity
+    domain: camera
+    allow_empty: true
+```
+
+With the key, clearing the field writes an empty value on the card instead of taking the line
+out:
+
+```yaml
+type: custom:decluttering-card-plus
+template: camera_view
+variables:
+  - main_camera: camera.drive
+  - backup_camera: ''
+```
+
+The field then stays empty rather than showing the default, and the card is built with `''`,
+since a card's own value always beats a default. **Reset** still takes the line out, so the
+default applies again. A field that was left alone still writes nothing, so a card that just
+takes the default stays as short as it was.
+
+![The card editor with backup_camera cleared and empty, its default Front porch shown under it, and the preview reading Backup camera: none](images/v350-allow-empty.png)
+
+An empty value reads as unset everywhere the template checks for one, so the template can act
+on it:
+
+| Written | With `backup_camera: ''` | With `backup_camera` left alone |
+| --- | --- | --- |
+| `'[[backup_camera]]'` | empty | `camera.frontporch` |
+| `'[[backup_camera?]]'` in a list | the entry is dropped | `camera.frontporch` |
+| `'[[backup_card\|if:backup_camera?]]'` | dropped | kept |
+| `'[[no_backup_text\|if:!backup_camera?]]'` | kept | dropped |
+| `'[[backup_camera\|default:none]]'` | `none` | `camera.frontporch` |
+
+The card editor, the health panel and the debug report treat the empty value as set by the
+card: it is not called missing, and a `type:`, `pattern:` or `allowed:` check is not run
+against it.
+
+It works for any field the card editor lets you clear, such as text and entity fields. A
+switch is always on or off, so `allow_empty` does nothing for `type: boolean`, and the
+declarations table does not offer it there or for a variable that takes a whole card. In the
+template editor it is under **More settings** as *Can be left empty*.
+
+Without the key nothing changes: a cleared field still goes back to its default, and an empty
+string can still be set by hand in the **Other variables** box.
+
+`required: true` together with `allow_empty: true` asks for a value and then lets the card give
+none, so the template editor warns about it.
 
 ## Checking the value: `pattern:` and `allowed:` (v1.8.0+)
 
@@ -623,7 +685,9 @@ Leaving a control empty sets nothing, so the template's own default applies. Sin
 the control shows that default rather than standing empty, but showing it writes nothing
 into the card: writing it into every card is the duplication templates exist to remove. See
 [Defaults shown in each field](Visual-Editors#defaults-shown-in-each-field-v270). To set a
-variable to an actual empty string, use the **Other variables** box.
+variable to an actual empty string, give its declaration
+[`allow_empty: true`](#leaving-a-field-empty-on-purpose-allow_empty-v350) *(v3.5.0+)*, or use
+the **Other variables** box.
 
 ### A default built from an item template (v2.9.0+)
 
@@ -839,6 +903,7 @@ make and impossible to see:
 | Template editor | *This variable is declared but never used in the template: …* | A declaration with no matching `[[name]]` |
 | Template editor | *These variables have a default in both places…* | The same name defaulted in `variables:` and in `default:` |
 | Template editor | *These variables are marked required but have a default…* *(v1.1.0+)* | `required: true` and a `default` on the same variable, which contradict each other |
+| Template editor | *This variable is marked required but may be left empty…* *(v3.5.0+)* | `required: true` and `allow_empty: true` on the same variable: one needs a value, the other lets the card give none |
 | Card editor, health panel, linter | *Template … has variblees:, which no template reads, so it is ignored.* *(v3.2.0+)* | A misspelt or unknown key in a template's definition. See [Keys nothing reads](Visual-Editors#template-keys-nothing-reads-v320) |
 
 **None of them stop you saving.** A template can be edited after the cards that use it, so

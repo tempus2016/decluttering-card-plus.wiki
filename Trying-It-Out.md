@@ -1,9 +1,9 @@
 # Trying It Out
 
-Four ways to find out what to write before you build anything real: one that makes a
+Five ways to find out what to write before you build anything real: one that makes a
 template from cards you already have, one that shows what a placeholder gives back, one that
-builds a whole card from your templates, and a dashboard you paste in to try placeholders
-against your own Home Assistant.
+builds a whole card from your templates, a page of real cards to look at, and a dashboard you
+paste in to try placeholders against your own Home Assistant.
 
 ---
 
@@ -12,6 +12,7 @@ On this page:
 - [Template builder](#template-builder)
 - [Try a placeholder](#try-a-placeholder)
 - [Try a template](#try-a-template-v2100)
+- [Live demo](#live-demo-v350)
 - [The placeholder sandbox dashboard](#the-placeholder-sandbox-dashboard)
 
 ## Template builder
@@ -142,6 +143,9 @@ big template makes a long link, and a public gist travels better. Put `templates
 `try-template.html#gist=<id>`; the page also loads a gist by id or address from its **Load a
 gist** box. It only reads gists, without logging in.
 
+*(v3.5.0+)* A link with `all=1` opens with **Every state readable** ticked, and a `+` typed into
+a link by hand stays a plus sign, as in `add:+1`, rather than turning into a space.
+
 What it does not do:
 
 - It runs the card's build, not the cards it builds: nothing is drawn, and a card of Home
@@ -152,6 +156,22 @@ What it does not do:
 - Steps that check what is installed know of nothing installed.
 - `variables_mobile:` is not laid over, and section and view `decluttering_defaults` do not
   apply; the dashboard's do.
+
+## Live demo (v3.5.0+)
+
+**[Open the live demo](https://tempus2016.github.io/decluttering-card-plus/live-demo.html)**
+
+Real cards on a made-up house, running in your browser, with the YAML they are built from
+underneath. There is nothing to install first.
+
+![The Live demo's Rooms tab: a badge per light, and a section per area with a tile for each of its entities](images/v350-live-demo.png)
+
+The card also works inside Home Assistant's own live demo elements, `ha-embed-dashboard` and
+`ha-embed-view` from `https://demo.home-assistant.io/embed.js`, on any web page. Load the card
+from `https://tempus2016.github.io/decluttering-card-plus/assets/card/decluttering-card-plus.js`
+after `embed.js`, and put the templates in the embedded dashboard's `decluttering_templates:`.
+A lone `ha-embed-card` has no dashboard, so it has no templates either. With several embeds on
+one page, they all read the first one's templates.
 
 ## The placeholder sandbox dashboard
 

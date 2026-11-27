@@ -768,9 +768,15 @@ and the CSS colour names, and they write hex back (`alpha:` writes `rgba()`), so
 `[[colour|lighten:40|contrast]]` is the text colour for the lighter shade.
 
 A theme variable such as `var(--primary-color)` has no value until the page is drawn, long
-after the card was built, so it passes through unchanged and the console says the step
-could not work on it. A value that is not a colour is left as written, with a word in the
-console, and so is an argument the step cannot use, such as `alpha:2`.
+after the card was built. *(v3.5.0+)* `lighten:`, `darken:`, `alpha:` and `mix:` hand it to the
+browser instead, as CSS `color-mix()`, so `[[colour|lighten:20]]` on `var(--primary-color)`
+gives `color-mix(in srgb, var(--primary-color), white 20%)` and follows the theme. A bare
+`--primary-color`, as typed into a colour picker, is read as `var(--primary-color)`.
+`contrast`, `to_hex`, `to_rgb` and `color_name` need the actual value, so they pass it through
+and the console says why. See [Theme colours](Placeholder-Reference#theme-colours-v350).
+
+A value that is not a colour is left as written, with a word in the console, and so is an
+argument the step cannot use, such as `alpha:2`.
 
 Each step earns its place on an ordinary tile. `darken:` gives the border a shade deeper
 than the tile's own colour, so the two read as one:

@@ -9,6 +9,7 @@
 - [Template Builder](https://tempus2016.github.io/decluttering-card-plus/builder.html)
 - [Try a Placeholder](https://tempus2016.github.io/decluttering-card-plus/playground.html)
 - [Try a Template](https://tempus2016.github.io/decluttering-card-plus/try-template.html)
+- [Live Demo](https://tempus2016.github.io/decluttering-card-plus/live-demo.html)
 
 **Core concepts**
 - [How It Fits Together](Concepts)
