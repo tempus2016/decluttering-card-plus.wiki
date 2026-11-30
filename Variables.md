@@ -1318,6 +1318,22 @@ nothing, watches the wider of the two. Plain entity ids on a card and template t
 nothing compare exactly as before. In the card editor this is **What counts as a change**,
 under [Advanced](Visual-Editors#rebuild-when-these-change-placeholders-and-what-counts-as-a-change-v2100).
 
+#### Reading an entity without rebuilding on it: `watch: none` (v3.6.0+)
+
+Sometimes a card should read an entity once and then leave it alone. A Frigate camera clears its attributes while the integration restarts, and a card that reads `|attr:camera_name` for its stream address builds again with nothing there, leaving a raw `[[fr_camera|attr:camera_name]]` in the URL. `watch: none` lets `|state` and `|attr:` read the entity, but nothing about it rebuilds the card: not its state, not its attributes, and not the entity going away and coming back. The card keeps what it was built with.
+
+```yaml
+type: custom:decluttering-card-plus
+template: frigate_camera
+variables:
+  - fr_camera: camera.front_porch
+rebuild_on:
+  - entity: '[[fr_camera]]'
+    watch: none
+```
+
+`rebuild_on_watch: none` does the same for every entry without its own `watch:`, and the card editor offers it as *Nothing: read it, never rebuild* in the **What counts as a change** dropdown. Renaming or removing the entity in Home Assistant's entity settings still rebuilds the card, as it does for any card.
+
 ---
 
 ## Times: `relative`, `format:` and `age` (v2.9.0+)

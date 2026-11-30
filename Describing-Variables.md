@@ -490,6 +490,30 @@ A field of an [object selector](#selectors-worth-knowing) can say `type:` too, a
 
 A `type:` that matches neither a built-in type nor one of yours is left untyped, and template lint and the console name it. Exporting a template brings the types it uses into its own `types:`, so it still works on a dashboard that has none.
 
+### Tidying a value before the template reads it: `clean:` (v3.6.0+)
+
+A declaration or a type can carry `clean:`, a placeholder the value goes through before the template reads it. `__this__` stands for the value as it was set. Put it on a type and every variable of that type gets the same conversion, written once:
+
+```yaml
+types:
+  colour_choice:
+    type: select
+    allowed: [red, green, blue]
+    clean: '[[__this__|to_hex]]'
+variables:
+  - name: bg
+    type: colour_choice
+    default: red
+card:
+  type: tile
+  entity: light.kitchen
+  color: '[[bg]]'
+```
+
+`[[bg]]` fills in as `#ff0000`, and `[[bg|upper]]` as `#FF0000`. A default that reads a cleaned variable, `default: '[[bg]]'`, gets the cleaned value too.
+
+Only the build sees the cleaned value. The card editor, its checks, `show_if`/`hide_if`, the health card and lint all read the value as it was set, so the select above keeps showing `red`. A variable nothing sets and with no default stays unset rather than being cleaned into something. A warning from inside a `clean:` names `__this__`, as written. A `let:` of the same name can't do this job, because it reads itself and loops.
+
 ## Declarations shared by many templates: `decluttering_variables` (v1.13.0+)
 
 A variable used by several templates, a light or a colour, needs the same label, selector

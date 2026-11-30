@@ -94,6 +94,8 @@ outline as a list of links, and the links work once the report is pasted on GitH
 
 A card that builds nothing inside it, with no fills and no copies, has no outline.
 
+In the body of the report every fill gets a heading of the same size *(v3.6.0+)*. A fill inside another one starts with a `›` for each level it sits down, so `#### › › light_row` is two fills deep. Before v3.6.0 each level took a smaller heading, and the third one down came out smaller than the text under it.
+
 ---
 
 ---
@@ -180,7 +182,7 @@ the form opens with the rest filled in, and it says where to paste it.
 
 ## Cards that refused their config (v2.12.0+)
 
-![The report's Cards that refused their config section, listing entities: Entities must be specified](images/v2120-report-refused.png)
+![The report's Cards that refused their config section: a line saying the messages come from the cards themselves, not from Decluttering Card Plus, then entities: Entities must be specified](images/v360-report-refused.png)
 
 The template can build without a fault and still leave a card that does not work: a card in
 what it built may refuse the config it was given, such as a tile with no entity, or a custom
@@ -191,8 +193,12 @@ with the card's type and what it said:
 ```
 ## Cards that refused their config
 
+These messages come from the cards themselves, not from Decluttering Card Plus: each card said this about the config the template built for it.
+
 - custom:advanced-camera-card: invalid configuration: ['view.actions']
 ```
+
+The line under the heading *(v3.6.0+)* is there because the message is the other card's words about the config it was handed. Look up what it means in that card's own documentation, then find which variable put the value there.
 
 They are looked for once the card has built, and again when a card inside builds late, such as a
 custom card that loads after the dashboard. See

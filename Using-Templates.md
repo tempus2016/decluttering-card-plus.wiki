@@ -22,7 +22,7 @@ do from the one page. Each row links to where it is explained.
 | `variables` | The values to fill in, as a mapping or a list | [Variables](Variables#passing-values) |
 | `template_by_domain` *(v2.0.0+)* | A template per entity domain instead of one | [below](#a-template-per-domain-template_by_domain-v200) |
 | `rebuild_on` *(v2.0.0+)* | Builds the card again when one of these entities' state changes, so a template can change with it; `[[entity\|state]]` reads them. Placeholders, and a `rebuild_on` on the template, count too *(v2.10.0+)* | [Variables](Variables#following-an-entitys-state-rebuild_on-v200) |
-| `rebuild_on_watch` *(v2.10.0+)* | Which changes of a `rebuild_on` entity count: `read` for only what the template reads, or a list of parts. A template can carry it and its own `rebuild_on` too | [Variables](Variables#watching-only-what-the-card-reads-rebuild_on_watch-v2100) |
+| `rebuild_on_watch` *(v2.10.0+)* | Which changes of a `rebuild_on` entity count: `read` for only what the template reads, a list of parts, or `none` *(v3.6.0+)* to read the entity without ever rebuilding on it. A template can carry it and its own `rebuild_on` too | [Variables](Variables#watching-only-what-the-card-reads-rebuild_on_watch-v2100) |
 | `card` / `badge` / `row` / `element` *(v1.12.0+)* | Changes laid over what the template builds, for this card only | [below](#changing-one-card-without-a-new-template-v1120) |
 | `on_error` *(v2.0.0+)* | What to show instead of an error card | [below](#when-a-card-cannot-be-built-on_error-v200) |
 | `inherit_variables` *(v1.13.0+)* | On a card inside a template: take every variable of the card around it | [below](#nesting) |
