@@ -3,8 +3,10 @@
 Dashboards kept as YAML files can be checked without opening Home Assistant. The checks are
 the template editor's own: placeholders that cannot work, such as a misspelt step, variables
 read but never declared, cards passing a variable their template never reads, templates used
-nowhere or missing, `extends:` loops, deprecated templates still in use, and *(v3.2.0+)* keys
-in a template's definition that nothing reads, such as a misspelt `variblees:`.
+nowhere or missing, `extends:` loops, deprecated templates still in use, *(v3.2.0+)* keys
+in a template's definition that nothing reads, such as a misspelt `variblees:`, and
+*(v3.7.0+)* an `extends:` naming a template that does not exist, or an `if:` that reads the
+variable it is the value of.
 
 The card is not published to npm, so there is no `npx`. The linter is a file in the card's
 repository, `bin/dcp-lint.js`, and needs nothing but Node.js:

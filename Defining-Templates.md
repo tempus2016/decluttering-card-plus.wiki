@@ -212,7 +212,10 @@ decluttering_templates:
   the child `publish: false` if only the parent should be in the card picker; with
   `publish: <a name>` on the parent, both would show under that same name.
 - A parent can itself extend another. A parent nobody defines leaves the child exactly as
-  written, and two templates extending each other stop rather than loop.
+  written, and two templates extending each other stop rather than loop. *(v3.7.0+)* The
+  [health panel](Health) and the [command-line lint](Command-Line-Lint) list a template
+  whose parent is not there, so a misspelt `extends:` no longer goes unnoticed. A parent
+  borrowed from another dashboard counts as there.
 
 It works the same with template cards: put `extends:` at the top level, beside `template:`.
 The parent can be a template card, in `decluttering_templates:`, or

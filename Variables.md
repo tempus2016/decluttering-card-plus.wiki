@@ -1722,6 +1722,13 @@ text. Without `?` or a stand-in, a failed condition leaves
 the placeholder visible, and the console says it was the condition, since the variable
 itself is set.
 
+A condition cannot read the variable it is the value of. While a variable's own value is
+being worked out, that variable holds only its own unfilled text, which counts as unset, so
+`menu_colour: '[[colour_pick|if:menu_colour]]'` never holds. *(v3.7.0+)* The template
+editor, the card editor and the [command-line lint](Command-Line-Lint) warn about it, on a
+`let:`, a `default:` or a declaration's default. Read another variable instead, such as
+the one the user sets.
+
 ### Turned round, and three more questions: `exists`, `contains:` and `find:` (v2.0.0+)
 
 `if:` can be turned round with a `!`, as in the last two rows of the table above.

@@ -209,9 +209,39 @@ same, with the nearest name and, in edit mode, a button to use it.*
   is invisible to your tablet dashboard unless you
   [borrow it](Sharing-Templates-Between-Dashboards).
 - If the message mentions `decluttering_templates_from`, the borrowed dashboards were read
-  and did not contain it either. Check the console for
-  `could not read the dashboard "…"`, and check the URL path against
+  and did not contain it either. Check the URL path against
   *Settings → Dashboards* — it is the path in the address bar, not the title.
+- If a borrowed dashboard could not be read at all, the editor and the error card say so
+  *(v3.7.0+)*. See [below](#a-borrowed-dashboard-could-not-be-read-v370).
+
+---
+
+## A borrowed dashboard could not be read (v3.7.0+)
+
+When Home Assistant cannot read a dashboard you borrow templates from, every template on it
+is missing. The usual cause is a YAML dashboard with a syntax error in it. The card editor
+shows Home Assistant's message, line numbers included, under the template field, and the
+error card on the dashboard names the dashboard and shows the same message:
+
+![The card editor with an error under the template field: Home Assistant could not read the dashboard "dcp-545-lender", followed by the YAML parser's message with its line numbers, and the error card in the preview saying the same](images/v370-unreadable-dashboard-editor.png)
+
+![The error card on the dashboard: Could not build test_template, then Home Assistant could not read the dashboard that templates are borrowed from, with the parser's message](images/v370-unreadable-dashboard-card.png)
+
+Fix the error in that dashboard's file and reload the page. Before v3.7.0 the only sign was
+a `could not read the dashboard "…"` line in the browser console.
+
+The line Home Assistant reports is where the parser gave up, which can be a few lines below
+the real mistake. A doubled quote at the end of a value is a common one:
+
+```yaml
+var2: '[[var1]]''     # ❌ '' inside quotes is a literal quote, so the string runs on
+var2: '[[var1]]'      # ✅
+```
+
+Inside single quotes, `''` is how YAML writes one `'`, so the value does not end there. It
+carries on over the following lines to the next `'`, and the error is reported wherever
+that leaves the file broken. The [command-line lint](Command-Line-Lint) reports a file
+that will not parse as an error, so it catches this before Home Assistant does.
 
 ---
 
