@@ -44,6 +44,8 @@ own *(v2.4.0+)*: `[[camera_entry|with:camera_entity=camera.[[room]]]]` fills `[[
 first. To pass a value that holds a comma, name a mapping variable instead:
 `[[camera_entry|with:front]]`, where `front` is a mapping of the values.
 
+That mapping variable can itself be a placeholder that makes one *(v3.8.0+)*, such as `both: '[[base|merge:extra]]'`, `'[[pairs|to_map]]'` or another item template's `'[[defaults|with]]'`. It is filled in first, as a `repeat:` source is, so `[[camera_entry|with:both]]` lays over the joined mapping. One that fills to text or a list is still refused as not a mapping.
+
 The block's own placeholders are filled in from those values first, then from the card's
 variables and the dashboard's defaults. A whole-value placeholder keeps its shape, so the
 same step fills in a mapping or a list entry. Inside a longer string the filled block goes in

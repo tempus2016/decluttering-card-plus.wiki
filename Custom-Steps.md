@@ -139,9 +139,11 @@ says so.
 
 ## What a function can see
 
-Only what it is given: `[[value]]`, its arguments, and its own `default:` and `let:`. Nothing
+Only what it is given: `[[value]]` (a mapping or a list as it is, see [A mapping or a list as the value](#a-mapping-or-a-list-as-the-value-v380)), its arguments, and its own `default:` and `let:`. Nothing
 of the card that calls it, not even the dashboard's `decluttering_defaults`. So the same call
 gives the same answer on every card that makes it.
+
+Templates are not variables, so the dashboard's item templates and other functions are still in reach by name: a function can fill `[[row|with:value]]` or call `[[value|other_function]]`.
 
 ```yaml
 decluttering_templates:
@@ -201,6 +203,36 @@ decluttering_templates:
 
 A function that asks Home Assistant something, as `friendly_name` and `if_exists` do, makes
 the card that calls it follow the registry as if it had asked itself.
+
+---
+
+## A mapping or a list as the value (v3.8.0+)
+
+A function is handed its value as it is, so a mapping or a list arrives as one, not as its JSON. Inside the function, read it with `[[value.key]]`, fill an item template from it with `with:value`, or repeat over it with `repeat:value`. With `m: {a: 1, b: 2}`:
+
+```yaml
+decluttering_templates:
+  pair:
+    function: '[[value.a]]-[[value.b]]'
+```
+
+`[[m|pair]]` gives `1-2`. This one turns any mapping into an HTML table for a markdown card:
+
+```yaml
+decluttering_templates:
+  html_table:
+    let:
+      entries: '[[value|to_list]]'
+      rows: '[[table_row|repeat:entries]]'
+      table_row: '<tr><th>[[key]]</th><td>[[value]]</td></tr>'
+    function: '<table>[[rows|join:]]</table>'
+```
+
+![A markdown card titled Desk lamp showing a three-row table: name Desk, room Study, power 40 W, made by [[both|html_table]] from two mappings joined with merge:](images/v380-function-table.png)
+
+Inside each row, `[[key]]` and `[[value]]` are that entry's, not the mapping the function was handed. The row body can also be written in place, `'[["<tr>…</tr>"|repeat:entries]]'`, or kept as an item template of its own (`table_row: {item: '<tr>…</tr>'}`) when other templates want the same row.
+
+The mapping a `merge:` makes goes in the same way, in the chain (`[[base|merge:extra|html_table]]`) or from a variable written as one (`both: '[[base|merge:extra]]'`, then `[[both|html_table]]`). A list goes in whole too, so `[[value|join:+]]` joins it; after `split` or `to_list` earlier in the chain the function still runs on each item. What comes out is still text, a number, or a true or false, and `[[value]]` written into text is still the JSON of the mapping.
 
 ---
 

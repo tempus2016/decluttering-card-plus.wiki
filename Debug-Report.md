@@ -108,6 +108,10 @@ Before v2.9.0 a warning sat inside the build that gave it, folded away, and a re
 twenty builds hid the one line that mattered. The Markdown text has the same list at the top,
 so it reaches whoever you send it to as well.
 
+Placeholders that nothing gives a value to are gathered into one **No value given** group, after the other warnings *(v3.8.0+)*. It says once that they are rendered as written and how to set or escape them. Then it lists them by where they come from, a template or an item template inside one, with one line per placeholder and why it has no value: *label is not set*, or for a dotted name on a mapping that is there, *opts has no night*. The browser console still says each one as a single sentence.
+
+![The Warnings section of a debug report: one No value given group with its note, then template "camera_tile" listing [[label]], [[motion]] and [[zone]] as not set and [[opts.night]] as opts has no night, then item template "cam_row" listing [[icon]] and [[speed]] as not set](images/v380-report-no-value.png)
+
 When a template's [`checks:`](Checks-and-Strict) fail, a **Failed checks** list comes before
 the warnings, with each check's level, message and the build it failed in. A check at level
 `info` is said in the browser console only, and is not listed.
@@ -162,7 +166,8 @@ example:
   your own. The chips under it add a step.
 - The table shows what each step handed to the next and where the value came from, and the
   last row the result and what kind of value it is. A step that refuses what it is given
-  stops the chain and says why.
+  stops the chain and says why. A list or a mapping is shown as YAML *(v3.8.0+)*, and the box
+  grows with it.
 
 It reads Home Assistant as it is now, not as it was when the card built, so a state may have
 moved on since. Anything the report would take out is taken out here too, unless the card has
