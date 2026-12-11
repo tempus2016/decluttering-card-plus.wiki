@@ -335,6 +335,37 @@ them with the rest of your templates. See [Trying It Out](Trying-It-Out).
 
 ---
 
+## Seeing a value part-way: `log` (v3.9.0+)
+
+A function's workings never show up in `debug: console` or the [debug report](Debug-Report):
+you see what went in and what came out, not what happened between. Put a `log` step in the
+chain and the value at that point goes to the browser console, then carries on unchanged:
+
+```yaml
+decluttering_templates:
+  first_name:
+    function: '[[value|to_list|log:entries|first]]'
+```
+
+`[[x|log]]` builds exactly what `[[x]]` builds. Each line starts with the time, to the
+millisecond, and the card's name, so lines from one build can be told from the next. A
+mapping or a list goes to the console as an object you can open up, and a value that is
+not there shows as `(no value)`.
+
+| Written | Writes |
+| --- | --- |
+| `log` | the value, at the console's info level |
+| `log:after merge` | the value, labelled `after merge` |
+| `log:after merge,warn` | the same at the warn level: `debug`, `info`, `warn` or `error` |
+| `log:"a, b",debug` | a label with a comma in it, quoted |
+
+A single argument is always the label, so `log:error` is a line labelled `error` at the info
+level. `log` only writes while the card has `debug:` set, so it can stay in a template you
+are working on without filling the console on every dashboard that uses it. A function logs
+for the card that called it. The editor's checks, the lint and the health card never write.
+
+---
+
 ## Limits
 
 - A function sees only its value, its arguments and its own `default:` and `let:`. Pass

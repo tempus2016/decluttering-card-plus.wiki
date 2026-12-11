@@ -450,6 +450,31 @@ repeat over a list that copy does not have gives no copies, and the
 [debug report](Troubleshooting) says so. At the card's own level a missing name is still
 shown as written and warned about.
 
+### Something to show when nothing repeats: `|empty:` (v3.9.0+)
+
+A repeat that ends up with no copies puts nothing in the list. Write `|empty:` and the name of an item template after the `repeat:` to show that template once instead:
+
+```yaml
+decluttering_templates:
+  battery_row:
+    item:
+      entity: '[[entity]]'
+      name: '[[name]] ([[level]])'
+  no_batteries:
+    item:
+      type: section
+      label: All batteries fine
+  battery_list:
+    card:
+      type: entities
+      entities:
+        - '[[battery_row|repeat:batteries|if:level=low|empty:no_batteries]]'
+```
+
+When at least one battery is low you get one row per low battery. When none are, you get the "All batteries fine" row. The fallback goes in when the list is empty, when `if:`/`unless:` after the repeat leave nothing, when a list is missing inside a copy of an outer repeat, and when every copy leaves itself out. It is filled once from the card's own values, with its own defaults, but with no `item`, `index`, `count`, `first` or `last`, because there is no entry. With `|flat`, a fallback whose `item:` is a list is laid out entry by entry, as the copies would be. `empty:` can go anywhere among the steps after the `repeat:`.
+
+It is not used when an `if:` written *before* the `repeat:` is closed (the whole placeholder stays closed), or when the repeat is refused, for example because its source is not a list. Those are still shown as errors. `empty:` after a `with:`, written twice, or naming a template that does not exist is refused. The [debug report](Debug-Report) says when the fallback went in.
+
 ---
 
 ## Item templates: a block with defaults of its own
@@ -666,6 +691,26 @@ whose `name` is `garage`, and give its `icon`. The answer is text. Some details:
   gives `mdi:garage`.
 - `pick:` goes first in the chain. Steps after it shape the answer.
 
+### Every entry that matches: `where:` (v3.9.0+)
+
+`pick:` gives the first entry that matches. `where:` keeps all of them, as a list:
+
+| Written | Keeps |
+| --- | --- |
+| `where:level=low` | entries whose `level` is `low` |
+| `where:level!=low` | every other entry, including ones with no `level` |
+| `where:enabled` | entries whose `enabled` is a yes, read the way `bool` reads it |
+| `where:!enabled` | entries whose `enabled` is a no, or missing |
+
+Fields are read the way `pick:` reads them. In a mapping of mappings `key` is each entry's own key, and in a list of plain values (entity ids, say) `item` is the value itself: `where:item!=light.hall`. The value can be quoted or be a placeholder: `where:level=[[wanted]]`. Because the result is a list, the list steps work after it:
+
+```yaml
+type: markdown
+content: There are [[batteries|where:level=low|count]] batteries to replace
+```
+
+That gives `0` when none match. As the whole value of a variable it is a real list, so `low: '[[batteries|where:level=low]]'` can be repeated over with `[[battery_row|repeat:low]]`. Text has no entries, so `where:` on text gives an empty list and a warning.
+
 ---
 
 ## A mapping as a list, and back: `to_list` and `to_map` (v2.10.0+)
@@ -753,9 +798,7 @@ merged with a mapping is refused and left as written. Steps can be chained:
   the end is allowed.
 - `repeat:` over a Jinja `template:` source is not wired yet. It gives an empty list and says
   nothing, so the placeholder's place in the list is simply empty.
-- A block that fills itself in, directly or through other blocks, or nests 6 levels
-  deep, is refused. So is a card that would need more than 2000 fills in one build: a
-  `repeat:` over every entity in a large house, nested inside another, can reach that.
+- A block that fills itself in, directly or through other blocks, is refused, and the browser console shows the loop (`a → b → a`). So is one nested more than 8 `with:`/`repeat:` levels deep: the console says how deep it sits and shows the chain of blocks that led there. So is a card that would need more than 2000 fills in one build: a `repeat:` over every entity in a large house, nested inside another, can reach that.
 - A `repeat:` or `with:` inside a longer string goes in as JSON text. Stand it alone as the
   whole value, or as a list entry, to get the structure.
 - `|state` inside a copy still needs the entity in the card's `rebuild_on`.

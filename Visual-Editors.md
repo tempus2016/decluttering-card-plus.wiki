@@ -994,6 +994,20 @@ in a multi-line box is still a new line. The value is never lost. Saving straigh
 saves it, and any other change you make sends it along with that change. Other fields still
 update the preview as you type, and the default for every field is `preview_on: typing`.
 
+**Waiting for a pause instead (v3.9.0+).** Leaving the field doesn't help for fields you click rather than type into: each checkbox in a multi-select, a dropdown's list or a slider moves the focus on every pick. Give those a number of milliseconds instead, from 1 to 10000:
+
+```yaml
+variables:
+  - name: rooms
+    preview_on: 800
+    selector:
+      select:
+        multiple: true
+        options: [kitchen, hall, garage]
+```
+
+The preview then hears about the field once it has gone 800 ms without another change, so ticking three rooms in quick succession rebuilds the card once. Moving between the checkboxes doesn't send it early. Enter in a one-line field, a change to another field, and Save still send it straight away, so nothing is lost. If one edit changes a `leave` field and a delayed field together, it waits for the field to be left. A number outside 1 to 10000 is ignored and the field updates as you type.
+
 #### Waiting for a required variable (v2.9.0+)
 
 ![The card editor for a card that leaves entity unset: the YAML shows entity as [[entity]], the editor says the template needs entity, and the preview says Fill in [[entity]] to see the card, with Render now](images/v290-preview-required.png)

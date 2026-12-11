@@ -142,6 +142,7 @@ chain, or straight after `split` or `to_list` *(v2.10.0+)*.
 | `last` | The last item, as text | `'[[rooms\|last]]'` with `rooms: [Kitchen, Hall]` | `Hall` |
 | `count` | How many items, or how many keys in a mapping. Unset, `null` or empty counts as `0`. A real number | `'[[rooms\|count]]'` with `rooms: [Kitchen, Hall]` | `2` |
 | `pick:field=value,out` *(v2.10.0+)* | Finds the first entry of a list of mappings whose `field` is `value`, and gives its `out` field as text. In a mapping of mappings, `key` is each entry's own key. No match, or no such field, counts as missing. Without `,out`, the whole entry as JSON. Quote a value holding a comma: `pick:name="a,b",icon` | `'[[icon_map\|pick:name=garage,icon]]'` with `icon_map: [{name: door, icon: mdi:door}, {name: garage, icon: mdi:garage}]` | `mdi:garage` |
+| `where:field=value` / `where:field!=value` / `where:field` / `where:!field` *(v3.9.0+)* | Every entry of a list of mappings (or a mapping of mappings) whose `field` is `value`, is not `value`, is a yes, or is a no or missing, as a real list. `key` and `item` read as in `pick:`. Use `\|count` after it to say how many | `'[[batteries\|where:level=low\|count]]'` with `batteries: [{name: Hall, level: low}, {name: Shed, level: ok}]` | `1` |
 | `to_list` / `to_list:key=k,value=v` *(v2.10.0+)* | A mapping as a list of entries, one per key, in order, the key under `k` and the value under `v` (`key` and `value` when left out). A value that is a mapping has its fields laid into the entry when `value=` is left out. A list is left as it is | `'[[detections\|to_list:key=name,value=entity]]'` with `detections: {front_door: binary_sensor.front_door}` | `[{name: front_door, entity: binary_sensor.front_door}]` |
 | `to_map:key=k,value=v` *(v2.10.0+)* | A list of mappings as one mapping, keyed by each entry's `k` field, holding its `v` field, or the rest of the entry when `value=` is left out. Entries without `k` are passed over; a later one with the same key wins | `'[[icon_map\|to_map:key=name,value=icon]]'` with `icon_map` as above | `{door: mdi:door, garage: mdi:garage}` |
 | `merge:other` *(v2.11.0+)* | Two lists one after the other, or two mappings key by key with `other`'s value winning. Only the top level is merged. An unset `other` leaves the value as it was; an unset value gives `other`; a list with a mapping is refused | `'[[base\|merge:extra]]'` with `base: {l1: f, l2: y}`, `extra: {l1: z, l3: a}` | `{l1: z, l2: y, l3: a}` |
@@ -150,9 +151,9 @@ After `split`, steps run on every item: `[[rooms|split|slug|join:,]]` with
 `rooms: 'Back Garden, Front Door'` gives `back_garden,front_door`. `first` and `last` give
 text even for a list of numbers: `[[l|first]]` on `[1, 2]` is `"1"`.
 
-`pick:`, `to_list` and `to_map` go first in a chain; `pick:` and the list steps may follow
+`pick:`, `where:` *(v3.9.0+)*, `to_list` and `to_map` go first in a chain; `pick:` and the list steps may follow
 `to_list`: `[[detections|to_list:key=type,value=entity|pick:type=hallway_motion,entity]]`
-gives `binary_sensor.hallway_motion`. `to_list` and `to_map` as the whole value give a real
+gives `binary_sensor.hallway_motion`. `to_list`, `where:` and `to_map` as the whole value give a real
 list or mapping, and a variable holding one is read by the list steps, `pick:` and `repeat:`.
 A dotted name does not reach into a `to_map` result: use `pick:`. `merge:` *(v2.11.0+)* goes
 first too, and can follow another `merge:`: `[[a|merge:b|merge:c]]`. A variable whose value is a
@@ -473,7 +474,7 @@ More: [Asking Home Assistant for a value](Variables#asking-home-assistant-for-a-
 
 These two build whole blocks rather than text, and each has to be the only step in its
 placeholder, apart from `|flat` after a `repeat:` *(v2.4.0+)*, and *(v2.10.0+)* `if:` and
-`unless:` after either and `|entries` or `|registry` after a `repeat:`. The block is an item
+`unless:` after either and `|entries` or `|registry` after a `repeat:`, and *(v3.9.0+)* `|empty:name` after a `repeat:`. The block is an item
 template's `item:`, or a variable that holds a mapping.
 
 | Step | What it does | Example | Result |
@@ -489,6 +490,7 @@ template's `item:`, or a variable that holds a mapping.
 | `repeat:var\|if:x` *(v2.10.0+)* | Only the entries where the condition holds become copies. It reads the entry's values, then the item template's defaults, then the card's. `unless:` and comparisons work too, `\|flat` may go either side, and `index` and `count` count only what is kept | `- '[[row\|repeat:detections\|if:enabled]]'` | a copy per entry with `enabled: true` |
 | `repeat:var\|entries` *(v2.10.0+)* | Reads a mapping entry by entry even when it has a registry source's keys, such as `floor` | `- '[[row\|repeat:lamps\|entries]]'` with `lamps: {floor: light.hallway, reading: light.reading_lamp}` | two copies, `key` `floor` and `reading` |
 | `repeat:var\|registry` *(v2.10.0+)* | Reads a mapping as a registry source whatever its keys; refused on one with none of a source's keys | `- '[[row\|repeat:src\|registry]]'` | one copy per thing it finds |
+| `repeat:var\|empty:name` *(v3.9.0+)* | When the repeat makes no copies at all (empty list, everything filtered out, every copy left out), the item template `name` once instead, filled from the card's values. Not used when an `if:` before the `repeat:` is closed or the repeat is refused | `- '[[row\|repeat:batteries\|if:level=low\|empty:no_batteries]]'` | the low rows, or one "All batteries fine" row |
 | `with:…\|if:x` *(v2.10.0+)* | The fill only while the condition holds, read from the `with:` values first. Otherwise there is no fill: add `?` to drop the entry | `- '[[row\|with:garage_cam\|if:enabled?]]'` with `garage_cam: {enabled: false, …}` | the list item is gone |
 
 A variable holding a fill, `p: '[[probe|with:n=front_door]]'`, also offers the item

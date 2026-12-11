@@ -259,7 +259,7 @@ One entry of a template's `variables:` (or of `decluttering_variables`). In the 
 | `group` *(v1.8.0+)* | text | Folds the control into a section of the card editor | `group: Appearance` |
 | `show_if` *(v2.6.0+)* | a condition, or a list | Shows the field only while one of them holds: `name`, `!name`, `name=text`, `name!=text`. Editor only. See [Describing Variables](Describing-Variables#showing-a-field-only-when-it-matters-show_if-and-hide_if-v260) | `show_if: source=Frigate` |
 | `hide_if` *(v2.6.0+)* | a condition, or a list | Hides the field while any of them holds. Editor only | `hide_if: '!use_zones'` |
-| `preview_on` *(v3.4.0+)* | `typing` or `leave` | When the edit dialog's preview hears about a change to this field: on every keystroke (`typing`, the default), or once the field is left (`leave`). For a value a slow card rebuilds on. See [Visual Editors](Visual-Editors#waiting-until-the-field-is-left-preview_on-leave-v340) | `preview_on: leave` |
+| `preview_on` *(v3.4.0+)* | `typing`, `leave`, or milliseconds *(v3.9.0+)* | When the edit dialog's preview hears about a change to this field: on every keystroke (`typing`, the default), once the field is left (`leave`), or once the field has gone that many milliseconds (1 to 10000) without another change, for multi-selects, dropdowns and sliders. For a value a slow card rebuilds on. See [Visual Editors](Visual-Editors#waiting-until-the-field-is-left-preview_on-leave-v340) | `preview_on: leave`, `preview_on: 800` |
 
 An entry with `note:` *(v3.4.0+)* instead of a variable is a line of Markdown shown between the
 fields in the card editor, with placeholders filled in. It takes `show_if`, `hide_if` and
@@ -607,6 +607,8 @@ stops the card.
 | `the for_each_from template "…" could not be rendered` / `… which is not a list` | A Jinja `template:` source failed |
 | `\|… works on numbers` / `needs a number after the colon` | A sum on something that is not a number |
 | `… uses […], but there is no item template called … here` *(v2.6.0+)* | A `with:` or `repeat:` names an item template that does not exist. See [Troubleshooting](Troubleshooting#something-appears-on-the-card) |
-| `… is built from other values more than 8 deep, so it was used part-built` | An `if:` reads a variable built from a chain of other variables more than 8 links long |
+| `… was read more than 8 values deep, so it was used part-built` | A condition or step read a value through more than 8 other values. The warning lists the path, e.g. `v4 (v12 → v11 → … → v4)`. Read it nearer the card, or shorten the path |
+| `… sits 8 with:/repeat: levels deep (…), the most there can be` | A `with:` or `repeat:` nested more than 8 levels deep was left as written. The chain of item templates that led there is shown. Flatten the nesting or move part of it into a card of its own |
+| `… fills itself in without end (…)` | An item template that fills itself in, directly or through others, was left as written. The loop is shown, e.g. `self → self` or `a → b → a` |
 | `a check on template "…" failed: …` *(v2.9.0+)* | A `warn` or `error` check failed; `info` checks log as information |
 | `\|… works on a date / a colour / numbers, but was given "…"` *(v2.9.0+)* | A time, colour, `plural:` or `format_number` step was given something it cannot read, so the value is left as it was |

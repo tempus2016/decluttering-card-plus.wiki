@@ -1658,6 +1658,39 @@ See [Checking Dashboards from the Command Line](Command-Line-Lint).
 
 ---
 
+### 35. One block or another: if, else if, else (v2.6.0+)
+
+Sometimes a card needs a whole different block depending on a couple of switches, not just one value. There is no if/then/else block in a template, and it doesn't need one: a closed `if:` leaves the value unset, so an `or:` after it hands over the other block, mappings and all. The "else" can be another chain, which gives you "else if".
+
+```yaml
+decluttering_templates:
+  camera_pick:
+    default:
+      - live_block:
+          camera: '[[my_camera]]'
+          live_provider:
+            param1: foo
+            param2: bar
+      - other_block:
+          camera: '[[my_other_camera]]'
+      - default_block:
+          camera: '[[default_camera]]'
+      - else_block: '[[other_block|if:xy|or:default_block]]'
+      - always: true
+      - either: '[[always|if:my_var|if:my_other_var|or:var3]]'
+    card: '[[live_block|if:either|or:else_block]]'
+```
+
+Read the last line as: if `either`, the live block; else `else_block`. And `else_block` reads: if `xy`, the other block; else the default one.
+
+Chained `if:` steps all have to hold, so `if:my_var|if:my_other_var` is "and". For "or", a helper does it: `either` is `always` when my_var and my_other_var are both on, and var3 otherwise, so it is true when either side is.
+
+Gate a constant like `always`, not one of the switches. `[[my_var|if:my_other_var|or:var3]]` looks shorter, but with `my_var: false` and `my_other_var` on, the `if:` holds and `either` comes out as `false` without ever reaching var3.
+
+See [Keeping a value only while another variable says so](Variables#keeping-a-value-only-while-another-variable-says-so-if-v1120).
+
+---
+
 ## Shared templates
 
 Finished templates other people have posted, in the

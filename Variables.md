@@ -204,6 +204,8 @@ default:
   - name: Sensor
 ```
 
+*(v3.9.0+)* When the variable a default reads is never set, the default counts as unset as well, so a `?`, `or:` or `default:` on it still does its job: `[[title|or:name]]` with `title: '[[room_name]]'` and no `room_name` gives the name.
+
 ### Looking a value up by another variable (v1.15.1+)
 
 A placeholder can sit inside another placeholder's name. `[[colours.[[level]]]]` reads
@@ -1429,6 +1431,8 @@ name: '[[name|or:entity|friendly_name|default:Unnamed|title]]'
 A **gap** is unset, `null`, or an empty string. A `0` and a `false` are values and keep
 their place — `[[count|default:none]]` with `count: 0` gives `0`, not `none`.
 
+*(v3.9.0+)* A variable whose value is only a placeholder that could not be filled counts as a gap too. A default such as `cam_name: '[[cam_entity|object_id]]'` with no `cam_entity` set gives `[[cam_name|or:backup_name]]` the backup and `[[cam_name|default:none]]` the word none, rather than putting `[[cam_entity|object_id]]` in the card. Text around the placeholder (`'Cam [[cam_entity]]'`) is still a value, an escaped `[[!name]]` is text you meant, and a state the card does not follow in `rebuild_on` keeps its brackets so you know to list it. `if:` has read it this way since v2.10.0.
+
 A stand-in also rescues a resolver that found nothing, which is the tidiest way to handle
 an entity that is not in an area:
 
@@ -1622,6 +1626,8 @@ decluttering_templates:
 
 Pass a `name` and the tile uses it. Leave it out and the tile has no `name` key at all, so
 Home Assistant falls back to the entity's own name — usually what you wanted.
+
+*(v3.9.0+)* The `?` sees through a variable that only passes another placeholder on: with `cam_name: '[[cam_entity|object_id]]'` and no `cam_entity`, `[[cam_name?]]` takes the option out. Before v3.9.0 it put `[[cam_entity|object_id]]` in the card instead. A bare `[[cam_name]]` still shows the brackets and is reported, as before.
 
 Empty means unset, `null`, or the empty string. A `0` and a `false` are values and stay.
 Inside a longer piece of text it simply leaves quietly, and an item of a list that is

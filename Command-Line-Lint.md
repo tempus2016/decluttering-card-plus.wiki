@@ -41,6 +41,7 @@ at the end narrows it down to the key.
 | --- | --- |
 | `--format=text` | The lines above, the default |
 | `--format=github` | GitHub Actions annotations (`::error file=…,line=…::`), so findings show on the files of a pull request |
+| `--format=vscode` *(v3.9.0+)* | One line per finding, `file:line:column: level: message`, for a VS Code problem matcher. Column is always 1; a finding with no known line uses line 1 |
 | `--format=json` | One JSON list of findings, each with `file`, `level`, `line`, `path`, `message` and `template`, and no summary line |
 
 ## Exit codes
@@ -74,6 +75,36 @@ jobs:
 
 The second checkout fetches the card's repository beside yours. Pin `ref:` to a release so a
 new version of the checks cannot fail a run you did not change.
+
+## In VS Code (v3.9.0+)
+
+With `--format=vscode` each finding is one line that VS Code's problem matchers can read, so a task underlines the problems in your dashboard files and lists them in the Problems panel. Add a task to `.vscode/tasks.json` in the folder that holds your dashboards, pointing at your clone of the card's repository:
+
+```json
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Check dashboards",
+      "type": "shell",
+      "command": "node <path-to-clone>/bin/dcp-lint.js lint --format=vscode ${workspaceFolder}",
+      "problemMatcher": {
+        "owner": "decluttering-card-plus",
+        "fileLocation": ["autoDetect", "${workspaceFolder}"],
+        "pattern": {
+          "regexp": "^(.*):(\\d+):(\\d+):\\s+(error|warning|info):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    }
+  ]
+}
+```
+
+The pattern reads the line but leaves the column out on purpose: the linter does not know columns and always prints 1, and with no column VS Code underlines the whole line rather than one character at its start. Run it with Terminal → Run Task… → Check dashboards. VS Code's built-in `$gcc` matcher also reads the error and warning lines, but it skips the info ones, so use the pattern above to see everything.
 
 ## What it cannot know
 
