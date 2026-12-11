@@ -8,13 +8,38 @@ in a template's definition that nothing reads, such as a misspelt `variblees:`, 
 *(v3.7.0+)* an `extends:` naming a template that does not exist, or an `if:` that reads the
 variable it is the value of.
 
-The card is not published to npm, so there is no `npx`. The linter is a file in the card's
-repository, `bin/dcp-lint.js`, and needs nothing but Node.js:
+## Get the linter (v3.9.1+)
+
+The card is not published to npm, so there is no `npx`. The linter is two files, `dcp-lint.js` and `cli-lint.cjs`, and every GitHub release carries both. Download them into one folder and run `dcp-lint.js`:
 
 ```
-git clone https://github.com/tempus2016/decluttering-card-plus.git
-node decluttering-card-plus/bin/dcp-lint.js lint dashboards/rooms.yaml dashboards/cameras/
+curl -fsSLO https://github.com/tempus2016/decluttering-card-plus/releases/latest/download/dcp-lint.js
+curl -fsSLO https://github.com/tempus2016/decluttering-card-plus/releases/latest/download/cli-lint.cjs
+node dcp-lint.js lint dashboards/rooms.yaml dashboards/cameras/
 ```
+
+The `releases/latest/download/` links always fetch the newest release. To stay on one version, use `releases/download/vX.Y.Z/` instead, for example `https://github.com/tempus2016/decluttering-card-plus/releases/download/v3.9.1/dcp-lint.js`. Run the same two lines again to update.
+
+The linter needs Node.js wherever it runs. The Home Assistant container has no Node, so run it on a PC, in CI or in VS Code (see below).
+
+A clone of the repository works too (`node decluttering-card-plus/bin/dcp-lint.js lint …`), but it gives whatever is on `main`, including work that is not released yet.
+
+### Keeping a copy in your config folder
+
+If you lint your dashboard files from another machine that reads your Home Assistant config folder, Home Assistant can keep the copy current. This `shell_command` downloads both files into `/config/scripts/dcp-lint/`. Call it from an automation or a script after you update the card:
+
+```yaml
+# configuration.yaml
+shell_command:
+  update_dcp_lint: >-
+    mkdir -p /config/scripts/dcp-lint &&
+    curl -fsSL -o /config/scripts/dcp-lint/dcp-lint.js https://github.com/tempus2016/decluttering-card-plus/releases/latest/download/dcp-lint.js &&
+    curl -fsSL -o /config/scripts/dcp-lint/cli-lint.cjs https://github.com/tempus2016/decluttering-card-plus/releases/latest/download/cli-lint.cjs
+```
+
+This only fetches the files. Running them still needs Node.js on the machine that runs the linter.
+
+## Reading the output
 
 A directory is read for every `.yaml` and `.yml` file in it and in the folders under it. The
 word `lint` is optional. Each finding prints with its level, its line, what is wrong, and where
@@ -22,27 +47,27 @@ in the dashboard:
 
 ```
 dashboards/rooms.yaml
-  warning    2  [[room|titel]]: "titel" is not a transform, a lookup or a fallback this card knows, so the placeholder will show as written.  [room_tile.card.name]
   warning    2  Cards using "room_tile" on Rooms that pass "colour", which the template never reads: 1.  [template: room_tile]
-  info       2  Read here but neither declared nor given a default, so every card has to set them: light (card.entity), room (card.name).  [room_tile]
-  info      10  "old_tile" is deprecated (Use room_tile instead) and still used by: Rooms (1).  [old_tile]
-  info      10  Read here but neither declared nor given a default, so every card has to set them: light.  [old_tile.card.entity]
-  error     25  The template "room_tlie" doesn't exist in decluttering_templates or in a custom:decluttering-template card. Did you mean "room_tile"?  [template: room_tlie]
+  info       5  Read here but neither declared nor given a default, so every card has to set them: light.  [room_tile.card.entity]
+  warning    6  [[room|titel]]: "titel" is not a transform, a lookup or a fallback this card knows, so the placeholder will show as written.  [room_tile.card.name]
+  info       6  Read here but neither declared nor given a default, so every card has to set them: room.  [room_tile.card.name]
+  info       7  "old_tile" is deprecated (Use room_tile instead) and still used by: Rooms (1).  [old_tile]
+  info      11  Read here but neither declared nor given a default, so every card has to set them: light.  [old_tile.card.entity]
+  error     27  The template "room_tlie" doesn't exist in decluttering_templates or in a custom:decluttering-template card. Did you mean "room_tile"?  [template: room_tlie]
 
-1 error, 2 warnings, 3 info in 1 file · 0.0 s
+1 error, 2 warnings, 4 info in 1 file · 0.0 s
 ```
 
-The line is that of the template, or of the card, the finding is about; the part in brackets
-at the end narrows it down to the key.
+The line is that of the key the finding is about: *(v3.9.1+)* for a problem inside a template, the line of that key in the template's definition, such as the `name:` holding a misspelt step; for a whole template, the template's own line, even when cards using it come earlier in the file; for a card naming a missing template, the card's `template:` line. A variable read but not declared gets one finding per variable, each at the place it is read. The part in brackets at the end is the path to that key.
 
 ## Output for a pull request, or a program
 
 | Flag | Prints |
 | --- | --- |
 | `--format=text` | The lines above, the default |
-| `--format=github` | GitHub Actions annotations (`::error file=…,line=…::`), so findings show on the files of a pull request |
-| `--format=vscode` *(v3.9.0+)* | One line per finding, `file:line:column: level: message`, for a VS Code problem matcher. Column is always 1; a finding with no known line uses line 1 |
-| `--format=json` | One JSON list of findings, each with `file`, `level`, `line`, `path`, `message` and `template`, and no summary line |
+| `--format=github` | GitHub Actions annotations (`::error file=…,line=…,col=…::`), so findings show on the files of a pull request |
+| `--format=vscode` *(v3.9.0+)* | One line per finding, `file:line:column: level: message`, for a VS Code problem matcher. *(v3.9.1+)* The column is where the key starts; a finding with no known line uses line 1, column 1 |
+| `--format=json` | One JSON list of findings, each with `file`, `level`, `line`, *(v3.9.1+)* `column`, `path`, `message` and `template`, and no summary line |
 
 ## Exit codes
 
@@ -95,6 +120,7 @@ With `--format=vscode` each finding is one line that VS Code's problem matchers 
           "regexp": "^(.*):(\\d+):(\\d+):\\s+(error|warning|info):\\s+(.*)$",
           "file": 1,
           "line": 2,
+          "column": 3,
           "severity": 4,
           "message": 5
         }
@@ -104,7 +130,7 @@ With `--format=vscode` each finding is one line that VS Code's problem matchers 
 }
 ```
 
-The pattern reads the line but leaves the column out on purpose: the linter does not know columns and always prints 1, and with no column VS Code underlines the whole line rather than one character at its start. Run it with Terminal → Run Task… → Check dashboards. VS Code's built-in `$gcc` matcher also reads the error and warning lines, but it skips the info ones, so use the pattern above to see everything.
+*(v3.9.1+)* The pattern reads the line and the column, so VS Code marks the key the finding is about. On v3.9.0 the column is always 1: leave `"column": 3` out there, and VS Code underlines the whole line. Run it with Terminal → Run Task… → Check dashboards. VS Code's built-in `$gcc` matcher also reads the error and warning lines, but it skips the info ones, so use the pattern above to see everything.
 
 ## What it cannot know
 
