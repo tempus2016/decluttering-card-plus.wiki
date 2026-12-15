@@ -928,6 +928,7 @@ make and impossible to see:
 | Template editor | *These variables have a default in both places…* | The same name defaulted in `variables:` and in `default:` |
 | Template editor | *These variables are marked required but have a default…* *(v1.1.0+)* | `required: true` and a `default` on the same variable, which contradict each other |
 | Template editor | *This variable is marked required but may be left empty…* *(v3.5.0+)* | `required: true` and `allow_empty: true` on the same variable: one needs a value, the other lets the card give none |
+| Template editor, linter | *"-name" under variables: looks like a list entry missing the space after the dash…* *(v3.10.0+)* | A `variables:` key written `-name: x` with no space after the dash. YAML reads it as a variable called `-name`, so `name` is never declared. Write `- name: x` |
 | Card editor, health panel, linter | *Template … has variblees:, which no template reads, so it is ignored.* *(v3.2.0+)* | A misspelt or unknown key in a template's definition. See [Keys nothing reads](Visual-Editors#template-keys-nothing-reads-v320) |
 
 **None of them stop you saving.** A template can be edited after the cards that use it, so

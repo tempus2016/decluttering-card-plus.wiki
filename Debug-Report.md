@@ -108,6 +108,10 @@ Before v2.9.0 a warning sat inside the build that gave it, folded away, and a re
 twenty builds hid the one line that mattered. The Markdown text has the same list at the top,
 so it reaches whoever you send it to as well.
 
+A placeholder step that refuses a value and leaves it as it was is listed here too *(v3.10.0+)*. Examples: a colour step such as `to_hex` given something that is not a colour, a number step given a bad argument, or a date step. That holds when the step sits inside an item template, a `with:` body, or a `let:` or `default:` value. Before, those warnings went to the browser console only.
+
+![The Warnings section of a debug report with a to_hex warning from a let: value](images/v3100-report-step-warning.png)
+
 Placeholders that nothing gives a value to are gathered into one **No value given** group, after the other warnings *(v3.8.0+)*. It says once that they are rendered as written and how to set or escape them. Then it lists them by where they come from, a template or an item template inside one, with one line per placeholder and why it has no value: *label is not set*, or for a dotted name on a mapping that is there, *opts has no night*. The browser console still says each one as a single sentence.
 
 ![The Warnings section of a debug report: one No value given group with its note, then template "camera_tile" listing [[label]], [[motion]] and [[zone]] as not set and [[opts.night]] as opts has no night, then item template "cam_row" listing [[icon]] and [[speed]] as not set](images/v380-report-no-value.png)

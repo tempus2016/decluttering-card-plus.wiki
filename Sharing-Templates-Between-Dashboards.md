@@ -301,6 +301,48 @@ section's other settings afterwards keeps them.
 
 ---
 
+## Values for one template: `decluttering_template_defaults` (v3.10.0+)
+
+`decluttering_defaults:` gives the same values to every template. To change one template's settings from the dashboard without touching the template, use `decluttering_template_defaults:`. It maps a template name to values for that template only:
+
+```yaml
+decluttering_template_defaults:
+  my_camera_card:
+    color: blue
+    show_name: false
+  other_template:
+    - color: green
+```
+
+Only cards whose `template:` is exactly that name get these values. Other templates never see them, even if they use the same variable names. That makes it the place for a shared template's settings: two templates from two authors can both read `color` and be set apart.
+
+Precedence for that template, highest first: the template's `let:`, `decluttering_let`, the card's own variables, view and section `decluttering_defaults`, **`decluttering_template_defaults`**, declaration defaults, the template's own `default:`, flat dashboard and library `decluttering_defaults`. So the dashboard can override a shared template's defaults, and a card or view still beats it.
+
+You can write it on the card's own dashboard or on the library dashboard. When both set the same variable for the same template, the card's own dashboard wins. Views and sections don't read it. Values work like `decluttering_defaults`: mapping values are readable dotted, so a map keyed by a card's variable gives per-item settings:
+
+```yaml
+decluttering_template_defaults:
+  my_camera_card:
+    cameras:
+      front_door:
+        light: switch.front_door_light
+```
+
+```yaml
+# in the template; the card sets camera: front_door
+light: '[[cameras.[[camera]].light?]]'
+```
+
+Templates reached through `extends:` don't inherit their parent's block. Matching is on the card's template name only.
+
+The health panel and the [command-line linter](Command-Line-Lint) warn about a name in the block that no template has, and about a value the template never reads, with the close name when there is one:
+
+![Dashboard health saying decluttering_template_defaults gives a template a value for colour, which it never reads](images/v3100-health-template-defaults.png)
+
+The debug report shows these values as "dashboard value for this template", and the card editor says under the field whether the dashboard or the library gives the default.
+
+---
+
 ## Caching and refreshes
 
 Reading another dashboard is a round trip to Home Assistant, so the result is **cached for
