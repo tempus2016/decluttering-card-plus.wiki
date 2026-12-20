@@ -62,6 +62,8 @@ The line is that of the key the finding is about: *(v3.9.1+)* for a problem insi
 
 *(v3.10.0+)* A slip in the dashboard's `decluttering_defaults` is reported once, at its own line, not once for each template. A template's `defaults:` and an item template's `item:` body are read for mistakes in how they are written. A file that will not parse is reported at the line the parser stopped on. A name under `decluttering_template_defaults` that its template never reads gets a warning with the close name, if there is one.
 
+*(v3.11.0+)* Findings switched off with `lint_ignore:` or `decluttering_lint_ignore:` (see [Health](Health#ignoring-findings-v3110)) are not printed and are not in `--format=json`, but the summary line counts them: `0 errors, 0 warnings, 0 info in 1 file, 3 ignored`. An error is never switched off, so the exit code does not change.
+
 ## Output for a pull request, or a program
 
 | Flag | Prints |

@@ -362,7 +362,7 @@ not there shows as `(no value)`.
 A single argument is always the label, so `log:error` is a line labelled `error` at the info
 level. `log` only writes while the card has `debug:` set, so it can stay in a template you
 are working on without filling the console on every dashboard that uses it. A function logs
-for the card that called it, and so does a `log` inside a value the template works out on the way: a `let:` or `default:` entry, or a declared variable's `default:` *(v3.10.0+)*. Such a value writes its line once per build, however many placeholders read it. The editor's checks, the lint and the health card never write.
+for the card that called it, and so does a `log` inside a value the template works out on the way: a `let:` or `default:` entry, or a declared variable's `default:` *(v3.10.0+)*. Such a value writes its line once per build, however many placeholders read it. A `log` inside an item template that such a value fills through `with:` or `repeat:` writes too, once for each copy, and so does one in an item template's `for_each` or in a copy's `if:` condition. The editor's checks, the lint and the health card never write.
 
 ---
 

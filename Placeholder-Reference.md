@@ -474,7 +474,7 @@ More: [Asking Home Assistant for a value](Variables#asking-home-assistant-for-a-
 
 These two build whole blocks rather than text, and each has to be the only step in its
 placeholder, apart from `|flat` after a `repeat:` *(v2.4.0+)*, and *(v2.10.0+)* `if:` and
-`unless:` after either and `|entries` or `|registry` after a `repeat:`, and *(v3.9.0+)* `|empty:name` after a `repeat:`. The block is an item
+`unless:` after either and `|entries` or `|registry` after a `repeat:`, *(v3.9.0+)* `|empty:name` after a `repeat:`, and *(v3.11.0+)* `|as:name` after a `repeat:`. The block is an item
 template's `item:`, or a variable that holds a mapping.
 
 | Step | What it does | Example | Result |
@@ -491,6 +491,7 @@ template's `item:`, or a variable that holds a mapping.
 | `repeat:var\|entries` *(v2.10.0+)* | Reads a mapping entry by entry even when it has a registry source's keys, such as `floor` | `- '[[row\|repeat:lamps\|entries]]'` with `lamps: {floor: light.hallway, reading: light.reading_lamp}` | two copies, `key` `floor` and `reading` |
 | `repeat:var\|registry` *(v2.10.0+)* | Reads a mapping as a registry source whatever its keys; refused on one with none of a source's keys | `- '[[row\|repeat:src\|registry]]'` | one copy per thing it finds |
 | `repeat:var\|empty:name` *(v3.9.0+)* | When the repeat makes no copies at all (empty list, everything filtered out, every copy left out), the item template `name` once instead, filled from the card's values. Not used when an `if:` before the `repeat:` is closed or the repeat is refused | `- '[[row\|repeat:batteries\|if:level=low\|empty:no_batteries]]'` | the low rows, or one "All batteries fine" row |
+| `repeat:var\|as:name` *(v3.11.0+)* | Each copy gets its entry as `name` as well as `item`, so a repeat inside the copy, whose `item` is the inner entry, can't hide it. `[[name.field]]` reads a field of a mapping entry. Refused for a name a copy already has, such as `item` or `index` | `- '[[per_type\|repeat:sub_types\|as:sub_type\|flat]]'` | inner copies read `[[sub_type]]` and their own `[[item]]` |
 | `with:…\|if:x` *(v2.10.0+)* | The fill only while the condition holds, read from the `with:` values first. Otherwise there is no fill: add `?` to drop the entry | `- '[[row\|with:garage_cam\|if:enabled?]]'` with `garage_cam: {enabled: false, …}` | the list item is gone |
 
 A variable holding a fill, `p: '[[probe|with:n=front_door]]'`, also offers the item

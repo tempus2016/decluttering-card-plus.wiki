@@ -87,6 +87,31 @@ What the cards *said while building* is about this page load rather than the das
 configuration, so it is only counted at the foot and listed in the full panel: a placeholder
 refused, a state read without `rebuild_on`, a deprecated template built.
 
+## Ignoring findings (v3.11.0+)
+
+Some findings are right in general and wrong for your setup. On a dashboard that only keeps templates for other dashboards to borrow, every template is "unused". Name the kinds you do not want reported, as one code or a list: on a template with `lint_ignore:`, or for every template a dashboard defines with `decluttering_lint_ignore:` next to `decluttering_templates:`.
+
+```yaml
+decluttering_lint_ignore: unused
+decluttering_templates:
+  room_tile:
+    lint_ignore: [undeclared]
+    card: ...
+```
+
+![The warning for an unknown lint_ignore code, listing the valid codes and suggesting unused](images/v3110-lint-ignore.png)
+
+| Code | Leaves out |
+| --- | --- |
+| `unused` | Templates nothing on this dashboard uses, the template editor's grey 0 pill and the picker's "unused" |
+| `unset` | Cards leaving a variable unset, in the panel and the health card's count |
+| `unread` | Cards passing a variable the template never reads, and a `decluttering_template_defaults` name the template never reads |
+| `unknown_key` | Keys no template reads, such as `variblees:` |
+| `deprecated` | Deprecated templates still in use, in the panel and the health card's count |
+| any lint finding | The template editor's checks and the command-line linter, by the finding's name: `undeclared` (which covers an item template's wording too), `target_unknown`, `after_default`, `unknown_step`, `default_not_list`, `variable_missing_dash_space` and the rest |
+
+A template's own list adds to the dashboard's. `lint_ignore:` is not inherited through `extends:`, and a template borrowed from another dashboard answers only to its own list. Errors cannot be ignored: a missing template or parent, an `extends:` loop, a template that is not a mapping. A code the card does not know is pointed out, with the valid ones listed. Only what is reported changes, never how a card builds.
+
 ---
 
 → [Visual Editors](Visual-Editors#dashboard-health-v160) · [Cards](Cards) · [Badges](Badges)

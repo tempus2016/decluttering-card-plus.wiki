@@ -322,7 +322,7 @@ decluttering_templates:
 ```
 
 This happens in the card editor only. A placeholder it cannot fill leaves the field as a text
-box with nothing checked.
+box with nothing checked. Since v3.11.0 the card editor says so with a warning naming the variable and the placeholder, and the template editor's checks list a name in it that nothing sets.
 
 ### A dropdown of what Home Assistant has: `options_from:` (v2.9.0+)
 
@@ -487,6 +487,26 @@ A declaration takes everything the type says, then its own keys over the top: `o
 A type can build on one of the built-in types, as `percent` does with `type: number`, and works exactly as that type would. It can't build on another type of your own, and it can't take a built-in's name (`number`, `entity` and the rest): the built-in always wins, and the console says so. A template's `types:` wins over the dashboard's for a name both use, and `extends:` merges types name by name, the child's winning.
 
 A field of an [object selector](#selectors-worth-knowing) can say `type:` too, and takes the type's `label`, `required`, `selector` and `default`.
+
+A type whose selector is `object:` can be used as one object or as a list of them *(v3.11.0+)*: write `multiple: true` beside `type:` and that variable takes a list, while another variable naming the same type stays a single object. `multiple: false` turns a type written with `object: {multiple: true}` back into one. An object field naming an object type takes `multiple:` the same way. A `selector:` written on the variable is used as written, and other kinds of selector from a type are left as the type says. In the template editor, such a row shows **A list of these, not one** under More settings. It is on when the field takes a list, the type's own way included, and it writes only what differs from the type: `multiple: false` on a list type, `multiple: true` on a single one.
+
+![A variable's More settings in the template editor, with the switch A list of these, not one turned on](images/v3110-list-switch.png)
+
+```yaml
+decluttering_types:
+  toggle_type:
+    selector:
+      object:
+        label_field: name
+        fields:
+          name: {selector: {text: {}}}
+variables:
+  - name: light_switch
+    type: toggle_type
+  - name: more_toggle_items
+    type: toggle_type
+    multiple: true
+```
 
 A `type:` that matches neither a built-in type nor one of yours is left untyped, and template lint and the console name it. Exporting a template brings the types it uses into its own `types:`, so it still works on a dashboard that has none.
 
@@ -691,6 +711,33 @@ the template editor says so.
   `decluttering_defaults`. These beat every template default, so use them to change what a
   template would otherwise show.
 - **A value for one card:** the card's own `variables:`.
+
+### Falling back to the value below *(v3.11.0+)*
+
+A value that reads its own name reads what that name would have been without it: the next one down the table above. That lets a template give a fallback which a dashboard-wide `decluttering_defaults` can still change for every card, and a card can still change for itself:
+
+```yaml
+decluttering_templates:
+  my_tile:
+    default:
+      - color: '[[color|default:red]]'
+    card:
+      type: tile
+      color: '[[color]]'
+```
+
+- no card value and no dashboard default: `red`
+- the dashboard sets `decluttering_defaults: {color: blue}`: `blue`
+- the card sets `color: green`: `green`
+
+It works the same in a declaration's `default:`, in a view or section's `decluttering_defaults` (which then reads the template's default, then the dashboard's), and in `let:`:
+
+```yaml
+let:
+  - name: '[[name]] (sub)'
+```
+
+A card with `name: Kitchen` shows `Kitchen (sub)`. With nothing below, the name counts as unset, so add `|default:` (`'[[name|default:Room]] (sub)'`) or `?` as you would anywhere. A dotted read such as `[[colours.on]]` inside `colours` reads the lower mapping. Layers chain: a value lower down that also reads its own name reads the one below it. Only placeholders count. `if:color` or `or:color` arguments, and an escaped `[[!color]]`, don't count. A loop between two different names still warns.
 
 ---
 
@@ -924,11 +971,13 @@ make and impossible to see:
 | Card editor | *This template needs variables you have not set: …* *(v1.1.0+)* | A `required: true` variable with no value. Shown as an error, not a warning |
 | Card editor | *This template uses variables with no value and no default: …* | The card will render the literal text `[[name]]` |
 | Card editor | *This variable is set here but never used by the template: …* | Usually a typo in the name, or a leftover from an older version of the template |
+| Card editor | *The choices for … come from …, which could not be filled in, so the field is a text box.* *(v3.11.0+)* | An `allowed:` made from a placeholder that nothing fills, often a typo such as `[[menu_choices:with]]` for `[[menu_choices\|with]]`. The template editor's checks list the unset name at `variables[…].allowed` |
 | Template editor | *This variable is declared but never used in the template: …* | A declaration with no matching `[[name]]` |
 | Template editor | *These variables have a default in both places…* | The same name defaulted in `variables:` and in `default:` |
 | Template editor | *These variables are marked required but have a default…* *(v1.1.0+)* | `required: true` and a `default` on the same variable, which contradict each other |
 | Template editor | *This variable is marked required but may be left empty…* *(v3.5.0+)* | `required: true` and `allow_empty: true` on the same variable: one needs a value, the other lets the card give none |
 | Template editor, linter | *"-name" under variables: looks like a list entry missing the space after the dash…* *(v3.10.0+)* | A `variables:` key written `-name: x` with no space after the dash. YAML reads it as a variable called `-name`, so `name` is never declared. Write `- name: x` |
+| Template editor, linter | *… takes several values, but its default is the single value …* *(v3.11.0+)* | A variable whose selector says `multiple: true`, that has `allowed:` with `multiple: true`, or whose named `type:` gives a list (its own or made one with `multiple: true`), given a single default such as `default: light.kitchen`. The card gets text rather than a list until the field is changed in the editor. Write the default as a list: `default: [light.kitchen]` |
 | Card editor, health panel, linter | *Template … has variblees:, which no template reads, so it is ignored.* *(v3.2.0+)* | A misspelt or unknown key in a template's definition. See [Keys nothing reads](Visual-Editors#template-keys-nothing-reads-v320) |
 
 **None of them stop you saving.** A template can be edited after the cards that use it, so

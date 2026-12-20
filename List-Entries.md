@@ -475,6 +475,32 @@ When at least one battery is low you get one row per low battery. When none are,
 
 It is not used when an `if:` written *before* the `repeat:` is closed (the whole placeholder stays closed), or when the repeat is refused, for example because its source is not a list. Those are still shown as errors. `empty:` after a `with:`, written twice, or naming a template that does not exist is refused. The [debug report](Debug-Report) says when the fallback went in.
 
+### A name for the entry: `|as:` (v3.11.0+)
+
+Inside a copy, `item` is that copy's entry. A repeat inside the copy has its own `item`, so from there the outer entry can't be read as `item` any more, and a `let:` such as `sub_type: '[[item]]'` doesn't help: a `let:` is kept as text and filled where it is used, so it reads the inner `item` too. Write `|as:` and a name after the `repeat:` to give every copy its entry under that name as well:
+
+```yaml
+decluttering_templates:
+  detection:
+    item:
+      entity: binary_sensor.[[det]]_[[sub_type]]
+      name: '[[sub_type]] on [[det]]'
+  per_type:
+    item: '[[detection|repeat:detectors|as:det]]'
+  detections:
+    card:
+      type: entities
+      entities: '[[per_type|repeat:sub_types|as:sub_type|flat]]'
+```
+
+![A template using as: beside the entities card it builds: sound and motion rows on cam1 and cam2](images/v3110-as-step.png)
+
+With `sub_types: [sound, motion]` and `detectors: [cam1, cam2]` that gives four rows: `binary_sensor.cam1_sound`, `binary_sensor.cam2_sound`, `binary_sensor.cam1_motion` and `binary_sensor.cam2_motion`. `[[sub_type]]` is the outer entry in every inner copy, and any item template those copies fill can read it too.
+
+The name holds the entry itself, as `item` does. For a list of mappings `[[room.name]]` reads a field, and for a mapping repeated entry by entry the name has `key` and `value`. A registry copy gets the name as its entity id, with `[[name.field]]` for each of its fields. `item`, `index` and the rest still work as before. Inside the copies the name wins over a card variable or an entry field with the same name.
+
+`as:` can go anywhere among the steps after the `repeat:`, and the copy's own `if:` and `unless:` can read it: `[[row|repeat:rooms|as:room|if:room.enabled]]`. It is refused, with a warning in the console and from the template editor's checks, after a `with:` or on a plain value, when written twice, with no name, with a name that isn't letters, digits and `_` (or starts with a digit or `__`), and with a name a copy already has: `item`, `entity`, `key`, `value`, `index`, `index0`, `count`, `first`, `last` or `total`.
+
 ---
 
 ## Item templates: a block with defaults of its own
@@ -793,8 +819,8 @@ merged with a mapping is refused and left as written. Steps can be chained:
 - Nothing can follow `with:` or `repeat:` in the chain except `|flat` after a `repeat:`
   *(v2.4.0+)*, and *(v2.10.0+)* `if:` and `unless:` after either, and `|entries` or
   `|registry` after a `repeat:`. `[[row|repeat:lights|upper]]` is refused, left as written,
-  and the browser console says *repeat: can only be followed by if:, unless:, flat, entries
-  or registry*, or after a `with:`, *with: can only be followed by if: or unless:*. A `?` on
+  and the browser console says *repeat: can only be followed by if:, unless:, flat, empty:,
+  as:, entries or registry*, or after a `with:`, *with: can only be followed by if: or unless:*. A `?` on
   the end is allowed.
 - `repeat:` over a Jinja `template:` source is not wired yet. It gives an empty list and says
   nothing, so the placeholder's place in the list is simply empty.

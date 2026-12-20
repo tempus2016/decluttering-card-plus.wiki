@@ -501,7 +501,7 @@ which is the quickest way to tell. The less obvious causes:
 | A `views:` source gives nothing in a dashboard strategy | The dashboard strategy builds the views, so there are none yet to repeat over. Use `views:` in a card, or list the views with `for_each` |
 | A `[[row\|repeat:my_map]]` over a mapping of your own gives nothing | The mapping has a key a registry source reads, such as `floor`, `area` or `label`, so it is read as a source *(v2.10.0+)*. Add `\|entries` after the repeat. The template editor and the [command-line lint](Command-Line-Lint) warn about it |
 | The console says *… is not a list, a mapping or a registry source* | The variable after `repeat:` holds text or a number. Before v2.10.0 this read *… is not a list or a registry source* |
-| The console says *repeat: can only be followed by if:, unless:, flat, entries or registry*, or *with: can only be followed by if: or unless:* | Another step follows the `repeat:` or `with:`, such as `\|upper` or `\|default:`. Before v2.10.0 this read *… has to be the only step in its chain* |
+| The console says *repeat: can only be followed by if:, unless:, flat, empty:, as:, entries or registry*, or *with: can only be followed by if: or unless:* | Another step follows the `repeat:` or `with:`, such as `\|upper` or `\|default:`. Before v2.10.0 this read *… has to be the only step in its chain* |
 
 The full list is in [Repeat Reference](Repeat-Reference#when-nothing-comes-out). If an
 `empty:` card is set, it is what you see in every case here but the first.
