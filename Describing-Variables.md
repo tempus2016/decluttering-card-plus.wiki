@@ -737,7 +737,7 @@ let:
   - name: '[[name]] (sub)'
 ```
 
-A card with `name: Kitchen` shows `Kitchen (sub)`. With nothing below, the name counts as unset, so add `|default:` (`'[[name|default:Room]] (sub)'`) or `?` as you would anywhere. A dotted read such as `[[colours.on]]` inside `colours` reads the lower mapping. Layers chain: a value lower down that also reads its own name reads the one below it. Only placeholders count. `if:color` or `or:color` arguments, and an escaped `[[!color]]`, don't count. A loop between two different names still warns.
+A card with `name: Kitchen` shows `Kitchen (sub)`. With nothing below, the name counts as unset, so add `|default:` (`'[[name|default:Room]] (sub)'`) or `?` as you would anywhere. Inside a mapping, only a read of the same entry goes to the value below: `on: '[[colours.on]] bright'` in `colours` reads the lower mapping's `on`. A read of another entry gives that entry's value: `off: '[[colours.on]]'` in the same mapping gives this mapping's `on`. Layers chain: a value lower down that also reads its own name reads the one below it. Only placeholders count. `if:color` or `or:color` arguments, and an escaped `[[!color]]`, don't count. A loop between two different names still warns.
 
 ---
 
